@@ -38,7 +38,7 @@ When `spec.config.deploymentType: container` on **darwin** or **windows**, boots
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [LocalAgent YAML reference](../../../yaml/local-agent.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/desktop-container.yaml](examples/desktop-container.yaml)
 - [lifecycle.md](../lifecycle.md)

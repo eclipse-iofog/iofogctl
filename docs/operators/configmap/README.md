@@ -50,8 +50,8 @@ potctl delete configmap platform-config -n my-ecn
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [ConfigMap YAML reference](../../yaml/config-map.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/immutable.yaml](examples/immutable.yaml)
-- Microservice [env](../workloads/microservice/schema.md#container-environment-env)
+- Microservice [env](../../yaml/microservice.md#container-environment-env)
 - [Volume mount](../volume-mount/README.md)

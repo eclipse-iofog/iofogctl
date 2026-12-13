@@ -1,0 +1,62 @@
+# potctl reference pages for docs.datasance.com (component docs contract v1,
+# .claude/skills/datasance-docs/references/contract.md). Only listed pages publish.
+# URLs are locked by the website URL map: the YAML kinds stay at /reference/yaml/<kind>/
+# and the generated command pages at /reference/cli/potctl/<command>/.
+# docs/operators/ and docs/iofogctl_md/ are not published.
+contract: 1
+component: potctl
+title: potctl
+index: README.md
+sections:
+  - title: Control plane kinds
+    route: yaml
+    pages:
+      - yaml/kubernetes-control-plane.md
+      - yaml/remote-control-plane.md
+      - yaml/local-control-plane.md
+  - title: Edgelet node kinds
+    route: yaml
+    pages:
+      - yaml/agent.md
+      - yaml/local-agent.md
+      - yaml/agent-config.md
+  - title: Workload kinds
+    route: yaml
+    pages:
+      - yaml/application.md
+      - yaml/microservice.md
+      - yaml/application-template.md
+      - yaml/microservice-template.md
+  - title: Configuration kinds
+    route: yaml
+    pages:
+      - yaml/registry.md
+      - yaml/catalog-item.md
+      - yaml/model.md
+      - yaml/knowledge.md
+      - yaml/runtime-class.md
+      - yaml/config-map.md
+      - yaml/secret.md
+      - yaml/certificate-authority.md
+      - yaml/certificate.md
+      - yaml/volume.md
+      - yaml/volume-mount.md
+      - yaml/offline-image.md
+  - title: Network kinds
+    route: yaml
+    pages:
+      - yaml/service.md
+  - title: Message bus kinds
+    route: yaml
+    pages:
+      - yaml/nats-account-rule.md
+      - yaml/nats-user-rule.md
+  - title: Access control kinds
+    route: yaml
+    pages:
+      - yaml/role.md
+      - yaml/role-binding.md
+      - yaml/service-account.md
+  - title: Commands
+    route: cli/potctl
+    glob: potctl_md/potctl*.md

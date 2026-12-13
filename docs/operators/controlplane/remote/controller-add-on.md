@@ -117,5 +117,5 @@ See [multi-controller-ha.md](multi-controller-ha.md).
 
 ## Related
 
-- [schema.md](schema.md) — global vs per-host fields
+- [remote control plane YAML reference](../../../yaml/remote-control-plane.md) — global vs per-host fields
 - [securing-cluster.md](securing-cluster.md) — per-host `tls` override

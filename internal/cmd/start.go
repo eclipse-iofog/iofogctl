@@ -7,8 +7,8 @@ import (
 func newStartCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "start",
-		Short: "Starts a resource",
-		Long:  "Starts a resource",
+		Short: "Start a resource",
+		Long:  "Start a resource.",
 	}
 
 	// Add subcommands

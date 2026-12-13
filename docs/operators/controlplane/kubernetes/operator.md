@@ -8,7 +8,7 @@ It does **not** deploy edge applications, agents, or microservices. Those are cr
 |------------|------------------|
 | `kind: KubernetesControlPlane` | Translated CR: name **`pot`** (Datasance) or **`iofog`** (Eclipse) |
 
-Field reference: [schema.md](schema.md). Hub router and NATS objects: [networking.md](networking.md). TLS: [securing-cluster.md](securing-cluster.md).
+Field reference: [Kubernetes control plane YAML reference](../../../yaml/kubernetes-control-plane.md). Hub router and NATS objects: [networking.md](networking.md). TLS: [securing-cluster.md](securing-cluster.md).
 
 ## Process
 
@@ -88,7 +88,7 @@ Pod security context is UID/GID/fsGroup **10000**. Replicas default to **1**. Mo
 
 Service type defaults to **LoadBalancer** when `spec.services.controller.type` is empty.
 
-Database passwords and OIDC secrets are written to Secrets and referenced from env, not passed as plain values. See [schema.md](schema.md) for the YAML that the CLI translates into those fields.
+Database passwords and OIDC secrets are written to Secrets and referenced from env, not passed as plain values. See [Kubernetes control plane YAML reference](../../../yaml/kubernetes-control-plane.md) for the YAML that the CLI translates into those fields.
 
 ### Public URL before the pod is created
 
@@ -136,5 +136,5 @@ Router and NATS workloads are created by the other two routines in parallel. The
 
 - [README.md](README.md) — CLI deploy sequence
 - [networking.md](networking.md) — default router and NATS hub
-- [schema.md](schema.md) — `KubernetesControlPlane` fields
+- [Kubernetes control plane YAML reference](../../../yaml/kubernetes-control-plane.md) — `KubernetesControlPlane` fields
 - [securing-cluster.md](securing-cluster.md)

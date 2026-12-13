@@ -30,6 +30,6 @@ potctl delete rolebinding app-worker-binding -n my-ecn
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [RoleBinding YAML reference](../../yaml/role-binding.md)
 - [examples/bind-service-account.yaml](examples/bind-service-account.yaml)
 - [Role](../role/README.md) · [Service account](../service-account/README.md)

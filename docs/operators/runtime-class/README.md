@@ -69,7 +69,7 @@ potctl delete runtimeclass spin -n my-ecn
 
 ## Microservice usage
 
-Set container runtime on a microservice (see [Microservice](../workloads/microservice/schema.md)):
+Set container runtime on a microservice (see [Microservice](../../yaml/microservice.md)):
 
 ```yaml
 spec:
@@ -81,7 +81,7 @@ The runtime string must match a **RuntimeClass** name/handler you deployed and a
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [RuntimeClass YAML reference](../../yaml/runtime-class.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/wasmtime.yaml](examples/wasmtime.yaml)
 - [Agent bootstrap](../agent/edgelet-bootstrap.md)

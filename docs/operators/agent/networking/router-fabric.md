@@ -2,7 +2,7 @@
 
 The **router fabric** is the Skupper-style AMQP mesh between edge agents. It is separate from user **`kind: Service`** TCP publishing — Services add **`tcpConnector`** / **`tcpListener`** entries to the router config’s **`bridges`** section ([Service](../../service/README.md)).
 
-Configure the fabric on **`Agent` / `LocalAgent` `spec.config`** or **`AgentConfig` `spec`** ([schema](../agent-config/schema.md#router-configuration)).
+Configure the fabric on **`Agent` / `LocalAgent` `spec.config`** or **`AgentConfig` `spec`** ([schema](../../../yaml/agent-config.md#router-configuration)).
 
 ---
 
@@ -111,4 +111,4 @@ Controller writes the router microservice **`config`** JSON: **`metadata`**, **`
 
 Change agent role, ports, host, upstream list, or deploy a **Service** — Controller regenerates config and signals the agent.
 
-Hub storage on Kubernetes control plane may use ConfigMap **`iofog-router`** / **`skrouterd.json`**; edge agents store config in the router system microservice spec. Details: [Service schema](../../service/schema.md).
+Hub storage on Kubernetes control plane may use ConfigMap **`iofog-router`** / **`skrouterd.json`**; edge agents store config in the router system microservice spec. Details: [Service schema](../../../yaml/service.md).

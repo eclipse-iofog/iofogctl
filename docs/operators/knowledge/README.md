@@ -29,13 +29,13 @@ spec:
       - name: product-docs
 ```
 
-See [Microservice](../workloads/microservice/schema.md) for deploy and catalog binding details.
+See [Microservice](../../yaml/microservice.md) for deploy and catalog binding details.
 
 **`deploy -f --patch-knowledge`** is documented under [Workloads](../workloads/README.md#deploy--f-flags-workload-related). It may be combined with **`--patch-model`** on the same Microservice-only file.
 
 ## Prerequisites
 
-Same naming and registry rules as [Model](../model/schema.md).
+Same naming and registry rules as [Model](../../yaml/model.md).
 
 ## Deploy order
 
@@ -57,7 +57,7 @@ Knowledge and Model names are **independent** — both may be named `foo`.
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [Knowledge YAML reference](../../yaml/knowledge.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/update-same-name.yaml](examples/update-same-name.yaml)
 - [Model](../model/README.md)

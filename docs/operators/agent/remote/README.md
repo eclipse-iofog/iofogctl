@@ -41,7 +41,7 @@ Set **`spec.scripts`** — full reference in [edgelet-bootstrap.md](../edgelet-b
 
 ## Related documents
 
-- [schema.md](schema.md) — field reference
+- [Agent YAML reference](../../../yaml/agent.md) — field reference
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/with-airgap.yaml](examples/with-airgap.yaml)
 - [examples/with-custom-scripts.yaml](examples/with-custom-scripts.yaml)

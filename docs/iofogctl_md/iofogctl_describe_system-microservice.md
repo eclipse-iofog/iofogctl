@@ -1,38 +1,42 @@
-## iofogctl describe system-microservice
+---
+title: "iofogctl describe system-microservice"
+description: "Get detailed information about a System Microservice. Usage, flags and examples of the iofogctl describe system-microservice command."
+audience: operator
+---
+
+# iofogctl describe system-microservice
 
 Get detailed information about a System Microservice
 
-### Synopsis
+## Synopsis
 
 Get detailed information about a System Microservice.
 
-```
+```text
 iofogctl describe system-microservice NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl describe system-microservice NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help                 help for system-microservice
   -o, --output-file string   YAML output file
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl describe](iofogctl_describe.md)	 - Get detailed information of an existing resources
-
-
+* [iofogctl describe](iofogctl_describe.md): Get detailed information about an existing resource

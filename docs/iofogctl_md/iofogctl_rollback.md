@@ -1,39 +1,45 @@
-## iofogctl rollback
+---
+title: "iofogctl rollback"
+description: "Roll back an Agent. Usage, flags and examples of the iofogctl rollback command."
+audience: operator
+---
 
-Rollback ioFog resources
+# iofogctl rollback
 
-### Synopsis
+Roll back an Agent
 
-Rollback ioFog resources to latest versions available.
+## Synopsis
 
-```
+Schedule a rollback of an Agent's node software to an earlier version.
+
+Without --semver the Controller chooses the target version. With --semver the Agent rolls back to that version.
+
+```text
 iofogctl rollback RESOURCE NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl rollback agent NAME
 iofogctl rollback agent NAME --semver v1.0.0
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help            help for rollback
       --semver string   Target fog node version (semver.org; optional leading v)
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl](iofogctl.md)	 - 
-
-
+* [iofogctl](iofogctl.md): Install, configure and operate control planes, edge nodes and workloads

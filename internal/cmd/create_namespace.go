@@ -12,9 +12,9 @@ func newCreateNamespaceCommand() *cobra.Command {
 		Short: "Create a Namespace",
 		Long: ex(`Create a Namespace.
 
-A Namespace contains all components of an Edge Compute Network.
+A Namespace holds one cluster: one control plane and the edge nodes connected to it.
 
-A single instance of %[1]s can be used to manage any number of Edge Compute Networks.`),
+One %[1]s installation can manage any number of clusters, one per Namespace.`),
 		Example: ex(`%[1]s create namespace NAME`),
 		Args:    cobra.ExactArgs(1),
 		Run: func(cmd *cobra.Command, args []string) {

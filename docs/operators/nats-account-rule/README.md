@@ -62,13 +62,13 @@ spec:
     natsRule: orders-account   # NatsAccountRule metadata.name; omit → default-account
 ```
 
-Per-microservice NATS uses **NatsUserRule** on embedded or standalone microservices — not an account rule. See [Application schema](../workloads/application/schema.md) and [Microservice NATS](../workloads/microservice/schema.md#nats).
+Per-microservice NATS uses **NatsUserRule** on embedded or standalone microservices — not an account rule. See [Application schema](../../yaml/application.md) and [Microservice NATS](../../yaml/microservice.md#nats).
 
 After binding: [NATS access](../workloads/nats-access/README.md) (account JWT, resolver, microservice creds mount).
 
 ## Related documents
 
-- [schema.md](schema.md) — field reference, aliases, imports/exports
+- [NatsAccountRule YAML reference](../../yaml/nats-account-rule.md) — field reference, aliases, imports/exports
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/with-application.yaml](examples/with-application.yaml)
 - [examples/import-export.yaml](examples/import-export.yaml)

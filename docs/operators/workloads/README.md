@@ -49,10 +49,10 @@ flowchart TB
 
 | Kind | Schema | Examples |
 |------|--------|----------|
-| [ApplicationTemplate](application-template/schema.md) | Blueprint for whole apps | [examples/](application-template/examples/) |
-| [MicroserviceTemplate](microservice-template/schema.md) | Blueprint for one service | [examples/](microservice-template/examples/) |
-| [Application](application/schema.md) | App + optional inline microservices | [examples/](application/examples/) |
-| [Microservice](microservice/schema.md) | Standalone service document | [examples/](microservice/examples/) |
+| [ApplicationTemplate](../../yaml/application-template.md) | Blueprint for whole apps | [examples/](application-template/examples/) |
+| [MicroserviceTemplate](../../yaml/microservice-template.md) | Blueprint for one service | [examples/](microservice-template/examples/) |
+| [Application](../../yaml/application.md) | App + optional inline microservices | [examples/](application/examples/) |
+| [Microservice](../../yaml/microservice.md) | Standalone service document | [examples/](microservice/examples/) |
 
 Day-two debugging: [debugging.md](debugging.md) (`logs` / `exec` for microservices and system microservices).
 

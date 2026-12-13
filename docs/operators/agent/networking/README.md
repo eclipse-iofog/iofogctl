@@ -7,7 +7,7 @@ PoT / ioFog is **secure by default**. You declare **router** and **NATS** roles 
 | **Service interconnection** (AMQP router) | `routerConfig`, `upstreamRouters`, `networkRouter` | `system-{agent}/router` | [Service](../../service/README.md) TCP bridges in router `bridges` |
 | **Messaging** (NATS) | `natsConfig`, `upstreamNatsServers` | `system-{agent}/nats` | [NATS access](../../workloads/nats-access/README.md), [NATS rules](../../nats-account-rule/README.md) |
 
-Field reference: [AgentConfig schema](../agent-config/schema.md). Deploy flow: [Agent README](../README.md#deploy-sequence).
+Field reference: [AgentConfig schema](../../../yaml/agent-config.md). Deploy flow: [Agent README](../README.md#deploy-sequence).
 
 ---
 

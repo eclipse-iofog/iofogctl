@@ -13,8 +13,8 @@ func newDisconnectCommand() *cobra.Command {
 	// Instantiate command
 	cmd := &cobra.Command{
 		Use:   "disconnect",
-		Short: "Disconnect from an ioFog cluster",
-		Long: `Disconnect from an ioFog cluster.
+		Short: "Disconnect from a Control Plane",
+		Long: `Disconnect from a Control Plane.
 
 This will remove all client-side information for this Namespace. The Namespace will itself be deleted.
 Use the connect command to reconnect after a disconnect.

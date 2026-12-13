@@ -8,7 +8,7 @@ func newCreateCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a resource",
-		Long:  `Create a component of an Edge Compute Network.`,
+		Long:  `Create a resource in a cluster.`,
 	}
 
 	// Add subcommands

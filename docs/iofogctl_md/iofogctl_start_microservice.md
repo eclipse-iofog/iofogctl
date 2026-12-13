@@ -1,37 +1,41 @@
-## iofogctl start microservice
+---
+title: "iofogctl start microservice"
+description: "Start a microservice. Usage, flags and examples of the iofogctl start microservice command."
+audience: operator
+---
 
-Starts an microservice
+# iofogctl start microservice
 
-### Synopsis
+Start a microservice
 
-Starts an microservice
+## Synopsis
 
-```
+Start a microservice.
+
+```text
 iofogctl start microservice AppNAME/MsvcNAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl start microservice AppNAME/MsvcNAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for microservice
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl start](iofogctl_start.md)	 - Starts a resource
-
-
+* [iofogctl start](iofogctl_start.md): Start a resource

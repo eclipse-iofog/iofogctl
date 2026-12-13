@@ -10,7 +10,7 @@ Turn on messaging by setting **`natsConfig`** on the **Application** and on each
 | [lifecycle.md](lifecycle.md) | Create / update / disable / delete; extra (non-container) users |
 | [examples/orders-with-nats.yaml](examples/orders-with-nats.yaml) | Application + embedded microservice |
 
-Workload field reference: [Application schema](../application/schema.md), [Microservice schema](../microservice/schema.md#nats).
+Workload field reference: [Application schema](../../../yaml/application.md), [Microservice schema](../../../yaml/microservice.md#nats).
 
 ---
 

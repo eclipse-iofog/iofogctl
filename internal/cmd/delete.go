@@ -14,8 +14,8 @@ func newDeleteCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "delete",
-		Short: "Delete an existing ioFog resource",
-		Long:  `Delete an existing ioFog resource.`,
+		Short: "Delete an existing resource",
+		Long:  `Delete an existing resource.`,
 		Args:  cobra.ExactArgs(0),
 		Run: func(cmd *cobra.Command, args []string) {
 			var err error

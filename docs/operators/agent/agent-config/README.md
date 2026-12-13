@@ -21,7 +21,7 @@ metadata:
   namespace: <optional>
   tags: [<optional>]
 spec:
-  # AgentConfiguration fields (see schema.md)
+  # AgentConfiguration fields (see docs/yaml/agent-config.md)
 ```
 
 **`metadata.name`** is the agent name. Fields under **`spec`** map to **`AgentConfiguration`** (SDK + CLI wrappers).
@@ -52,7 +52,7 @@ After bootstrap, the agent facade may **update** AgentConfig again when `spec.co
 ## Related
 
 - [Networking topology](../networking/README.md)
-- [schema.md](schema.md)
+- [AgentConfig YAML reference](../../../yaml/agent-config.md)
 - [examples/minimal-edge.yaml](examples/minimal-edge.yaml)
 - [examples/multi-doc-with-agent.yaml](examples/multi-doc-with-agent.yaml)
 - [README — deploy sequence](../README.md#deploy-sequence)

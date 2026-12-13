@@ -12,7 +12,7 @@ var pkg struct {
 
 func init() {
 	pkg.flagDescDetached = "Specify command is to run against detached resources"
-	pkg.flagDescYaml = "YAML file containing specifications for ioFog resources to deploy"
+	pkg.flagDescYaml = "YAML file with the resources to deploy"
 	pkg.succMove = "Successfully moved %s %s to %s %s"
 }
 

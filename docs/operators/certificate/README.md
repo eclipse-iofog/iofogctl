@@ -11,7 +11,7 @@
 ## Prerequisites
 
 - A CA already registered (`get certificates` shows `IsCA` entries, or deploy **`kind: CertificateAuthority`** first).
-- **`spec.ca`**: **`self-signed`** for Controller-issued leaf without a named CA, or **`direct`** + **`secretName`** for a CA from **`kind: CertificateAuthority`** (see [schema.md](schema.md)).
+- **`spec.ca`**: **`self-signed`** for Controller-issued leaf without a named CA, or **`direct`** + **`secretName`** for a CA from **`kind: CertificateAuthority`** (see [Certificate YAML reference](../../yaml/certificate.md)).
 
 ## Deploy
 
@@ -30,7 +30,7 @@ potctl delete certificate api-tls -n my-ecn
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [Certificate YAML reference](../../yaml/certificate.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/self-signed-leaf.yaml](examples/self-signed-leaf.yaml)
 - [Certificate authority](../certificate-authority/README.md)

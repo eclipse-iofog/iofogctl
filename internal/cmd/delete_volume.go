@@ -9,8 +9,8 @@ import (
 func newDeleteVolumeCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "volume NAME",
-		Short: "Delete an Volume",
-		Long: `Delete an Volume.
+		Short: "Delete a Volume",
+		Long: `Delete a Volume.
 
 The Volume will be deleted from the Agents that it is stored on.`,
 		Example: ex(`%[1]s delete volume NAME`),

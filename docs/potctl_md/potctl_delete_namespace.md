@@ -1,8 +1,14 @@
-## potctl delete namespace
+---
+title: "potctl delete namespace"
+description: "Delete a Namespace. Usage, flags and examples of the potctl delete namespace command."
+audience: operator
+---
+
+# potctl delete namespace
 
 Delete a Namespace
 
-### Synopsis
+## Synopsis
 
 Delete a Namespace.
 
@@ -10,34 +16,32 @@ The Namespace must be empty.
 
 If you would like to delete all resources in the Namespace, use the --force flag.
 
-```
+```text
 potctl delete namespace NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl delete namespace NAME
 ```
 
-### Options
+## Options
 
-```
+```text
       --force   Force deletion of all resources within the Namespace
   -h, --help    help for namespace
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
       --delete-namespace   Also delete the Kubernetes namespace (never deletes "default")
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl delete](potctl_delete.md)	 - Delete an existing ioFog resource
-
-
+* [potctl delete](potctl_delete.md): Delete an existing resource

@@ -1,37 +1,41 @@
-## iofogctl detach model
+---
+title: "iofogctl detach model"
+description: "Detach a Model from existing Agents. Usage, flags and examples of the iofogctl detach model command."
+audience: operator
+---
+
+# iofogctl detach model
 
 Detach a Model from existing Agents
 
-### Synopsis
+## Synopsis
 
 Detach a Model from existing Agents.
 
-```
+```text
 iofogctl detach model NAME AGENT_NAME1 AGENT_NAME2 [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl detach model NAME AGENT_NAME1 AGENT_NAME2
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for model
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl detach](iofogctl_detach.md)	 - Detach one ioFog resource from another
-
-
+* [iofogctl detach](iofogctl_detach.md): Detach one resource from another

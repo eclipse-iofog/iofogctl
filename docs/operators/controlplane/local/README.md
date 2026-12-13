@@ -45,6 +45,6 @@ Fields **not** copied to Edgelet include CLI-only **`spec.ca`**, **`spec.iofogUs
 ## Related documents
 
 - [Remote networking](../remote/networking.md) — system-agent hub (same model as local)
-- [schema.md](schema.md)
+- [local control plane YAML reference](../../../yaml/local-control-plane.md)
 - [securing-cluster.md](securing-cluster.md)
 - [examples/minimal.yaml](examples/minimal.yaml)

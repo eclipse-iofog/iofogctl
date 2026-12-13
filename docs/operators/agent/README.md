@@ -96,7 +96,7 @@ For **`Agent`** and **`LocalAgent`** in one `deploy -f`:
 
 Bootstrap runs when each **control-plane host** is prepared (`DeployHostEdgelet` / local equivalent). The follow-on system-agent step only pushes **AgentConfig** to the Controller and runs **provision**—it does **not** run bootstrap again.
 
-Document system-agent **config** fields with [agent-config/schema.md](agent-config/schema.md) (interior router / server NATS defaults). Document **scripts** under [`controllers[].systemAgent.scripts`](../controlplane/remote/schema.md) or [local systemAgent](../controlplane/local/schema.md).
+Document system-agent **config** fields with [AgentConfig YAML reference](../../yaml/agent-config.md) (interior router / server NATS defaults). Document **scripts** under [`controllers[].systemAgent.scripts`](../../yaml/remote-control-plane.md) or [local systemAgent](../../yaml/local-control-plane.md).
 
 Platform reconcile then provisions **`system-{agentName}/router`** and **`system-{agentName}/nats`** from those settings — see [Networking topology](networking/README.md).
 
@@ -126,13 +126,13 @@ See [Service distribution](../service/distribution.md). Hub provisioning and edg
 | Path | Contents |
 |------|----------|
 | [remote/README.md](remote/README.md) | Remote agent deploy flow |
-| [remote/schema.md](remote/schema.md) | Full `Agent` field reference |
+| [Agent YAML reference](../../yaml/agent.md) | Full `Agent` field reference |
 | [remote/examples/](remote/examples/) | Sample manifests |
 | [local/README.md](local/README.md) | Local agent deploy flow |
-| [local/schema.md](local/schema.md) | Full `LocalAgent` field reference |
+| [LocalAgent YAML reference](../../yaml/local-agent.md) | Full `LocalAgent` field reference |
 | [local/examples/](local/examples/) | Sample manifests |
 | [agent-config/README.md](agent-config/README.md) | AgentConfig-only deploy |
-| [agent-config/schema.md](agent-config/schema.md) | Controller agent configuration fields |
+| [AgentConfig YAML reference](../../yaml/agent-config.md) | Controller agent configuration fields |
 | [agent-config/examples/](agent-config/examples/) | Standalone and multi-doc samples |
 | [lifecycle.md](lifecycle.md) | delete, detach, attach, prune, upgrade, reconcile, configure, volumes, offline images |
 | [debugging.md](debugging.md) | **`logs agent`**, **`exec agent`**, attach/detach exec, local vs remote behavior |

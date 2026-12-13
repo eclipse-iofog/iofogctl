@@ -7,8 +7,8 @@ import (
 func newMoveCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "move",
-		Short: "Move an existing resources inside the current Namespace",
-		Long:  `Move an existing resources inside the current Namespace`,
+		Short: "Move an existing resource within the current Namespace",
+		Long:  `Move an existing resource within the current Namespace.`,
 	}
 
 	cmd.AddCommand(

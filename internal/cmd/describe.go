@@ -9,8 +9,8 @@ func newDescribeCommand() *cobra.Command {
 	filename := ""
 	cmd := &cobra.Command{
 		Use:   "describe",
-		Short: "Get detailed information of an existing resources",
-		Long: `Get detailed information of an existing resources.
+		Short: "Get detailed information about an existing resource",
+		Long: `Get detailed information about an existing resource.
  
 Most resources require a working Controller in the Namespace in order to be described.`,
 	}
