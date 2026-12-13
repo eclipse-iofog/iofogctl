@@ -1,7 +1,7 @@
 {
   "_readme": "Copied from Datasance/docs.datasance.com by scripts/skills/sync-docs-skills.js. Do not edit here; change the docs repo and sync again.",
   "source": "Datasance/docs.datasance.com",
-  "commit": "5326dc4+local",
+  "commit": "c0f167f",
   "skills": [
     "datasance-docs",
     "datasance-docs-humanize",
