@@ -10,8 +10,8 @@ func newStartApplicationCommand() *cobra.Command {
 	opt := startapplication.Options{}
 	cmd := &cobra.Command{
 		Use:     "application NAME",
-		Short:   "Starts an application",
-		Long:    "Starts an application",
+		Short:   "Start an application",
+		Long:    "Start an application.",
 		Example: ex(`%[1]s start application NAME`),
 		Args:    cobra.ExactValidArgs(1),
 		Run: func(cmd *cobra.Command, args []string) {

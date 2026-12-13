@@ -1,37 +1,41 @@
-## potctl start application
+---
+title: "potctl start application"
+description: "Start an application. Usage, flags and examples of the potctl start application command."
+audience: operator
+---
 
-Starts an application
+# potctl start application
 
-### Synopsis
+Start an application
 
-Starts an application
+## Synopsis
 
-```
+Start an application.
+
+```text
 potctl start application NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl start application NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for application
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl start](potctl_start.md)	 - Starts a resource
-
-
+* [potctl start](potctl_start.md): Start a resource

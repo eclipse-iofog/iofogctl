@@ -73,7 +73,7 @@ Thin connect (URL only) is **not** enough for add-on deploy.
 | Document | Topic |
 |----------|--------|
 | [networking.md](networking.md) | How the first system agent becomes `default-router` and the NATS hub |
-| [schema.md](schema.md) | Field reference |
+| [remote control plane YAML reference](../../../yaml/remote-control-plane.md) | Field reference |
 | [multi-controller-ha.md](multi-controller-ha.md) | Database, ordering, system agents |
 | [controller-add-on.md](controller-add-on.md) | `kind: Controller` |
 | [securing-cluster.md](securing-cluster.md) | TLS and BYO CAs |

@@ -1,8 +1,14 @@
-## potctl completion powershell
+---
+title: "potctl completion powershell"
+description: "Generate the autocompletion script for powershell. Usage, flags and examples of the potctl completion powershell command."
+audience: operator
+---
+
+# potctl completion powershell
 
 Generate the autocompletion script for powershell
 
-### Synopsis
+## Synopsis
 
 Generate the autocompletion script for powershell.
 
@@ -14,27 +20,25 @@ To load completions for every new session, add the output of the above command
 to your powershell profile.
 
 
-```
+```text
 potctl completion powershell [flags]
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help              help for powershell
       --no-descriptions   disable completion descriptions
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl completion](potctl_completion.md)	 - Generate the autocompletion script for the specified shell
-
-
+* [potctl completion](potctl_completion.md): Generate the autocompletion script for the specified shell

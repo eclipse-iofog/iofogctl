@@ -10,8 +10,8 @@ func newDetachAgentCommand() *cobra.Command {
 	force := false
 	cmd := &cobra.Command{
 		Use:   "agent NAME",
-		Short: "Detaches an Agent",
-		Long: `Detaches an Agent.
+		Short: "Detach an Agent",
+		Long: `Detach an Agent.
 
 The Agent will be deprovisioned from the Controller within the namespace.
 The Agent will be removed from Controller.

@@ -62,8 +62,8 @@ After binding on a microservice: [NATS access](../workloads/nats-access/README.m
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [NatsUserRule YAML reference](../../yaml/nats-user-rule.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/with-microservice.yaml](examples/with-microservice.yaml)
-- [Microservice NATS](../workloads/microservice/schema.md#nats)
+- [Microservice NATS](../../yaml/microservice.md#nats)
 - [Nats account rule](../nats-account-rule/README.md)

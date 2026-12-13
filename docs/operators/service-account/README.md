@@ -44,7 +44,7 @@ spec:
       name: app-worker
 ```
 
-See [microservice schema — RBAC](../workloads/microservice/schema.md#rbac-application-scoped).
+See [microservice schema — RBAC](../../yaml/microservice.md#rbac-application-scoped).
 
 Volume mapping **`type: serviceAccount`** (Controller API) mounts SA-related material — rare in user YAML; see Controller docs if enabled.
 
@@ -60,7 +60,7 @@ If create fails with unknown application, deploy **Application** first in a sepa
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [ServiceAccount YAML reference](../../yaml/service-account.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/with-microservice.yaml](examples/with-microservice.yaml)
 - [Role](../role/README.md) · [Role binding](../role-binding/README.md)

@@ -67,7 +67,7 @@ container:
       scope: private   # or shared
 ```
 
-See [microservice schema — volumes](../workloads/microservice/schema.md#container-volumes).
+See [microservice schema — volumes](../../yaml/microservice.md#container-volumes).
 
 ## Lifecycle interactions
 
@@ -79,5 +79,5 @@ See [microservice schema — volumes](../workloads/microservice/schema.md#contai
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [Volume YAML reference](../../yaml/volume.md)
 - [examples/minimal.yaml](examples/minimal.yaml)

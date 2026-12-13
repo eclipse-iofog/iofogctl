@@ -25,15 +25,16 @@ func newDeployCommand() *cobra.Command {
           runtimeclass.yaml
           microservice-template.yaml
           volume.yaml
-          route.yaml
           secret.yaml
           configmap.yaml
           service.yaml
           volume-mount.yaml`),
 
 		Args:  cobra.ExactArgs(0),
-		Short: "Deploy Edge Compute Network components on existing infrastructure",
-		Long: ex(`Deploy Edge Compute Network components on existing infrastructure.
+		Short: "Create or update resources from a YAML file",
+		Long: ex(`Create or update the resources described in a YAML file.
+
+One file can hold several documents of different kinds. %[1]s applies them in dependency order, not file order, so a Secret is created before the workload that uses it.
 Visit %[2]s to view all YAML specifications usable with this command.`, util.GetCliDocsUrl()),
 		Run: func(cmd *cobra.Command, args []string) {
 			var err error

@@ -1,38 +1,42 @@
-## potctl describe role
+---
+title: "potctl describe role"
+description: "Get detailed information about a Role. Usage, flags and examples of the potctl describe role command."
+audience: operator
+---
+
+# potctl describe role
 
 Get detailed information about a Role
 
-### Synopsis
+## Synopsis
 
 Get detailed information about a Role.
 
-```
+```text
 potctl describe role NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl describe role NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help                 help for role
   -o, --output-file string   YAML output file
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl describe](potctl_describe.md)	 - Get detailed information of an existing resources
-
-
+* [potctl describe](potctl_describe.md): Get detailed information about an existing resource

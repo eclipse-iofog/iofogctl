@@ -10,8 +10,8 @@ func newStopMicroserviceCommand() *cobra.Command {
 	opt := stopmicroservice.Options{}
 	cmd := &cobra.Command{
 		Use:     "microservice AppNAME/MsvcNAME",
-		Short:   "Stop an microservice",
-		Long:    "Stop an microservice",
+		Short:   "Stop a microservice",
+		Long:    "Stop a microservice.",
 		Example: ex(`%[1]s stop microservice AppNAME/MsvcNAME`),
 		Args:    cobra.ExactValidArgs(1),
 		Run: func(cmd *cobra.Command, args []string) {

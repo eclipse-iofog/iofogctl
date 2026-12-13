@@ -1,38 +1,42 @@
-## potctl describe system-microservice
+---
+title: "potctl describe system-microservice"
+description: "Get detailed information about a System Microservice. Usage, flags and examples of the potctl describe system-microservice command."
+audience: operator
+---
+
+# potctl describe system-microservice
 
 Get detailed information about a System Microservice
 
-### Synopsis
+## Synopsis
 
 Get detailed information about a System Microservice.
 
-```
+```text
 potctl describe system-microservice NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl describe system-microservice NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help                 help for system-microservice
   -o, --output-file string   YAML output file
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl describe](potctl_describe.md)	 - Get detailed information of an existing resources
-
-
+* [potctl describe](potctl_describe.md): Get detailed information about an existing resource

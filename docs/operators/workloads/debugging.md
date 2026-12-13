@@ -138,5 +138,5 @@ User **`kind: Microservice`** deploy **cannot create** system microservices (SDK
 
 ## Related
 
-- [Microservice schema](microservice/schema.md) — `status`, `execStatus` on **`describe`**
+- [Microservice schema](../../yaml/microservice.md) — `status`, `execStatus` on **`describe`**
 - [Agent debugging](../agent/debugging.md) — fog logs and node shell

@@ -35,7 +35,7 @@ func newGenerateDocumentationCommand(rootCmd *cobra.Command) *cobra.Command {
 			case "md":
 				err = os.MkdirAll(docDir, util.DirPerm)
 				util.Check(err)
-				err = doc.GenMarkdownTree(rootCmd, docDir)
+				err = genMarkdownTree(rootCmd, docDir)
 				util.Check(err)
 				util.PrintSuccess(fmt.Sprintf("markdown documentation generated at %s", docDir))
 			case "man":

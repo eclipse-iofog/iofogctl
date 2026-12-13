@@ -1,38 +1,42 @@
-## iofogctl describe volume
+---
+title: "iofogctl describe volume"
+description: "Get detailed information about a Volume. Usage, flags and examples of the iofogctl describe volume command."
+audience: operator
+---
+
+# iofogctl describe volume
 
 Get detailed information about a Volume
 
-### Synopsis
+## Synopsis
 
 Get detailed information about a Volume.
 
-```
+```text
 iofogctl describe volume NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl describe volume NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help                 help for volume
   -o, --output-file string   YAML output file
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl describe](iofogctl_describe.md)	 - Get detailed information of an existing resources
-
-
+* [iofogctl describe](iofogctl_describe.md): Get detailed information about an existing resource

@@ -152,6 +152,6 @@ When airgap is enabled globally or on a controller:
 
 ## Related reading
 
-- [schema.md](schema.md) — field definitions
+- [remote control plane YAML reference](../../../yaml/remote-control-plane.md) — field definitions
 - [controller-add-on.md](controller-add-on.md) — add host without repeating global steps
 - [securing-cluster.md](securing-cluster.md) — TLS and CA upload

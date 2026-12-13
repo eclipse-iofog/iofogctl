@@ -1,6 +1,6 @@
 # Service (`kind: Service`)
 
-**Service** publishes a **TCP port through the router**. It is **not** a [Microservice](../workloads/microservice/README.md) and it is **not** the Kubernetes `Service` block inside [control plane](../controlplane/README.md) YAML — though on a **Kubernetes control plane**, Controller may **create** a Kubernetes `Service` in the controller namespace for some types.
+**Service** publishes a **TCP port through the router**. It is **not** a [Microservice](../../yaml/microservice.md) and it is **not** the Kubernetes `Service` block inside [control plane](../controlplane/README.md) YAML — though on a **Kubernetes control plane**, Controller may **create** a Kubernetes `Service` in the controller namespace for some types.
 
 Controller turns one Service row into:
 
@@ -30,7 +30,7 @@ Create returns immediately with **`provisioningStatus: pending`**. **potctl depl
 | **Remote** (not `kubernetes`) | Omit — Controller sets `servicePort` to assigned **`bridgePort`** | Hub router host |
 | **Kubernetes** | **Required** for `microservice`, `agent`, `external` | **`LoadBalancer`**: ingress IP or hostname; ClusterIP / NodePort do not populate from K8s |
 
-See [schema.md](schema.md) and [examples/](examples/).
+See [Service YAML reference](../../yaml/service.md) and [examples/](examples/).
 
 ## What potctl deploys
 
@@ -38,7 +38,7 @@ See [schema.md](schema.md) and [examples/](examples/).
 2. Unmarshal **`spec`**; send **`metadata.tags`** on create/update (**tags are not under `spec`**).
 3. **`CreateService`** or **`UpdateService`**, then wait for hub **`ready`**.
 
-Identity: **`metadata.name`** — DNS label pattern and reserved names are enforced by Controller (see [schema.md](schema.md)).
+Identity: **`metadata.name`** — DNS label pattern and reserved names are enforced by Controller (see [Service YAML reference](../../yaml/service.md)).
 
 **Immutable after create:** **`spec.type`**, **`spec.defaultBridge`**. Change them by delete + recreate. **`bridgePort`** is assigned once from `BRIDGE_PORTS_RANGE` (default `10024–65535`) and is **not** accepted in YAML.
 
@@ -78,7 +78,7 @@ Two uses of the same list:
 
 ## Related documents
 
-- [schema.md](schema.md) — fields, immutables, connector hosts
+- [Service YAML reference](../../yaml/service.md) — fields, immutables, connector hosts
 - [distribution.md](distribution.md) — agent tags, `all`, annotation vs distribution
 - [examples/microservice-remote.yaml](examples/microservice-remote.yaml)
 - [examples/microservice-kubernetes.yaml](examples/microservice-kubernetes.yaml)

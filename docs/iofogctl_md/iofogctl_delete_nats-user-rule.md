@@ -1,38 +1,42 @@
-## iofogctl delete nats-user-rule
+---
+title: "iofogctl delete nats-user-rule"
+description: "Delete a NATS user rule. Usage, flags and examples of the iofogctl delete nats-user-rule command."
+audience: operator
+---
+
+# iofogctl delete nats-user-rule
 
 Delete a NATS user rule
 
-### Synopsis
+## Synopsis
 
 Delete a NATS user rule from the Controller.
 
-```
+```text
 iofogctl delete nats-user-rule NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl delete nats-user-rule NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for nats-user-rule
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
       --delete-namespace   Also delete the Kubernetes namespace (never deletes "default")
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl delete](iofogctl_delete.md)	 - Delete an existing ioFog resource
-
-
+* [iofogctl delete](iofogctl_delete.md): Delete an existing resource

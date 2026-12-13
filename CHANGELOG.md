@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Help text: shared strings no longer say "ioFog" (attach, detach, delete, configure, disconnect, prune, upgrade, rollback, the `--file` and `connect` flags), grammar fixes, and a short description for the root command. `deploy` describes what it does and drops the `route.yaml` example (there is no Route kind). "Edge Compute Network" becomes "cluster" (one control plane and the edge nodes connected to it); the `--ecn-addr` and `version --ecn` flag names stay. `upgrade` and `rollback` say they act on an Agent and that the Controller picks the version when `--semver` is not set.
+- `documentation md` writes pages the docs site imports directly: front matter (title, description, audience), one H1, a language on every code block, no generation date, and the built-in namespace default. The pre-commit hook no longer patches the pages with `sed` and removes pages of deleted commands.
+- The YAML kind reference moves into this repo as `docs/yaml/` (28 pages) and replaces the `schema.md` files under `docs/operators/`. `docs/docs.yaml` lists what docs.datasance.com publishes: the YAML kinds and the potctl command pages.
 - Bump Go to **1.26.11** (`go.mod`, CI, CodeQL, govulncheck, release workflow, golangci-lint comment, README).
 - Bump **iofog-go-sdk** to **v3.9.5** and the **iofog-operator** module to **v3.9.5-rc.1**.
 - Component image pins: operator, controller, and router **3.9.5**, NATS **2.15.3**. Edgelet binary stays **v1.1.4** and the edgelet image stays **1.1.4**.

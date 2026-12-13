@@ -82,9 +82,9 @@ Optional: **`attach volume-mount`** for agents without a referencing microservic
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [VolumeMount YAML reference](../../yaml/volume-mount.md)
 - [examples/from-secret.yaml](examples/from-secret.yaml)
 - [examples/from-configmap.yaml](examples/from-configmap.yaml)
 - [examples/stack.yaml](examples/stack.yaml)
 - [Secret](../secret/README.md) · [ConfigMap](../configmap/README.md)
-- Microservice [volumes](../workloads/microservice/schema.md#container-volumes)
+- Microservice [volumes](../../yaml/microservice.md#container-volumes)

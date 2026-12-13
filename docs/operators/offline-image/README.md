@@ -81,11 +81,11 @@ Or legacy image fields with registry alias **`local`**.
 
 **OfflineImage** runs after **Volume** and before **VolumeMount** / **Registry** in CLI ordering. Place after **agents** and before **Microservice** documents that use the catalog name.
 
-Pairs with agent **`airgap: true`** — [remote agent schema](../agent/remote/schema.md).
+Pairs with agent **`airgap: true`** — [remote agent schema](../../yaml/agent.md).
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [OfflineImage YAML reference](../../yaml/offline-image.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/multi-agent.yaml](examples/multi-agent.yaml)
 - [Catalog item](../catalog-item/README.md)

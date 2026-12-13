@@ -1,37 +1,41 @@
-## potctl attach volume-mount
+---
+title: "potctl attach volume-mount"
+description: "Attach a Volume Mount to existing Agents. Usage, flags and examples of the potctl attach volume-mount command."
+audience: operator
+---
+
+# potctl attach volume-mount
 
 Attach a Volume Mount to existing Agents
 
-### Synopsis
+## Synopsis
 
 Attach a Volume Mount to existing Agents.
 
-```
+```text
 potctl attach volume-mount NAME AGENT_NAME1 AGENT_NAME2 [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl attach volume-mount NAME AGENT_NAME1 AGENT_NAME2
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for volume-mount
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl attach](potctl_attach.md)	 - Attach one ioFog resource to another
-
-
+* [potctl attach](potctl_attach.md): Attach one resource to another

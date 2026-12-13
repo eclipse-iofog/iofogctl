@@ -1,38 +1,42 @@
-## iofogctl delete controller
+---
+title: "iofogctl delete controller"
+description: "Delete a Controller. Usage, flags and examples of the iofogctl delete controller command."
+audience: operator
+---
+
+# iofogctl delete controller
 
 Delete a Controller
 
-### Synopsis
+## Synopsis
 
 Delete a Controller.
 
-```
+```text
 iofogctl delete controller NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl delete controller NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for controller
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
       --delete-namespace   Also delete the Kubernetes namespace (never deletes "default")
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl delete](iofogctl_delete.md)	 - Delete an existing ioFog resource
-
-
+* [iofogctl delete](iofogctl_delete.md): Delete an existing resource

@@ -1,8 +1,14 @@
-## iofogctl completion fish
+---
+title: "iofogctl completion fish"
+description: "Generate the autocompletion script for fish. Usage, flags and examples of the iofogctl completion fish command."
+audience: operator
+---
+
+# iofogctl completion fish
 
 Generate the autocompletion script for fish
 
-### Synopsis
+## Synopsis
 
 Generate the autocompletion script for the fish shell.
 
@@ -17,27 +23,25 @@ To load completions for every new session, execute once:
 You will need to start a new shell for this setup to take effect.
 
 
-```
+```text
 iofogctl completion fish [flags]
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help              help for fish
       --no-descriptions   disable completion descriptions
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl completion](iofogctl_completion.md)	 - Generate the autocompletion script for the specified shell
-
-
+* [iofogctl completion](iofogctl_completion.md): Generate the autocompletion script for the specified shell

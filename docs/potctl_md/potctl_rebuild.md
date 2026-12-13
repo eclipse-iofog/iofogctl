@@ -1,29 +1,33 @@
-## potctl rebuild
+---
+title: "potctl rebuild"
+description: "Rebuild a microservice or system microservice. Usage, flags and examples of the potctl rebuild command."
+audience: operator
+---
 
-Rebuilds a microservice or system-microservice
+# potctl rebuild
 
-### Synopsis
+Rebuild a microservice or system microservice
 
-Rebuilds a microservice or system-microservice
+## Synopsis
 
-### Options
+Rebuild a microservice or system microservice.
 
-```
+## Options
+
+```text
   -h, --help   help for rebuild
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl](potctl.md)	 - 
-* [potctl rebuild microservice](potctl_rebuild_microservice.md)	 - Rebuilds a microservice
-* [potctl rebuild system-microservice](potctl_rebuild_system-microservice.md)	 - Rebuilds a system microservice
-
-
+* [potctl](potctl.md): Install, configure and operate control planes, edge nodes and workloads
+* [potctl rebuild microservice](potctl_rebuild_microservice.md): Rebuild a microservice
+* [potctl rebuild system-microservice](potctl_rebuild_system-microservice.md): Rebuild a system microservice

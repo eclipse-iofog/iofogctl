@@ -1,37 +1,41 @@
-## iofogctl rebuild system-microservice
+---
+title: "iofogctl rebuild system-microservice"
+description: "Rebuild a system microservice. Usage, flags and examples of the iofogctl rebuild system-microservice command."
+audience: operator
+---
 
-Rebuilds a system microservice
+# iofogctl rebuild system-microservice
 
-### Synopsis
+Rebuild a system microservice
 
-Rebuilds a system microservice
+## Synopsis
 
-```
+Rebuild a system microservice.
+
+```text
 iofogctl rebuild system-microservice AppNAME/MsvcNAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl rebuild system-microservice AppNAME/MsvcNAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for system-microservice
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl rebuild](iofogctl_rebuild.md)	 - Rebuilds a microservice or system-microservice
-
-
+* [iofogctl rebuild](iofogctl_rebuild.md): Rebuild a microservice or system microservice

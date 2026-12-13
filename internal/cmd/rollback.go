@@ -14,8 +14,10 @@ func newRollbackCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "rollback RESOURCE NAME",
-		Short: "Rollback ioFog resources",
-		Long:  `Rollback ioFog resources to latest versions available.`,
+		Short: "Roll back an Agent",
+		Long: `Schedule a rollback of an Agent's node software to an earlier version.
+
+Without --semver the Controller chooses the target version. With --semver the Agent rolls back to that version.`,
 		Example: ex(`%[1]s rollback agent NAME
 %[1]s rollback agent NAME --semver v1.0.0`),
 		Args: cobra.ExactArgs(2),

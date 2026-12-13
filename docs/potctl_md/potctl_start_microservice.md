@@ -1,37 +1,41 @@
-## potctl start microservice
+---
+title: "potctl start microservice"
+description: "Start a microservice. Usage, flags and examples of the potctl start microservice command."
+audience: operator
+---
 
-Starts an microservice
+# potctl start microservice
 
-### Synopsis
+Start a microservice
 
-Starts an microservice
+## Synopsis
 
-```
+Start a microservice.
+
+```text
 potctl start microservice AppNAME/MsvcNAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl start microservice AppNAME/MsvcNAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for microservice
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl start](potctl_start.md)	 - Starts a resource
-
-
+* [potctl start](potctl_start.md): Start a resource
