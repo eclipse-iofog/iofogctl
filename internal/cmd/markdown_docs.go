@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/eclipse-iofog/iofogctl/pkg/util"
 	"github.com/spf13/cobra"
 	"github.com/spf13/cobra/doc"
 )
@@ -38,7 +39,7 @@ func genMarkdownPages(cmd *cobra.Command, dir string) error {
 	}
 	name := strings.ReplaceAll(cmd.CommandPath(), " ", "_") + ".md"
 	page := markdownFrontMatter(cmd) + reshapeCobraMarkdown(buf.String())
-	return os.WriteFile(filepath.Join(dir, name), []byte(page), 0o644)
+	return os.WriteFile(filepath.Join(dir, name), []byte(page), util.FilePerm)
 }
 
 func markdownFrontMatter(cmd *cobra.Command) string {
