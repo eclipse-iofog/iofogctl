@@ -59,6 +59,8 @@ jobs:
         run: make security-code
       - name: govulncheck
         run: make vulncheck
+      - name: SBOM drift check
+        run: make sbom-check
 
   unit-iofog:
     name: Unit (iofog)

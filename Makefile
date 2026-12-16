@@ -143,6 +143,17 @@ grep-gates: ## Fail on hardcoded flavor strings in internal/
 	@scripts/ci/grep-gates.sh
 
 .PHONY: vulncheck
+# license-gen writes the SBOM files from sbom.json
+LICENSEGEN_VERSION ?= v1.0.0
+LICENSEGEN         := go run github.com/Datasance/license-gen/cmd/license-gen@$(LICENSEGEN_VERSION)
+
+.PHONY: sbom sbom-check
+sbom: ## Regenerate SBOM.md, LICENSE-3RD-PARTY.md, sbom.cdx.json and sbom.spdx.json
+	$(LICENSEGEN)
+
+sbom-check: ## Fail if the SBOM files are stale
+	$(LICENSEGEN) -check
+
 vulncheck: ## Run govulncheck on module paths
 	@if ! command -v govulncheck >/dev/null 2>&1; then \
 		go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION); \
