@@ -1,6 +1,6 @@
 module github.com/eclipse-iofog/iofogctl
 
-go 1.26.11
+go 1.27.5
 
 require (
 	github.com/briandowns/spinner v1.23.1

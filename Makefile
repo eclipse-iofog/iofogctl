@@ -70,8 +70,8 @@ LDFLAGS += -X $(PREFIX).edgeletGitHubRepo=$(EDGELET_GITHUB_REPO)
 LDFLAGS += -X $(PREFIX).edgeletBinaryVersion=$(EDGELET_BINARY_VERSION)
 LDFLAGS += -X $(PREFIX).debuggerTag=latest
 
-GOLANGCI_LINT_VERSION ?= v2.12.2
-GOVULNCHECK_VERSION ?= v1.1.4
+GOLANGCI_LINT_VERSION ?= v2.16.0
+GOVULNCHECK_VERSION ?= v1.11.0
 GOSEC_SCOPE ?= ./cmd/... ./internal/... ./pkg/...
 TEST_RESULTS ?= TEST-iofogctl.txt
 TEST_REPORT ?= TEST-iofogctl.xml
