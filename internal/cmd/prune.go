@@ -7,8 +7,8 @@ import (
 func newDockerPruneCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "prune",
-		Short: "prune ioFog resources",
-		Long:  `prune ioFog resources`,
+		Short: "Remove unused data from resources",
+		Long:  `Remove unused data, such as dangling images, from resources.`,
 	}
 
 	// Add subcommands

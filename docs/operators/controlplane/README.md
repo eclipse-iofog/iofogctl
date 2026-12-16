@@ -88,14 +88,14 @@ flowchart TB
 | [kubernetes/README.md](kubernetes/README.md) | Deploy flow, CLI vs operator CR |
 | [kubernetes/operator.md](kubernetes/operator.md) | Operator reconcile, status machine, Controller Deployment |
 | [kubernetes/networking.md](kubernetes/networking.md) | Default router and NATS hub on Kubernetes |
-| [kubernetes/schema.md](kubernetes/schema.md) | Full `KubernetesControlPlane` field reference |
+| [Kubernetes control plane YAML reference](../../yaml/kubernetes-control-plane.md) | Full `KubernetesControlPlane` field reference |
 | [kubernetes/securing-cluster.md](kubernetes/securing-cluster.md) | TLS + trust for K8s deployments |
 | [local/README.md](local/README.md) | Local Edgelet deploy flow |
-| [local/schema.md](local/schema.md) | Full `LocalControlPlane` field reference |
+| [local control plane YAML reference](../../yaml/local-control-plane.md) | Full `LocalControlPlane` field reference |
 | [local/securing-cluster.md](local/securing-cluster.md) | TLS + trust (incl. future CA parity) |
 | [remote/README.md](remote/README.md) | Multi-host orchestration |
 | [remote/networking.md](remote/networking.md) | System-agent default router and NATS hub |
-| [remote/schema.md](remote/schema.md) | Remote `ControlPlane` global + `controllers[]` |
+| [remote control plane YAML reference](../../yaml/remote-control-plane.md) | Remote `ControlPlane` global + `controllers[]` |
 | [remote/multi-controller-ha.md](remote/multi-controller-ha.md) | HA, database, system agents |
 | [remote/controller-add-on.md](remote/controller-add-on.md) | `kind: Controller` |
 | [remote/securing-cluster.md](remote/securing-cluster.md) | BYO CAs and controller TLS |

@@ -13,10 +13,10 @@ echo "Building..."
 make lint
 make iofogctl potctl
 echo "Generating docs..."
+# The generator writes front matter, drops Cobra's date stamp and shows the built-in namespace
+# default (internal/cmd/markdown_docs.go). Old pages are removed so a deleted command's page goes too.
+rm -f ./docs/iofogctl_md/*.md ./docs/potctl_md/*.md
 ./bin/iofogctl documentation md -o ./docs/iofogctl_md
 ./bin/potctl documentation md -o ./docs/potctl_md
-echo "Patching docs..."
-find ./docs/iofogctl_md ./docs/potctl_md -type f | xargs sed -i '' 's/.*Auto generated.*//g'
-find ./docs/iofogctl_md ./docs/potctl_md -type f | xargs sed -E -i '' 's/(command within \(default).*/\1 "default")/g'
 echo "Adding docs to the commit..."
-git add ./docs/iofogctl_md ./docs/potctl_md
+git add -A ./docs/iofogctl_md ./docs/potctl_md

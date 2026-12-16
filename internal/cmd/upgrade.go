@@ -14,8 +14,10 @@ func newUpgradeCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "upgrade RESOURCE NAME",
-		Short: "Upgrade ioFog resources",
-		Long:  `Upgrade ioFog resources to latest versions available.`,
+		Short: "Upgrade an Agent",
+		Long: `Schedule an upgrade of an Agent's node software.
+
+Without --semver the Controller chooses the target version. With --semver the Agent upgrades to that version.`,
 		Example: ex(`%[1]s upgrade agent NAME
 %[1]s upgrade agent NAME --semver v1.0.0`),
 		Args: cobra.ExactArgs(2),

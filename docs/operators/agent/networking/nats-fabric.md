@@ -2,7 +2,7 @@
 
 The **NATS fabric** is the broker mesh (servers, leaves, cluster routes, MQTT). **Application and microservice clients** get user JWTs and mounts via [NATS access](../../workloads/nats-access/README.md). **Rule templates** are [NatsAccountRule](../../nats-account-rule/README.md) / [NatsUserRule](../../nats-user-rule/README.md).
 
-Configure the fabric on **`Agent` / `LocalAgent` `spec.config`** or **`AgentConfig` `spec`** ([schema](../agent-config/schema.md#nats-configuration)).
+Configure the fabric on **`Agent` / `LocalAgent` `spec.config`** or **`AgentConfig` `spec`** ([schema](../../../yaml/agent-config.md#nats-configuration)).
 
 ---
 

@@ -24,7 +24,7 @@ potctl describe model smollm2-135m -n my-ecn
 
 ## Microservice catalog binding
 
-Microservices can reference models in **`spec.models`** (catalog bind). That flow is part of application deploy; see [Microservice](../workloads/microservice/schema.md) for full **`spec.models`** shape and deploy examples.
+Microservices can reference models in **`spec.models`** (catalog bind). That flow is part of application deploy; see [Microservice](../../yaml/microservice.md) for full **`spec.models`** shape and deploy examples.
 
 **Catalog-only updates** on an existing microservice use **`deploy -f --patch-model`** — see [Workloads](../workloads/README.md#deploy--f-flags-workload-related) (Controller owns rebuild rules).
 
@@ -58,7 +58,7 @@ A **Model** and a **Knowledge** resource **may share the same name** — they ar
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [Model YAML reference](../../yaml/model.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/with-registry-alias.yaml](examples/with-registry-alias.yaml)
 - [examples/fleet-stack.yaml](examples/fleet-stack.yaml) — registry + model + knowledge + runtimeclass

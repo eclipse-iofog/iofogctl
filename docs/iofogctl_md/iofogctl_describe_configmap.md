@@ -1,38 +1,42 @@
-## iofogctl describe configmap
+---
+title: "iofogctl describe configmap"
+description: "Get detailed information about a ConfigMap. Usage, flags and examples of the iofogctl describe configmap command."
+audience: operator
+---
+
+# iofogctl describe configmap
 
 Get detailed information about a ConfigMap
 
-### Synopsis
+## Synopsis
 
 Get detailed information about a ConfigMap.
 
-```
+```text
 iofogctl describe configmap NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl describe configmap NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help                 help for configmap
   -o, --output-file string   YAML output file
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl describe](iofogctl_describe.md)	 - Get detailed information of an existing resources
-
-
+* [iofogctl describe](iofogctl_describe.md): Get detailed information about an existing resource

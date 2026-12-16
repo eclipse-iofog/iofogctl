@@ -1,37 +1,41 @@
-## potctl stop application
+---
+title: "potctl stop application"
+description: "Stop an application. Usage, flags and examples of the potctl stop application command."
+audience: operator
+---
+
+# potctl stop application
 
 Stop an application
 
-### Synopsis
+## Synopsis
 
 Stop an application
 
-```
+```text
 potctl stop application NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl stop application NAME
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for application
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl stop](potctl_stop.md)	 - Stops a resource
-
-
+* [potctl stop](potctl_stop.md): Stop a resource

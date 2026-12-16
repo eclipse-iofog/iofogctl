@@ -51,7 +51,7 @@ On **fog reconcile**, the agent’s router **`tcpListeners`** named `*-listener`
 }
 ```
 
-`address` is the Service name; the router bridges to the **`tcpConnector`** with the same `address` (on the backend agent or default router per [schema.md](schema.md)).
+`address` is the Service name; the router bridges to the **`tcpConnector`** with the same `address` (on the backend agent or default router per [Service YAML reference](../../yaml/service.md)).
 
 Agents with router mode **`none`** do not get listeners.
 
@@ -67,4 +67,4 @@ The **connector** for a microservice is written on the agent that **runs** the m
 
 Local clients on a tagged agent connect to **`bridgePort`**; the router forwards via shared **`address`** to the connector.
 
-More detail: [service-handoff.md](../service-handoff.md) (Tags, Distribution, router storage).
+More detail: [Controller service notes](controller-service-notes.md) (tags, distribution, router storage).

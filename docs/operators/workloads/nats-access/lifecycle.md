@@ -40,7 +40,7 @@ Microservices delete first; each user is revoked (public key on account JWT, the
 
 System applications cannot be deleted through the user application API.
 
-YAML reference: [Application schema](../application/schema.md).
+YAML reference: [Application schema](../../../yaml/application.md).
 
 ---
 
@@ -77,7 +77,7 @@ Clear NATS foreign keys, revoke user like disabling **`natsAccess`**. Applicatio
 
 Creds volume mount links to the new agent when NATS is ensured again. **`NATS_SERVER_URL`** recomputed.
 
-YAML reference: [Microservice schema](../microservice/schema.md#nats).
+YAML reference: [Microservice schema](../../../yaml/microservice.md#nats).
 
 ---
 

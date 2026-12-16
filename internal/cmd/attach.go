@@ -8,8 +8,8 @@ func newAttachCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "attach",
 		Example: ex(`%[1]s attach`),
-		Short:   "Attach one ioFog resource to another",
-		Long:    `Attach one ioFog resource to another.`,
+		Short:   "Attach one resource to another",
+		Long:    `Attach one resource to another.`,
 	}
 
 	// Add subcommands

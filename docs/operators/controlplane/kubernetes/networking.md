@@ -4,7 +4,7 @@ On a **Kubernetes** control plane the **operator** creates the default router an
 
 Creating an agent with **`isSystem: true`** is rejected. No agent is the hub. Edge fabric (per-node `router` / `nats` system microservices) is [agent networking](../../agent/networking/README.md).
 
-How the operator reconciles the CR: [operator.md](operator.md). YAML fields: [schema.md](schema.md).
+How the operator reconciles the CR: [operator.md](operator.md). YAML fields: [Kubernetes control plane YAML reference](../../../yaml/kubernetes-control-plane.md).
 
 Omitting **`spec.nats`** means NATS is **enabled**. **`spec.nats.enabled: false`** skips NATS reconcile.
 

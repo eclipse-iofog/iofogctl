@@ -7,8 +7,8 @@ import (
 func newRebuildCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "rebuild",
-		Short: "Rebuilds a microservice or system-microservice",
-		Long:  "Rebuilds a microservice or system-microservice",
+		Short: "Rebuild a microservice or system microservice",
+		Long:  "Rebuild a microservice or system microservice.",
 	}
 
 	// Add subcommands

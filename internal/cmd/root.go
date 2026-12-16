@@ -45,8 +45,11 @@ func printHeader() {
 
 func NewRootCommand() *cobra.Command {
 	var cmd = &cobra.Command{
-		Use: util.GetCliBinaryName(),
-		//Short: "ioFog Unified Command Line Interface",
+		Use:   util.GetCliBinaryName(),
+		Short: "Install, configure and operate control planes, edge nodes and workloads",
+		Long: ex(`%[1]s installs and operates control planes, edge nodes (Agents) and the workloads that run on them.
+
+Most resources are described in YAML files and created or updated with "%[1]s deploy -f FILE".`),
 		PreRun: func(cmd *cobra.Command, args []string) {
 			printHeader()
 		},

@@ -7,8 +7,8 @@ import (
 func newStopCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "stop",
-		Short: "Stops a resource",
-		Long:  "Stops a resource",
+		Short: "Stop a resource",
+		Long:  "Stop a resource.",
 	}
 
 	// Add subcommands

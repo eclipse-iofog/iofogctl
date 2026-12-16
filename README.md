@@ -16,85 +16,80 @@
 
 Upstream: [eclipse-iofog/iofogctl](https://github.com/eclipse-iofog/iofogctl) · Development mirror: [Datasance/potctl](https://github.com/Datasance/potctl)
 
-**iofogctl** and **potctl** are dual-flavor CLIs for installing, configuring, and operating ioFog [Edge Compute Networks](https://docs.datasance.com/iofog/get-started/core-concepts) (ECNs). v3.8 is a greenfield release: configuration lives under `~/.iofog/v3`, and there is no in-place upgrade path from legacy potctl- or v3.7 deployments.
+`iofogctl` and `potctl` are the command-line tools for installing, configuring and operating Eclipse ioFog and Datasance PoT clusters: control planes, edge nodes and the workloads that run on them. One code base builds both binaries. They have the same commands and differ in name, image registry, YAML `apiVersion` and documentation links.
 
-Release binaries ship for **linux** (amd64, arm64, armv6, armv7), **macOS** (amd64, arm64), and **Windows** (amd64). Built with **Go 1.26.11** (see `go.mod`).
+Most resources are described in YAML files and applied with `deploy -f FILE`. The CLI keeps its configuration in `~/.iofog/v3`. There is no in-place upgrade from v3.7 or older deployments.
 
-## Install — iofogctl
+Release binaries are built for Linux (amd64, arm64, armv6, armv7), macOS (amd64, arm64) and Windows (amd64).
+
+## Install iofogctl
 
 Package repository: [iofog.datasance.com](https://iofog.datasance.com/)
 
-**Linux (DEB or RPM):**
+Linux (DEB or RPM):
 
 ```bash
 wget -q -O - https://iofog.datasance.com/iofogctl_installer.sh | sudo bash
-sudo apt install -y iofogctl   # Debian/Ubuntu
+sudo apt install -y iofogctl   # Debian, Ubuntu
 # or
-sudo yum install -y iofogctl   # RHEL/CentOS/Fedora
+sudo yum install -y iofogctl   # RHEL, CentOS, Fedora
 ```
 
-**macOS (Homebrew):**
+macOS (Homebrew):
 
 ```bash
 brew tap eclipse-iofog/iofogctl
 brew install iofogctl
 ```
 
-## Install — potctl
+## Install potctl
 
 Package repository: [downloads.datasance.com](https://downloads.datasance.com/)
 
-**Linux (DEB or RPM):**
+Linux (DEB or RPM):
 
 ```bash
 wget -q -O - https://downloads.datasance.com/potctl_installer.sh | sudo bash
-sudo apt install -y potctl   # Debian/Ubuntu
+sudo apt install -y potctl   # Debian, Ubuntu
 # or
-sudo yum install -y potctl   # RHEL/CentOS/Fedora
+sudo yum install -y potctl   # RHEL, CentOS, Fedora
 ```
 
-**macOS (Homebrew):**
+macOS (Homebrew):
 
 ```bash
 brew tap Datasance/potctl
 brew install potctl
 ```
 
-## Edge node agent — edgelet
+## Edge nodes run Edgelet
 
-v3.8 edge nodes run **edgelet**, not the legacy Java `iofog-agent`. Deploy edge nodes with the CLI (`deploy -f` manifest) or install the edgelet binary directly:
-
-```bash
-curl -fsSL https://github.com/eclipse-iofog/edgelet/releases/download/v1.1.2/install.sh -o install.sh
-chmod +x install.sh
-sudo ./install.sh --version=v1.1.2
-```
-
-Eclipse canonical: [eclipse-iofog/edgelet](https://github.com/eclipse-iofog/edgelet/releases) · Datasance mirror: [Datasance/edgelet](https://github.com/Datasance/edgelet/releases)
+Edge nodes run [Edgelet](https://github.com/eclipse-iofog/edgelet), not the legacy Java `iofog-agent`. When you deploy an edge node with `deploy -f`, the CLI installs the Edgelet release pinned for this CLI release in [`versions.mk`](versions.mk). To install Edgelet on a host yourself, use the install script from its release page: [eclipse-iofog/edgelet](https://github.com/eclipse-iofog/edgelet/releases) or the [Datasance/edgelet](https://github.com/Datasance/edgelet/releases) mirror.
 
 ## Usage
 
 ```bash
-iofogctl version
-iofogctl connect --help
-iofogctl deploy -f ecn.yaml
-# potctl is the Datasance-flavor equivalent (same commands, different binary name)
+potctl version
+potctl connect --help
+potctl deploy -f ecn.yaml
 ```
+
+Replace `potctl` with `iofogctl` for the Eclipse ioFog binary.
+
+Shell completion: run `potctl completion bash` (or `zsh`, `fish`, `powershell`) and follow the instructions it prints.
 
 Documentation:
 
-- **iofogctl:** [iofog.org](https://iofog.org/docs)
-- **potctl:** [docs.datasance.com](https://docs.datasance.com)
-
-Shell autocompletion: `iofogctl autocomplete bash` (or `zsh`), then follow the printed instructions.
+- potctl: [docs.datasance.com](https://docs.datasance.com). The command reference is generated into [`docs/potctl_md/`](docs/potctl_md/).
+- iofogctl: [iofog.org](https://iofog.org/docs). The command reference is generated into [`docs/iofogctl_md/`](docs/iofogctl_md/).
 
 ## Build from source
 
-Requires Go **1.26.11+** (matches the Go badge and `go.mod`). Build outside `$GOPATH` (Go modules):
+Requires the Go version in `go.mod`. Build outside `$GOPATH` (Go modules):
 
 ```bash
-make FLAVOR=iofog build       # iofogctl → bin/iofogctl
-make FLAVOR=datasance build   # potctl → bin/potctl
+make FLAVOR=iofog build       # iofogctl, written to bin/iofogctl
+make FLAVOR=datasance build   # potctl, written to bin/potctl
 # or
 make iofogctl
 make potctl
@@ -106,13 +101,13 @@ Install to `$GOPATH/bin`:
 make FLAVOR=iofog install
 ```
 
-## Running tests
+## Run the tests
 
 ```bash
 make test
 ```
 
-Unit tests (short mode):
+Unit tests only (short mode):
 
 ```bash
 make test-unit

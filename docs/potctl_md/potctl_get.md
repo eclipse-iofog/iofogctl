@@ -1,20 +1,26 @@
-## potctl get
+---
+title: "potctl get"
+description: "Get information of existing resources. Usage, flags and examples of the potctl get command."
+audience: operator
+---
+
+# potctl get
 
 Get information of existing resources
 
-### Synopsis
+## Synopsis
 
 Get information of existing resources.
 
 Resources like Agents will require a working Controller in the namespace to display all information.
 
-```
+```text
 potctl get RESOURCE [NAME] [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl get all
              namespaces
              controllers
@@ -47,23 +53,21 @@ potctl get all
              microservice-templates
 ```
 
-### Options
+## Options
 
-```
+```text
       --detached   Specify command is to run against detached resources
   -h, --help       help for get
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl](potctl.md)	 - 
-
-
+* [potctl](potctl.md): Install, configure and operate control planes, edge nodes and workloads

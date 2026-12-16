@@ -1,8 +1,14 @@
-## iofogctl completion zsh
+---
+title: "iofogctl completion zsh"
+description: "Generate the autocompletion script for zsh. Usage, flags and examples of the iofogctl completion zsh command."
+audience: operator
+---
+
+# iofogctl completion zsh
 
 Generate the autocompletion script for zsh
 
-### Synopsis
+## Synopsis
 
 Generate the autocompletion script for the zsh shell.
 
@@ -28,27 +34,25 @@ To load completions for every new session, execute once:
 You will need to start a new shell for this setup to take effect.
 
 
-```
+```text
 iofogctl completion zsh [flags]
 ```
 
-### Options
+## Options
 
-```
+```text
   -h, --help              help for zsh
       --no-descriptions   disable completion descriptions
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl completion](iofogctl_completion.md)	 - Generate the autocompletion script for the specified shell
-
-
+* [iofogctl completion](iofogctl_completion.md): Generate the autocompletion script for the specified shell

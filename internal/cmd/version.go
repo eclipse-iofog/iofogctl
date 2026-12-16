@@ -31,7 +31,7 @@ func newVersionCommand() *cobra.Command {
 	}
 
 	// Register flags
-	cmd.Flags().Bool("ecn", false, "Get default package versions and images of all ECN components")
+	cmd.Flags().Bool("ecn", false, "Get the default package versions and images of all cluster components")
 
 	return cmd
 }

@@ -1,20 +1,26 @@
-## iofogctl configure
+---
+title: "iofogctl configure"
+description: "Configure iofogctl or existing resources. Usage, flags and examples of the iofogctl configure command."
+audience: operator
+---
 
-Configure iofogctl or ioFog resources
+# iofogctl configure
 
-### Synopsis
+Configure iofogctl or existing resources
 
-Configure iofogctl or ioFog resources
+## Synopsis
+
+Configure iofogctl or existing resources.
 
 If you would like to replace the host value of Remote Controllers or Agents, you should delete and redeploy those resources.
 
-```
+```text
 iofogctl configure RESOURCE NAME [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 iofogctl configure current-namespace NAME
 
 iofogctl configure controller  NAME --user USER --key KEYFILE --port PORTNUM
@@ -26,9 +32,9 @@ iofogctl configure controller  NAME --user USER --key KEYFILE --port PORTNUM
 iofogctl configure controlplane --kube FILE
 ```
 
-### Options
+## Options
 
-```
+```text
       --ca string       Path to PEM CA certificate for controller TLS (persisted to namespace config)
       --ca-b64 string   Base64-encoded PEM CA certificate for controller TLS (persisted to namespace config)
       --detached        Specify command is to run against detached resources
@@ -39,17 +45,15 @@ iofogctl configure controlplane --kube FILE
       --user string     Username of remote host
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of iofogctl
 ```
 
-### SEE ALSO
+## See also
 
-* [iofogctl](iofogctl.md)	 - 
-* [iofogctl configure auth-group](iofogctl_configure_auth-group.md)	 - Update an embedded auth group
-
-
+* [iofogctl](iofogctl.md): Install, configure and operate control planes, edge nodes and workloads
+* [iofogctl configure auth-group](iofogctl_configure_auth-group.md): Update an embedded auth group

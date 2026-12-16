@@ -7,7 +7,7 @@ Secrets are **not** Kubernetes `Secret` objects unless you use a CA **`type: k8s
 ## What gets deployed
 
 1. Namespace must have a reachable **Controller** (`connect` or control plane deploy).
-2. CLI unmarshals **`spec.type`** (optional) and top-level **`data`** (required map of keys → strings). For **`type: tls`**, values are **base64-encoded PEM** — see [schema — TLS secrets](schema.md#tls-secrets-spec-type-tls).
+2. CLI unmarshals **`spec.type`** (optional) and top-level **`data`** (required map of keys → strings). For **`type: tls`**, values are **base64-encoded PEM** — see [schema — TLS secrets](../../yaml/secret.md#tls-secrets-spec-type-tls).
 3. **`GetSecret`** — missing → **create**; exists → **update** (data only).
 
 Identity is **`metadata.name`** (lowercase alphanumeric). Names are unique per Controller namespace.
@@ -51,10 +51,10 @@ In multi-document YAML, **`Secret`** runs early (before **CertificateAuthority**
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [Secret YAML reference](../../yaml/secret.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/tls-material.yaml](examples/tls-material.yaml)
-- Microservice [environment variables](../workloads/microservice/schema.md#container-environment-env)
+- Microservice [environment variables](../../yaml/microservice.md#container-environment-env)
 - [Volume mount](../volume-mount/README.md)
 - [Certificate authority](../certificate-authority/README.md)
 

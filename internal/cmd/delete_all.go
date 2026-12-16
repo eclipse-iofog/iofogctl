@@ -13,7 +13,7 @@ func newDeleteAllCommand() *cobra.Command {
 		Short: "Delete all resources within a namespace",
 		Long: `Delete all resources within a namespace.
 
-Tears down all components of an Edge Compute Network.
+Tears down every component of the cluster in that namespace: the control plane, its edge nodes and their workloads.
 
 If you don't want to tear down the deployments but would like to free up the Namespace, use the disconnect command instead.`,
 		Example: ex(`%[1]s delete all -n NAMESPACE`),

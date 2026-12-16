@@ -38,7 +38,7 @@ Use `get registries` to list **all** ids (built-in plus user-created).
 ## Prerequisites
 
 - Connected Controller in the target namespace.
-- For **private** registries, credentials must match **`spec.type`** rules (see [schema.md](schema.md)).
+- For **private** registries, credentials must match **`spec.type`** rules (see [Registry YAML reference](../../yaml/registry.md)).
 
 ## Deploy
 
@@ -77,7 +77,7 @@ When you deploy a **LocalControlPlane** or remote **ControlPlane** with a **priv
 
 ## Related documents
 
-- [schema.md](schema.md) — field reference, validation, retired v3.8 flags
+- [Registry YAML reference](../../yaml/registry.md) — field reference, validation, retired v3.8 flags
 - [examples/](examples/) — OCI/HF public and private, insecure, private CA, patch update
 
 ## Mirror flavors

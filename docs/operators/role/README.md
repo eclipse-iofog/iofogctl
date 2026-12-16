@@ -32,7 +32,7 @@ potctl delete role microservice -n my-ecn
 Role → RoleBinding (subjects) → ServiceAccount (applicationName + roleRef) → Microservice (serviceAccount.roleRef)
 ```
 
-See [role-binding](../role-binding/README.md), [service-account](../service-account/README.md), and [microservice RBAC](../workloads/microservice/schema.md#rbac-application-scoped).
+See [role-binding](../role-binding/README.md), [service-account](../service-account/README.md), and [microservice RBAC](../../yaml/microservice.md#rbac-application-scoped).
 
 ## Deploy order
 
@@ -40,6 +40,6 @@ CLI **`kindOrder`** runs **Role** before **RoleBinding**, **ServiceAccount**, ag
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [Role YAML reference](../../yaml/role.md)
 - [examples/microservice-api.yaml](examples/microservice-api.yaml)
 - [examples/rbac-stack.yaml](examples/rbac-stack.yaml) (multi-doc with binding + SA)

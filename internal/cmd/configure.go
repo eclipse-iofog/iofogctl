@@ -14,8 +14,8 @@ func newConfigureCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "configure RESOURCE NAME",
-		Short: ex("Configure %[1]s or ioFog resources"),
-		Long: ex(`Configure %[1]s or ioFog resources
+		Short: ex("Configure %[1]s or existing resources"),
+		Long: ex(`Configure %[1]s or existing resources.
 
 If you would like to replace the host value of Remote Controllers or Agents, you should delete and redeploy those resources.`),
 		Example: ex(`%[1]s configure current-namespace NAME

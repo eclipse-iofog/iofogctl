@@ -1,28 +1,32 @@
-## potctl nats operator
+---
+title: "potctl nats operator"
+description: "NATS operator operations. Usage, flags and examples of the potctl nats operator command."
+audience: operator
+---
+
+# potctl nats operator
 
 NATS operator operations
 
-### Synopsis
+## Synopsis
 
 Inspect NATS operator metadata and JWT information.
 
-### Options
+## Options
 
-```
+```text
   -h, --help   help for operator
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl nats](potctl_nats.md)	 - Manage NATS resources
-* [potctl nats operator describe](potctl_nats_operator_describe.md)	 - Describe NATS operator
-
-
+* [potctl nats](potctl_nats.md): Manage NATS resources
+* [potctl nats operator describe](potctl_nats_operator_describe.md): Describe NATS operator

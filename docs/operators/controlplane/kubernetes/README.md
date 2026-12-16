@@ -11,7 +11,7 @@ Use **`kind: KubernetesControlPlane`** to install the ioFog operator in a Kubern
 
 The CLI **translates** most of `spec` into the operator CR. Fields that never appear on the CR are **CLI-only** (kubeconfig, trust CA, CLI user, operator image).
 
-The operator watches the translated **`ControlPlane`** CR, creates Controller, Router, and NATS, and registers the hub. See [How the operator works](operator.md) and [Kubernetes networking](networking.md). Field-level CR mapping stays in [schema.md](schema.md).
+The operator watches the translated **`ControlPlane`** CR, creates Controller, Router, and NATS, and registers the hub. See [How the operator works](operator.md) and [Kubernetes networking](networking.md). Field-level CR mapping stays in [Kubernetes control plane YAML reference](../../../yaml/kubernetes-control-plane.md).
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ The operator watches the translated **`ControlPlane`** CR, creates Controller, R
 
 ## Deploy sequence (what the CLI does)
 
-1. Parse and validate [schema](schema.md) rules (auth, database vs replicas, ingress when ClusterIP, NATS replicas, vault).
+1. Parse and validate [schema](../../../yaml/kubernetes-control-plane.md) rules (auth, database vs replicas, ingress when ClusterIP, NATS replicas, vault).
 2. Install the **operator** Deployment, ServiceAccount, Role, and RoleBinding in the target namespace (direct Kubernetes API — not Helm in the default CLI path).
 3. Apply or update the **`ControlPlane`** CR with fixed name **`pot`** (Datasance) or **`iofog`** (Eclipse).
 4. Wait until the ControlPlane reports **ready** (operator reconciles Router, NATS if enabled, and Controller).
@@ -38,7 +38,7 @@ The operator watches the translated **`ControlPlane`** CR, creates Controller, R
 | `spec.config` | No — local kubeconfig path |
 | `spec.ca` | No — CLI trust for HTTPS API |
 | `spec.iofogUser` | No — CLI login identity |
-| `spec.images.operator` | No — see [schema — spec.images](schema.md#specimages) |
+| `spec.images.operator` | No — see [schema — spec.images](../../../yaml/kubernetes-control-plane.md#specimages) |
 | `spec.auth`, `database`, `controller`, `events`, `services`, `ingresses`, `replicas`, `images` (`pullSecret`, controller/router/nats), `nats`, `vault` | Yes (translated) |
 
 After deploy, the CLI may record **`controllerPods`** in stored config (discovered pod names). That block is output/state, not part of your deploy file.
@@ -47,7 +47,7 @@ After deploy, the CLI may record **`controllerPods`** in stored config (discover
 
 - [operator.md](operator.md) — status machine, Controller reconcile, what the operator does not deploy
 - [networking.md](networking.md) — default router, NATS hub, CA import, ConfigMaps Controller patches
-- [schema.md](schema.md) — field-by-field reference
+- [Kubernetes control plane YAML reference](../../../yaml/kubernetes-control-plane.md) — field-by-field reference
 - [securing-cluster.md](securing-cluster.md) — Controller, Router, NATS TLS and CLI trust
 - [examples/](examples/) — sample manifests
 

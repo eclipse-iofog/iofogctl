@@ -18,7 +18,7 @@ This is **namespace-scoped Controller PKI**, not the same as **global Router/NAT
 | **`direct`** | Import from a **PoT Secret** (`spec.type: tls`, base64 PEM in **`data`**) |
 | **`k8s-secret`** | Import from a **Kubernetes Secret** on the control plane cluster |
 
-Details, naming rules, and examples: [schema.md](schema.md).
+Details, naming rules, and examples: [CertificateAuthority YAML reference](../../yaml/certificate-authority.md).
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ Details, naming rules, and examples: [schema.md](schema.md).
 |------|----------------|
 | **`self-signed`** | None |
 | **`direct`** | **`kind: Secret`** with TLS base64 **`data`**; **`metadata.name`** = CA name |
-| **`k8s-secret`** | K8s secret present; name alignment per [schema.md](schema.md) |
+| **`k8s-secret`** | K8s secret present; name alignment per [CertificateAuthority YAML reference](../../yaml/certificate-authority.md) |
 
 ## Deploy
 
@@ -59,7 +59,7 @@ Secret (type tls, base64 data) → CertificateAuthority (direct) → Certificate
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [CertificateAuthority YAML reference](../../yaml/certificate-authority.md)
 - [examples/self-signed-ca.yaml](examples/self-signed-ca.yaml)
 - [examples/import-direct.yaml](examples/import-direct.yaml)
 - [Certificate](../certificate/README.md) · [Secret](../secret/README.md)

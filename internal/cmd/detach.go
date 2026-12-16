@@ -8,8 +8,8 @@ func newDetachCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "detach",
 		Example: ex(`%[1]s detach`),
-		Short:   "Detach one ioFog resource from another",
-		Long:    `Detach one ioFog resource from another.`,
+		Short:   "Detach one resource from another",
+		Long:    `Detach one resource from another.`,
 	}
 
 	// Add subcommands

@@ -1,44 +1,48 @@
-## potctl delete all
+---
+title: "potctl delete all"
+description: "Delete all resources within a namespace. Usage, flags and examples of the potctl delete all command."
+audience: operator
+---
+
+# potctl delete all
 
 Delete all resources within a namespace
 
-### Synopsis
+## Synopsis
 
 Delete all resources within a namespace.
 
-Tears down all components of an Edge Compute Network.
+Tears down every component of the cluster in that namespace: the control plane, its edge nodes and their workloads.
 
 If you don't want to tear down the deployments but would like to free up the Namespace, use the disconnect command instead.
 
-```
+```text
 potctl delete all [flags]
 ```
 
-### Examples
+## Examples
 
-```
+```bash
 potctl delete all -n NAMESPACE
 ```
 
-### Options
+## Options
 
-```
+```text
       --detached   Specify command is to run against detached resources
       --force      Force deletion of Agents
   -h, --help       help for all
 ```
 
-### Options inherited from parent commands
+## Options inherited from parent commands
 
-```
+```text
       --debug              Toggle for displaying verbose output of API clients (HTTP and SSH)
       --delete-namespace   Also delete the Kubernetes namespace (never deletes "default")
   -n, --namespace string   Namespace to execute respective command within (default "default")
   -v, --verbose            Toggle for displaying verbose output of potctl
 ```
 
-### SEE ALSO
+## See also
 
-* [potctl delete](potctl_delete.md)	 - Delete an existing ioFog resource
-
-
+* [potctl delete](potctl_delete.md): Delete an existing resource

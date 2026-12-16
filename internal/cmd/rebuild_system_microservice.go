@@ -10,8 +10,8 @@ func newRebuildSystemMicroserviceCommand() *cobra.Command {
 	opt := rebuildsystemmicroservice.Options{}
 	cmd := &cobra.Command{
 		Use:     "system-microservice AppNAME/MsvcNAME",
-		Short:   "Rebuilds a system microservice",
-		Long:    "Rebuilds a system microservice",
+		Short:   "Rebuild a system microservice",
+		Long:    "Rebuild a system microservice.",
 		Example: ex(`%[1]s rebuild system-microservice AppNAME/MsvcNAME`),
 		Args:    cobra.ExactArgs(1),
 		Run: func(cmd *cobra.Command, args []string) {

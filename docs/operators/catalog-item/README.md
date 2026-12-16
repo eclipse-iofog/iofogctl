@@ -41,7 +41,7 @@ In multi-document YAML, **`CatalogItem`** runs after **Registry**, **Model**, **
 
 ## Related documents
 
-- [schema.md](schema.md)
+- [CatalogItem YAML reference](../../yaml/catalog-item.md)
 - [examples/minimal.yaml](examples/minimal.yaml)
 - [examples/multi-arch.yaml](examples/multi-arch.yaml)
 - [Registry](../registry/README.md) — custom pull endpoints

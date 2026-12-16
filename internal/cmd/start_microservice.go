@@ -10,8 +10,8 @@ func newStartMicroserviceCommand() *cobra.Command {
 	opt := startmicroservice.Options{}
 	cmd := &cobra.Command{
 		Use:     "microservice AppNAME/MsvcNAME",
-		Short:   "Starts an microservice",
-		Long:    "Starts an microservice",
+		Short:   "Start a microservice",
+		Long:    "Start a microservice.",
 		Example: ex(`%[1]s start microservice AppNAME/MsvcNAME`),
 		Args:    cobra.ExactValidArgs(1),
 		Run: func(cmd *cobra.Command, args []string) {
