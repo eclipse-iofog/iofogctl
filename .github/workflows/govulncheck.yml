@@ -11,7 +11,7 @@ on:
 permissions: read-all
 
 env:
-  GO_VERSION: '1.26.11'
+  GO_VERSION: '1.27.5'
 
 jobs:
   govulncheck:
@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: go.sum
 
       - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
 
       - name: Run govulncheck
         run: |

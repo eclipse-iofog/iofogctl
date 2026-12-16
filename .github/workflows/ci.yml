@@ -19,7 +19,7 @@ on:
 permissions: read-all
 
 env:
-  GO_VERSION: '1.26.11'
+  GO_VERSION: '1.27.5'
 
 jobs:
   grep-gates:
@@ -43,7 +43,7 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@db582008a42febd596419635a5abc9d9815daa9c # v9.2.1
         with:
-          version: v2.12.2
+          version: v2.16.0
           args: --timeout=5m0s --build-tags=containers_image_openpgp,exclude_graphdriver_btrfs
 
   security:

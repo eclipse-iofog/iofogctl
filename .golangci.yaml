@@ -1,4 +1,4 @@
-# golangci-lint v2 — Go 1.26.11, module github.com/eclipse-iofog/iofogctl
+# golangci-lint v2 — Go 1.27.5, module github.com/eclipse-iofog/iofogctl
 #
 # Layers:
 #   1. edgelet/.golangci.yaml parity (govet, revive, staticcheck, errcheck, misspell, errorlint)
@@ -73,6 +73,7 @@ linters:
         - {name: identical-switch-branches, disabled: true}
         - {name: indent-error-flow, disabled: true}
         - {name: identical-ifelseif-branches, disabled: true}
+        - {name: multiline-if-init, disabled: true} # new in golangci-lint v2.16; 32 legacy sites
         - {name: use-errors-new, disabled: true}
         - {name: struct-tag, disabled: true}
         - {name: get-return, disabled: true}

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Bump Go to **1.27.5** (`go.mod`, CI, CodeQL, govulncheck, release workflow, golangci-lint comment, README). Fixes GO-2026-7037, GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052 in the standard library. golangci-lint moves to **v2.16.0** because v2.12.2 cannot load Go 1.27 code; its new `multiline-if-init` rule is disabled with the other legacy exemptions. govulncheck moves to **v1.11.0** to match the other component repos on Go 1.27.
+
+### Changed
+
+- macOS binaries now need macOS 13 or later, the minimum for programs built with Go 1.27.
+
 ## [v3.9.5] - 16-12-2026
 
 ### Changed

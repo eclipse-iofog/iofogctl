@@ -28,7 +28,7 @@ Before release tags, run:
 
 ```bash
 make security-code   # gosec on ./cmd ./internal ./pkg
-make vulncheck       # govulncheck@v1.1.4 + go mod verify
+make vulncheck       # govulncheck@v1.11.0 + go mod verify
 ```
 
 - **gosec** is intentionally **not** in golangci-lint; static analysis is scoped to CLI module trees.
