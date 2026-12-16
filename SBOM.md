@@ -115,8 +115,8 @@ Required 135, optional 1, excluded 207.
 | github.com/ulikunitz/xz | v0.5.17 | BSD-2-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/varlink/go | v0.4.1-0.20261015173642-c935be0c53f7 | Apache-2.0 | linux-amd64, linux-arm, linux-arm64 |
 | github.com/vbatts/tar-split | v0.12.3 | BSD-3-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/vbauerster/cupwriter | v0.0.5 | LicenseRef-7e12e5df4bae | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/vbauerster/mpb/v8 | v8.16.2 | LicenseRef-7e12e5df4bae | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/vbauerster/cupwriter | v0.0.5 | Unlicense | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/vbauerster/mpb/v8 | v8.16.2 | Unlicense | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/vmihailenco/msgpack/v5 | v5.4.1 | BSD-2-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/vmihailenco/tagparser/v2 | v2.0.0 | BSD-2-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/x448/float16 | v0.8.4 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |

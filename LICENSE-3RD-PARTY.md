@@ -15919,12 +15919,12 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## LicenseRef-7e12e5df4bae
+## Unlicense
 
 Components:
 
-- github.com/vbauerster/cupwriter@v0.0.5 (LicenseRef-7e12e5df4bae)
-- github.com/vbauerster/mpb/v8@v8.16.2 (LicenseRef-7e12e5df4bae)
+- github.com/vbauerster/cupwriter@v0.0.5 (Unlicense)
+- github.com/vbauerster/mpb/v8@v8.16.2 (Unlicense)
 
 ```
 This is free and unencumbered software released into the public domain.
