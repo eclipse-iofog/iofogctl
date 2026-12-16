@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **SBOM**: `make sbom` writes `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) from `sbom.json` with license-gen v1.0.0. CI runs `make sbom-check`, which fails when the files are stale.
+
 ### Security
 
 - Bump Go to **1.27.5** (`go.mod`, CI, CodeQL, govulncheck, release workflow, golangci-lint comment, README). Fixes GO-2026-7037, GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052 in the standard library. golangci-lint moves to **v2.16.0** because v2.12.2 cannot load Go 1.27 code; its new `multiline-if-init` rule is disabled with the other legacy exemptions. govulncheck moves to **v1.11.0** to match the other component repos on Go 1.27.
