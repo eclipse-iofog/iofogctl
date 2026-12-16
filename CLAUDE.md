@@ -24,6 +24,7 @@ test/                        tests and fixtures
 ## Rules
 
 - Branch from `develop`; pull requests target `develop`.
+- After changing `go.mod`, `go.sum` or the release build tags, run `make sbom` and commit the four SBOM files; CI runs `make sbom-check`.
 - No flavour strings in `internal/`: names, registries and URLs come from build flags. `make grep-gates` fails otherwise.
 - Every change works in both flavours. Run tests and smoke for `FLAVOR=iofog` and `FLAVOR=datasance`.
 - Command or help text changes need regenerated docs for both binaries; the pre-commit hook does this.

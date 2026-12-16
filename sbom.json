@@ -1,0 +1,123 @@
+{
+  "subject": {
+    "name": "potctl",
+    "purl": "pkg:golang/github.com/eclipse-iofog/iofogctl",
+    "license": "EPL-2.0",
+    "note": "Source tree of the CLI (potctl and iofogctl). This document does not describe one build."
+  },
+  "namespace": "https://github.com/eclipse-iofog/iofogctl/sbom/",
+  "propPrefix": "potctl:",
+  "go": [
+    {
+      "dir": "",
+      "required": [
+        {
+          "name": "darwin-amd64",
+          "env": [
+            "GOOS=darwin",
+            "GOARCH=amd64",
+            "CGO_ENABLED=0",
+            "GOFLAGS=-mod=readonly -tags=containers_image_openpgp,exclude_graphdriver_btrfs"
+          ],
+          "pkgs": [
+            "./cmd/potctl",
+            "./cmd/iofogctl"
+          ]
+        },
+        {
+          "name": "darwin-arm64",
+          "env": [
+            "GOOS=darwin",
+            "GOARCH=arm64",
+            "CGO_ENABLED=0",
+            "GOFLAGS=-mod=readonly -tags=containers_image_openpgp,exclude_graphdriver_btrfs"
+          ],
+          "pkgs": [
+            "./cmd/potctl",
+            "./cmd/iofogctl"
+          ]
+        },
+        {
+          "name": "linux-amd64",
+          "env": [
+            "GOOS=linux",
+            "GOARCH=amd64",
+            "CGO_ENABLED=1",
+            "GOFLAGS=-mod=readonly -tags=containers_image_openpgp,exclude_graphdriver_btrfs"
+          ],
+          "pkgs": [
+            "./cmd/potctl",
+            "./cmd/iofogctl"
+          ]
+        },
+        {
+          "name": "linux-arm64",
+          "env": [
+            "GOOS=linux",
+            "GOARCH=arm64",
+            "CGO_ENABLED=1",
+            "GOFLAGS=-mod=readonly -tags=containers_image_openpgp,exclude_graphdriver_btrfs"
+          ],
+          "pkgs": [
+            "./cmd/potctl",
+            "./cmd/iofogctl"
+          ]
+        },
+        {
+          "name": "linux-arm",
+          "env": [
+            "GOOS=linux",
+            "GOARCH=arm",
+            "CGO_ENABLED=1",
+            "GOFLAGS=-mod=readonly -tags=containers_image_openpgp,exclude_graphdriver_btrfs",
+            "GOARM=7"
+          ],
+          "pkgs": [
+            "./cmd/potctl",
+            "./cmd/iofogctl"
+          ]
+        },
+        {
+          "name": "windows-amd64",
+          "env": [
+            "GOOS=windows",
+            "GOARCH=amd64",
+            "CGO_ENABLED=0",
+            "GOFLAGS=-mod=readonly -tags=containers_image_openpgp,exclude_graphdriver_btrfs"
+          ],
+          "pkgs": [
+            "./cmd/potctl",
+            "./cmd/iofogctl"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "name": "test",
+          "env": [
+            "GOOS=linux",
+            "GOARCH=amd64",
+            "CGO_ENABLED=0",
+            "GOFLAGS=-mod=readonly -tags=containers_image_openpgp,exclude_graphdriver_btrfs"
+          ],
+          "pkgs": [
+            "./..."
+          ],
+          "test": true,
+          "allowErrors": true
+        }
+      ]
+    }
+  ],
+  "text": {
+    "intro": [
+      "This file describes the **source tree** of the CLI: which Go modules the `potctl` and `iofogctl` binaries compile, at which versions, under which licenses. Both flavours build from the same packages.",
+      "`sbom.cdx.json` and `sbom.spdx.json` list required and optional components that have a version. They omit excluded modules, which nothing here compiles. Those stay in the inventory below. This file does not describe a release archive or its build flags."
+    ],
+    "scopes": {
+      "required": "Compiled into the CLI on a platform the release ships (macOS amd64 and arm64, Linux amd64, arm64 and arm, Windows amd64), with the release build tags",
+      "optional": "Compiled into tests only",
+      "excluded": "Present in `go list -m all` and compiled into nothing here"
+    }
+  }
+}

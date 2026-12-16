@@ -1,0 +1,2760 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "pkg:golang/dario.cat/mergo@v1.0.2",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "dario.cat/mergo",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/dario.cat/mergo@v1.0.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.0.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/BurntSushi/toml@v1.6.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/BurntSushi/toml",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/BurntSushi/toml@v1.6.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.6.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/Microsoft/go-winio@v0.6.3-0.20260930231756-f19d9717deb0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/Microsoft/go-winio",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/Microsoft/go-winio@v0.6.3-0.20260930231756-f19d9717deb0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.6.3-0.20260930231756-f19d9717deb0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/ProtonMail/go-crypto@v1.5.2",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/ProtonMail/go-crypto",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/ProtonMail/go-crypto@v1.5.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.5.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/VividCortex/ewma@v1.2.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/VividCortex/ewma",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/VividCortex/ewma@v1.2.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.2.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/acarl005/stripansi@v0.0.0-20180116102854-5a71ef0e047d",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/acarl005/stripansi",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/acarl005/stripansi@v0.0.0-20180116102854-5a71ef0e047d",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20180116102854-5a71ef0e047d"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/briandowns/spinner@v1.23.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/briandowns/spinner",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/briandowns/spinner@v1.23.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.23.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/cespare/xxhash/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.3.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/clipperhouse/uax29/v2@v2.7.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/clipperhouse/uax29/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/clipperhouse/uax29/v2@v2.7.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.7.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/cloudflare/circl@v1.6.3",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/cloudflare/circl",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/cloudflare/circl@v1.6.3",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.6.3"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/containerd/errdefs/pkg@v0.3.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/containerd/errdefs/pkg",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/containerd/errdefs/pkg@v0.3.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.3.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/containerd/errdefs@v1.0.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/containerd/errdefs",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/containerd/errdefs@v1.0.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.0.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/containerd/stargz-snapshotter/estargz@v0.19.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/containerd/stargz-snapshotter/estargz",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "linux-amd64,linux-arm,linux-arm64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/containerd/stargz-snapshotter/estargz@v0.19.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.19.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/containers/libtrust@v0.0.0-20230121012942-c1716e8a8d01",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/containers/libtrust",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/containers/libtrust@v0.0.0-20230121012942-c1716e8a8d01",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20230121012942-c1716e8a8d01"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/containers/ocicrypt@v1.3.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/containers/ocicrypt",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/containers/ocicrypt@v1.3.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.3.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/cpuguy83/go-md2man/v2@v2.0.7",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/cpuguy83/go-md2man/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/cpuguy83/go-md2man/v2@v2.0.7",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.0.7"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/cyberphone/json-canonicalization@v0.0.0-20241213102144-19d51d7fe467",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/cyberphone/json-canonicalization",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/cyberphone/json-canonicalization@v0.0.0-20241213102144-19d51d7fe467",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20241213102144-19d51d7fe467"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/cyphar/filepath-securejoin@v0.7.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND MPL-2.0"
+        }
+      ],
+      "name": "github.com/cyphar/filepath-securejoin",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/cyphar/filepath-securejoin@v0.7.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.7.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/davecgh/go-spew@v1.1.2-0.20180830191138-d8f796af33cc",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "name": "github.com/davecgh/go-spew",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/davecgh/go-spew@v1.1.2-0.20180830191138-d8f796af33cc",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.1.2-0.20180830191138-d8f796af33cc"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/distribution/reference@v0.6.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/distribution/reference",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/distribution/reference@v0.6.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.6.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/docker/distribution@v2.8.3%2Bincompatible",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/docker/distribution",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/docker/distribution@v2.8.3%2Bincompatible",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.8.3+incompatible"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/docker/docker-credential-helpers@v0.9.10",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/docker/docker-credential-helpers",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/docker/docker-credential-helpers@v0.9.10",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.9.10"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/docker/go-connections@v0.8.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/docker/go-connections",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/docker/go-connections@v0.8.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.8.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/docker/go-units@v0.5.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/docker/go-units",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/docker/go-units@v0.5.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.5.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.6",
+      "licenses": [
+        {
+          "expression": "EPL-2.0"
+        }
+      ],
+      "name": "github.com/eclipse-iofog/iofog-go-sdk/v3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.6",
+      "scope": "required",
+      "type": "library",
+      "version": "v3.9.6"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.6",
+      "licenses": [
+        {
+          "expression": "EPL-2.0"
+        }
+      ],
+      "name": "github.com/eclipse-iofog/iofog-operator/v3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.6",
+      "scope": "required",
+      "type": "library",
+      "version": "v3.9.6"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/emicklei/go-restful/v3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v3.11.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/evanphx/json-patch/v5@v5.9.11",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/evanphx/json-patch/v5",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/evanphx/json-patch/v5@v5.9.11",
+      "scope": "required",
+      "type": "library",
+      "version": "v5.9.11"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/fatih/color@v1.19.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/fatih/color",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/fatih/color@v1.19.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.19.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/felixge/httpsnoop@v1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/felixge/httpsnoop",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/felixge/httpsnoop@v1.1.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.1.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/fxamacker/cbor/v2@v2.7.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/fxamacker/cbor/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/fxamacker/cbor/v2@v2.7.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.7.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/go-jose/go-jose/v4@v4.1.6",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/go-jose/go-jose/v4",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/go-jose/go-jose/v4@v4.1.6",
+      "scope": "required",
+      "type": "library",
+      "version": "v4.1.6"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/go-logr/logr@v1.4.4",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/go-logr/logr",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/go-logr/logr@v1.4.4",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.4.4"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/go-logr/stdr@v1.2.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/go-logr/stdr",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/go-logr/stdr@v1.2.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.2.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/go-openapi/jsonpointer@v0.21.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/go-openapi/jsonpointer",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/go-openapi/jsonpointer@v0.21.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.21.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/go-openapi/jsonreference@v0.21.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/go-openapi/jsonreference",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/go-openapi/jsonreference@v0.21.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.21.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/go-openapi/swag@v0.23.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/go-openapi/swag",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/go-openapi/swag@v0.23.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.23.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/gogo/protobuf@v1.3.2",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/gogo/protobuf",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/gogo/protobuf@v1.3.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.3.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/golang/protobuf@v1.5.4",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/golang/protobuf",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/golang/protobuf@v1.5.4",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.5.4"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/google/gnostic-models@v0.6.8",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/google/gnostic-models",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/google/gnostic-models@v0.6.8",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.6.8"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/google/go-cmp@v0.7.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/google/go-cmp",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/google/go-cmp@v0.7.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.7.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/google/go-containerregistry@v0.22.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/google/go-containerregistry",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/google/go-containerregistry@v0.22.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.22.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/google/go-intervals@v0.0.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/google/go-intervals",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/google/go-intervals@v0.0.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/google/gofuzz@v1.2.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/google/gofuzz",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/google/gofuzz@v1.2.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.2.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/google/uuid@v1.6.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/google/uuid",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/google/uuid@v1.6.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.6.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/gorilla/mux@v1.8.1",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/gorilla/mux",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/gorilla/mux@v1.8.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.8.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/gorilla/websocket@v1.5.3",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/gorilla/websocket",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/gorilla/websocket@v1.5.3",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.5.3"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/inconshreveable/mousetrap",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.1.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/josharian/intern@v1.0.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/josharian/intern",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/josharian/intern@v1.0.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.0.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/json-iterator/go@v1.1.12",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/json-iterator/go",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/json-iterator/go@v1.1.12",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.1.12"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/klauspost/compress@v1.20.3",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause OR MIT"
+        }
+      ],
+      "name": "github.com/klauspost/compress",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/klauspost/compress@v1.20.3",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.20.3"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/klauspost/pgzip@v1.2.7",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/klauspost/pgzip",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/klauspost/pgzip@v1.2.7",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.2.7"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/kr/fs@v0.1.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/kr/fs",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/kr/fs@v0.1.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.1.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/mailru/easyjson@v0.7.7",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/mailru/easyjson",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/mailru/easyjson@v0.7.7",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.7.7"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/mattn/go-colorable@v0.1.14",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/mattn/go-colorable",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/mattn/go-colorable@v0.1.14",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.1.14"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/mattn/go-isatty@v0.0.20",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/mattn/go-isatty",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/mattn/go-isatty@v0.0.20",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.20"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/mattn/go-runewidth@v0.0.31",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/mattn/go-runewidth",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/mattn/go-runewidth@v0.0.31",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.31"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/mattn/go-sqlite3@v1.14.52",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/mattn/go-sqlite3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/mattn/go-sqlite3@v1.14.52",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.14.52"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/miekg/pkcs11@v1.1.2",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/miekg/pkcs11",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "linux-amd64,linux-arm,linux-arm64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/miekg/pkcs11@v1.1.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.1.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/mistifyio/go-zfs/v4@v4.0.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/mistifyio/go-zfs/v4",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "linux-amd64,linux-arm,linux-arm64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/mistifyio/go-zfs/v4@v4.0.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v4.0.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/mitchellh/go-homedir@v1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/mitchellh/go-homedir",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/mitchellh/go-homedir@v1.1.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.1.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/moby/docker-image-spec@v1.3.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/moby/docker-image-spec",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/moby/docker-image-spec@v1.3.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.3.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/moby/moby/api@v1.56.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/moby/moby/api",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/moby/moby/api@v1.56.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.56.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/moby/moby/client@v0.6.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/moby/moby/client",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/moby/moby/client@v0.6.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.6.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/moby/sys/capability@v0.4.0",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/moby/sys/capability",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "linux-amd64,linux-arm,linux-arm64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/moby/sys/capability@v0.4.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.4.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/moby/sys/mountinfo@v0.7.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/moby/sys/mountinfo",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/moby/sys/mountinfo@v0.7.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.7.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/moby/sys/user@v0.4.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/moby/sys/user",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/moby/sys/user@v0.4.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.4.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/modern-go/concurrent@v0.0.0-20180306012644-bacd9c7ef1dd",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/modern-go/concurrent",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/modern-go/concurrent@v0.0.0-20180306012644-bacd9c7ef1dd",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20180306012644-bacd9c7ef1dd"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/modern-go/reflect2@v1.0.3-0.20250322232337-35a7c28c31ee",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/modern-go/reflect2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/modern-go/reflect2@v1.0.3-0.20250322232337-35a7c28c31ee",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.0.3-0.20250322232337-35a7c28c31ee"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/munnerz/goautoneg",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20191010083416-a7dc8b61c822"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/opencontainers/go-digest@v1.0.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/opencontainers/go-digest",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/opencontainers/go-digest@v1.0.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.0.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/opencontainers/image-spec@v1.1.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/opencontainers/image-spec",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/opencontainers/image-spec@v1.1.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.1.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/opencontainers/runtime-spec@v1.3.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/opencontainers/runtime-spec",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/opencontainers/runtime-spec@v1.3.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.3.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/opencontainers/selinux@v1.15.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/opencontainers/selinux",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/opencontainers/selinux@v1.15.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.15.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/pkg/browser@v0.0.0-20240102092130-5ac0b6a4141c",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/pkg/browser",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/pkg/browser@v0.0.0-20240102092130-5ac0b6a4141c",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20240102092130-5ac0b6a4141c"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/pkg/errors@v0.9.1",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/pkg/errors",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/pkg/errors@v0.9.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.9.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/pkg/sftp@v1.13.13",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/pkg/sftp",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/pkg/sftp@v1.13.13",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.13.13"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/russross/blackfriday/v2@v2.1.0",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/russross/blackfriday/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/russross/blackfriday/v2@v2.1.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.1.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/secure-systems-lab/go-securesystemslib@v0.11.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/secure-systems-lab/go-securesystemslib",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/secure-systems-lab/go-securesystemslib@v0.11.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.11.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/sigstore/fulcio@v1.8.8",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/sigstore/fulcio",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/sigstore/fulcio@v1.8.8",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.8.8"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/sigstore/protobuf-specs@v0.5.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/sigstore/protobuf-specs",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/sigstore/protobuf-specs@v0.5.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.5.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/sigstore/sigstore@v1.10.11",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/sigstore/sigstore",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/sigstore/sigstore@v1.10.11",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.10.11"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/sirupsen/logrus@v1.10.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/sirupsen/logrus",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/sirupsen/logrus@v1.10.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.10.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/smallstep/pkcs7@v0.2.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/smallstep/pkcs7",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/smallstep/pkcs7@v0.2.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.2.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/spf13/cobra@v1.10.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/spf13/cobra",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/spf13/cobra@v1.10.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.10.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/spf13/pflag@v1.0.10",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/spf13/pflag",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/spf13/pflag@v1.0.10",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.0.10"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/stefanberger/go-pkcs11uri@v0.0.0-20230803200340-78284954bff6",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/stefanberger/go-pkcs11uri",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/stefanberger/go-pkcs11uri@v0.0.0-20230803200340-78284954bff6",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20230803200340-78284954bff6"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/stretchr/testify@v1.12.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/stretchr/testify",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "test"
+        }
+      ],
+      "purl": "pkg:golang/github.com/stretchr/testify@v1.12.1",
+      "scope": "optional",
+      "type": "library",
+      "version": "v1.12.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/sylabs/sif/v2@v2.24.2",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/sylabs/sif/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/sylabs/sif/v2@v2.24.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.24.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/tchap/go-patricia/v2@v2.3.3",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/tchap/go-patricia/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/tchap/go-patricia/v2@v2.3.3",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.3.3"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/twmb/algoimpl@v0.0.0-20170717182524-076353e90b94",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/twmb/algoimpl",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/twmb/algoimpl@v0.0.0-20170717182524-076353e90b94",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20170717182524-076353e90b94"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/ulikunitz/xz@v0.5.17",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/ulikunitz/xz",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/ulikunitz/xz@v0.5.17",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.5.17"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/varlink/go@v0.4.1-0.20261015173642-c935be0c53f7",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "github.com/varlink/go",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "linux-amd64,linux-arm,linux-arm64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/varlink/go@v0.4.1-0.20261015173642-c935be0c53f7",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.4.1-0.20261015173642-c935be0c53f7"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/vbatts/tar-split@v0.12.3",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "github.com/vbatts/tar-split",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/vbatts/tar-split@v0.12.3",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.12.3"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/vbauerster/cupwriter@v0.0.5",
+      "licenses": [
+        {
+          "expression": "LicenseRef-7e12e5df4bae"
+        }
+      ],
+      "name": "github.com/vbauerster/cupwriter",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/vbauerster/cupwriter@v0.0.5",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.5"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/vbauerster/mpb/v8@v8.16.2",
+      "licenses": [
+        {
+          "expression": "LicenseRef-7e12e5df4bae"
+        }
+      ],
+      "name": "github.com/vbauerster/mpb/v8",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/vbauerster/mpb/v8@v8.16.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v8.16.2"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/vmihailenco/msgpack/v5@v5.4.1",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/vmihailenco/msgpack/v5",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/vmihailenco/msgpack/v5@v5.4.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v5.4.1"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/vmihailenco/tagparser/v2@v2.0.0",
+      "licenses": [
+        {
+          "expression": "BSD-2-Clause"
+        }
+      ],
+      "name": "github.com/vmihailenco/tagparser/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/vmihailenco/tagparser/v2@v2.0.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.0.0"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/x448/float16@v0.8.4",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/x448/float16",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/x448/float16@v0.8.4",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.8.4"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/youmark/pkcs8@v0.0.0-20240726163527-a2c0da244d78",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "name": "github.com/youmark/pkcs8",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/github.com/youmark/pkcs8@v0.0.0-20240726163527-a2c0da244d78",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20240726163527-a2c0da244d78"
+    },
+    {
+      "bom-ref": "pkg:golang/go.opentelemetry.io/auto/sdk@v1.2.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "go.opentelemetry.io/auto/sdk",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.opentelemetry.io/auto/sdk@v1.2.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.2.1"
+    },
+    {
+      "bom-ref": "pkg:golang/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.71.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.71.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.71.0"
+    },
+    {
+      "bom-ref": "pkg:golang/go.opentelemetry.io/otel/log@v1.47.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "go.opentelemetry.io/otel/log",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.opentelemetry.io/otel/log@v1.47.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.47.0"
+    },
+    {
+      "bom-ref": "pkg:golang/go.opentelemetry.io/otel/metric@v1.47.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "go.opentelemetry.io/otel/metric",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.opentelemetry.io/otel/metric@v1.47.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.47.0"
+    },
+    {
+      "bom-ref": "pkg:golang/go.opentelemetry.io/otel/trace@v1.47.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "go.opentelemetry.io/otel/trace",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.opentelemetry.io/otel/trace@v1.47.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.47.0"
+    },
+    {
+      "bom-ref": "pkg:golang/go.opentelemetry.io/otel@v1.47.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "go.opentelemetry.io/otel",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.opentelemetry.io/otel@v1.47.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.47.0"
+    },
+    {
+      "bom-ref": "pkg:golang/go.podman.io/image/v5@v5.42.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "go.podman.io/image/v5",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.podman.io/image/v5@v5.42.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v5.42.0"
+    },
+    {
+      "bom-ref": "pkg:golang/go.podman.io/storage@v1.65.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "go.podman.io/storage",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.podman.io/storage@v1.65.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.65.0"
+    },
+    {
+      "bom-ref": "pkg:golang/go.yaml.in/yaml/v3@v3.0.5",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "name": "go.yaml.in/yaml/v3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/go.yaml.in/yaml/v3@v3.0.5",
+      "scope": "required",
+      "type": "library",
+      "version": "v3.0.5"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/crypto@v0.60.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/crypto",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/crypto@v0.60.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.60.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/net@v0.64.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/net",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/net@v0.64.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.64.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/oauth2@v0.37.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/oauth2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/oauth2@v0.37.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.37.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/sync@v0.25.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/sync",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/sync@v0.25.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.25.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/sys@v0.50.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/sys",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/sys@v0.50.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.50.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/term@v0.48.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/term",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/term@v0.48.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.48.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/text@v0.44.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/text",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/text@v0.44.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.44.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/time@v0.15.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "golang.org/x/time",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/time@v0.15.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.15.0"
+    },
+    {
+      "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260825221802-da73d73af1c5",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "google.golang.org/genproto/googleapis/api",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260825221802-da73d73af1c5",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20260825221802-da73d73af1c5"
+    },
+    {
+      "bom-ref": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260825221802-da73d73af1c5",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "google.golang.org/genproto/googleapis/rpc",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260825221802-da73d73af1c5",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20260825221802-da73d73af1c5"
+    },
+    {
+      "bom-ref": "pkg:golang/google.golang.org/grpc@v1.83.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "google.golang.org/grpc",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/google.golang.org/grpc@v1.83.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.83.2"
+    },
+    {
+      "bom-ref": "pkg:golang/google.golang.org/protobuf@v1.36.12",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "google.golang.org/protobuf",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/google.golang.org/protobuf@v1.36.12",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.36.12"
+    },
+    {
+      "bom-ref": "pkg:golang/gopkg.in/evanphx/json-patch.v4@v4.12.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "gopkg.in/evanphx/json-patch.v4",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/gopkg.in/evanphx/json-patch.v4@v4.12.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v4.12.0"
+    },
+    {
+      "bom-ref": "pkg:golang/gopkg.in/inf.v0@v0.9.1",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "name": "gopkg.in/inf.v0",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/gopkg.in/inf.v0@v0.9.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.9.1"
+    },
+    {
+      "bom-ref": "pkg:golang/gopkg.in/yaml.v2@v2.4.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "gopkg.in/yaml.v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/gopkg.in/yaml.v2@v2.4.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.4.0"
+    },
+    {
+      "bom-ref": "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "name": "gopkg.in/yaml.v3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v3.0.1"
+    },
+    {
+      "bom-ref": "pkg:golang/k8s.io/api@v0.32.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "k8s.io/api",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/k8s.io/api@v0.32.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.32.1"
+    },
+    {
+      "bom-ref": "pkg:golang/k8s.io/apiextensions-apiserver@v0.32.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "k8s.io/apiextensions-apiserver",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/k8s.io/apiextensions-apiserver@v0.32.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.32.1"
+    },
+    {
+      "bom-ref": "pkg:golang/k8s.io/apimachinery@v0.32.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "k8s.io/apimachinery",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/k8s.io/apimachinery@v0.32.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.32.1"
+    },
+    {
+      "bom-ref": "pkg:golang/k8s.io/client-go@v0.32.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "k8s.io/client-go",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/k8s.io/client-go@v0.32.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.32.1"
+    },
+    {
+      "bom-ref": "pkg:golang/k8s.io/klog/v2@v2.130.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "k8s.io/klog/v2",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/k8s.io/klog/v2@v2.130.1",
+      "scope": "required",
+      "type": "library",
+      "version": "v2.130.1"
+    },
+    {
+      "bom-ref": "pkg:golang/k8s.io/kube-openapi@v0.0.0-20241105132330-32ad38e42d3f",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "k8s.io/kube-openapi",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/k8s.io/kube-openapi@v0.0.0-20241105132330-32ad38e42d3f",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20241105132330-32ad38e42d3f"
+    },
+    {
+      "bom-ref": "pkg:golang/k8s.io/utils@v0.0.0-20250820121507-0af2bda4dd1d",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "k8s.io/utils",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/k8s.io/utils@v0.0.0-20250820121507-0af2bda4dd1d",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20250820121507-0af2bda4dd1d"
+    },
+    {
+      "bom-ref": "pkg:golang/sigs.k8s.io/controller-runtime@v0.20.4",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "sigs.k8s.io/controller-runtime",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/sigs.k8s.io/controller-runtime@v0.20.4",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.20.4"
+    },
+    {
+      "bom-ref": "pkg:golang/sigs.k8s.io/json@v0.0.0-20241010143419-9aa6b5e7a4b3",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "sigs.k8s.io/json",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/sigs.k8s.io/json@v0.0.0-20241010143419-9aa6b5e7a4b3",
+      "scope": "required",
+      "type": "library",
+      "version": "v0.0.0-20241010143419-9aa6b5e7a4b3"
+    },
+    {
+      "bom-ref": "pkg:golang/sigs.k8s.io/structured-merge-diff/v4@v4.4.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "name": "sigs.k8s.io/structured-merge-diff/v4",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/sigs.k8s.io/structured-merge-diff/v4@v4.4.2",
+      "scope": "required",
+      "type": "library",
+      "version": "v4.4.2"
+    },
+    {
+      "bom-ref": "pkg:golang/sigs.k8s.io/yaml@v1.4.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause OR MIT"
+        }
+      ],
+      "name": "sigs.k8s.io/yaml",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        }
+      ],
+      "purl": "pkg:golang/sigs.k8s.io/yaml@v1.4.0",
+      "scope": "required",
+      "type": "library",
+      "version": "v1.4.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "pkg:golang/dario.cat/mergo@v1.0.2",
+        "pkg:golang/github.com/BurntSushi/toml@v1.6.0",
+        "pkg:golang/github.com/Microsoft/go-winio@v0.6.3-0.20260930231756-f19d9717deb0",
+        "pkg:golang/github.com/ProtonMail/go-crypto@v1.5.2",
+        "pkg:golang/github.com/VividCortex/ewma@v1.2.0",
+        "pkg:golang/github.com/acarl005/stripansi@v0.0.0-20180116102854-5a71ef0e047d",
+        "pkg:golang/github.com/briandowns/spinner@v1.23.1",
+        "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+        "pkg:golang/github.com/clipperhouse/uax29/v2@v2.7.0",
+        "pkg:golang/github.com/cloudflare/circl@v1.6.3",
+        "pkg:golang/github.com/containerd/errdefs/pkg@v0.3.0",
+        "pkg:golang/github.com/containerd/errdefs@v1.0.0",
+        "pkg:golang/github.com/containerd/stargz-snapshotter/estargz@v0.19.0",
+        "pkg:golang/github.com/containers/libtrust@v0.0.0-20230121012942-c1716e8a8d01",
+        "pkg:golang/github.com/containers/ocicrypt@v1.3.2",
+        "pkg:golang/github.com/cpuguy83/go-md2man/v2@v2.0.7",
+        "pkg:golang/github.com/cyberphone/json-canonicalization@v0.0.0-20241213102144-19d51d7fe467",
+        "pkg:golang/github.com/cyphar/filepath-securejoin@v0.7.0",
+        "pkg:golang/github.com/davecgh/go-spew@v1.1.2-0.20180830191138-d8f796af33cc",
+        "pkg:golang/github.com/distribution/reference@v0.6.0",
+        "pkg:golang/github.com/docker/distribution@v2.8.3%2Bincompatible",
+        "pkg:golang/github.com/docker/docker-credential-helpers@v0.9.10",
+        "pkg:golang/github.com/docker/go-connections@v0.8.2",
+        "pkg:golang/github.com/docker/go-units@v0.5.0",
+        "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.6",
+        "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.6",
+        "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
+        "pkg:golang/github.com/evanphx/json-patch/v5@v5.9.11",
+        "pkg:golang/github.com/fatih/color@v1.19.0",
+        "pkg:golang/github.com/felixge/httpsnoop@v1.1.0",
+        "pkg:golang/github.com/fxamacker/cbor/v2@v2.7.0",
+        "pkg:golang/github.com/go-jose/go-jose/v4@v4.1.6",
+        "pkg:golang/github.com/go-logr/logr@v1.4.4",
+        "pkg:golang/github.com/go-logr/stdr@v1.2.2",
+        "pkg:golang/github.com/go-openapi/jsonpointer@v0.21.0",
+        "pkg:golang/github.com/go-openapi/jsonreference@v0.21.0",
+        "pkg:golang/github.com/go-openapi/swag@v0.23.0",
+        "pkg:golang/github.com/gogo/protobuf@v1.3.2",
+        "pkg:golang/github.com/golang/protobuf@v1.5.4",
+        "pkg:golang/github.com/google/gnostic-models@v0.6.8",
+        "pkg:golang/github.com/google/go-cmp@v0.7.0",
+        "pkg:golang/github.com/google/go-containerregistry@v0.22.1",
+        "pkg:golang/github.com/google/go-intervals@v0.0.2",
+        "pkg:golang/github.com/google/gofuzz@v1.2.0",
+        "pkg:golang/github.com/google/uuid@v1.6.0",
+        "pkg:golang/github.com/gorilla/mux@v1.8.1",
+        "pkg:golang/github.com/gorilla/websocket@v1.5.3",
+        "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+        "pkg:golang/github.com/josharian/intern@v1.0.0",
+        "pkg:golang/github.com/json-iterator/go@v1.1.12",
+        "pkg:golang/github.com/klauspost/compress@v1.20.3",
+        "pkg:golang/github.com/klauspost/pgzip@v1.2.7",
+        "pkg:golang/github.com/kr/fs@v0.1.0",
+        "pkg:golang/github.com/mailru/easyjson@v0.7.7",
+        "pkg:golang/github.com/mattn/go-colorable@v0.1.14",
+        "pkg:golang/github.com/mattn/go-isatty@v0.0.20",
+        "pkg:golang/github.com/mattn/go-runewidth@v0.0.31",
+        "pkg:golang/github.com/mattn/go-sqlite3@v1.14.52",
+        "pkg:golang/github.com/miekg/pkcs11@v1.1.2",
+        "pkg:golang/github.com/mistifyio/go-zfs/v4@v4.0.0",
+        "pkg:golang/github.com/mitchellh/go-homedir@v1.1.0",
+        "pkg:golang/github.com/moby/docker-image-spec@v1.3.1",
+        "pkg:golang/github.com/moby/moby/api@v1.56.1",
+        "pkg:golang/github.com/moby/moby/client@v0.6.2",
+        "pkg:golang/github.com/moby/sys/capability@v0.4.0",
+        "pkg:golang/github.com/moby/sys/mountinfo@v0.7.2",
+        "pkg:golang/github.com/moby/sys/user@v0.4.1",
+        "pkg:golang/github.com/modern-go/concurrent@v0.0.0-20180306012644-bacd9c7ef1dd",
+        "pkg:golang/github.com/modern-go/reflect2@v1.0.3-0.20250322232337-35a7c28c31ee",
+        "pkg:golang/github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+        "pkg:golang/github.com/opencontainers/go-digest@v1.0.0",
+        "pkg:golang/github.com/opencontainers/image-spec@v1.1.1",
+        "pkg:golang/github.com/opencontainers/runtime-spec@v1.3.0",
+        "pkg:golang/github.com/opencontainers/selinux@v1.15.1",
+        "pkg:golang/github.com/pkg/browser@v0.0.0-20240102092130-5ac0b6a4141c",
+        "pkg:golang/github.com/pkg/errors@v0.9.1",
+        "pkg:golang/github.com/pkg/sftp@v1.13.13",
+        "pkg:golang/github.com/russross/blackfriday/v2@v2.1.0",
+        "pkg:golang/github.com/secure-systems-lab/go-securesystemslib@v0.11.1",
+        "pkg:golang/github.com/sigstore/fulcio@v1.8.8",
+        "pkg:golang/github.com/sigstore/protobuf-specs@v0.5.2",
+        "pkg:golang/github.com/sigstore/sigstore@v1.10.11",
+        "pkg:golang/github.com/sirupsen/logrus@v1.10.2",
+        "pkg:golang/github.com/smallstep/pkcs7@v0.2.1",
+        "pkg:golang/github.com/spf13/cobra@v1.10.2",
+        "pkg:golang/github.com/spf13/pflag@v1.0.10",
+        "pkg:golang/github.com/stefanberger/go-pkcs11uri@v0.0.0-20230803200340-78284954bff6",
+        "pkg:golang/github.com/sylabs/sif/v2@v2.24.2",
+        "pkg:golang/github.com/tchap/go-patricia/v2@v2.3.3",
+        "pkg:golang/github.com/twmb/algoimpl@v0.0.0-20170717182524-076353e90b94",
+        "pkg:golang/github.com/ulikunitz/xz@v0.5.17",
+        "pkg:golang/github.com/varlink/go@v0.4.1-0.20261015173642-c935be0c53f7",
+        "pkg:golang/github.com/vbatts/tar-split@v0.12.3",
+        "pkg:golang/github.com/vbauerster/cupwriter@v0.0.5",
+        "pkg:golang/github.com/vbauerster/mpb/v8@v8.16.2",
+        "pkg:golang/github.com/vmihailenco/msgpack/v5@v5.4.1",
+        "pkg:golang/github.com/vmihailenco/tagparser/v2@v2.0.0",
+        "pkg:golang/github.com/x448/float16@v0.8.4",
+        "pkg:golang/github.com/youmark/pkcs8@v0.0.0-20240726163527-a2c0da244d78",
+        "pkg:golang/go.opentelemetry.io/auto/sdk@v1.2.1",
+        "pkg:golang/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.71.0",
+        "pkg:golang/go.opentelemetry.io/otel/log@v1.47.0",
+        "pkg:golang/go.opentelemetry.io/otel/metric@v1.47.0",
+        "pkg:golang/go.opentelemetry.io/otel/trace@v1.47.0",
+        "pkg:golang/go.opentelemetry.io/otel@v1.47.0",
+        "pkg:golang/go.podman.io/image/v5@v5.42.0",
+        "pkg:golang/go.podman.io/storage@v1.65.0",
+        "pkg:golang/go.yaml.in/yaml/v3@v3.0.5",
+        "pkg:golang/golang.org/x/crypto@v0.60.0",
+        "pkg:golang/golang.org/x/net@v0.64.0",
+        "pkg:golang/golang.org/x/oauth2@v0.37.0",
+        "pkg:golang/golang.org/x/sync@v0.25.0",
+        "pkg:golang/golang.org/x/sys@v0.50.0",
+        "pkg:golang/golang.org/x/term@v0.48.0",
+        "pkg:golang/golang.org/x/text@v0.44.0",
+        "pkg:golang/golang.org/x/time@v0.15.0",
+        "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20260825221802-da73d73af1c5",
+        "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260825221802-da73d73af1c5",
+        "pkg:golang/google.golang.org/grpc@v1.83.2",
+        "pkg:golang/google.golang.org/protobuf@v1.36.12",
+        "pkg:golang/gopkg.in/evanphx/json-patch.v4@v4.12.0",
+        "pkg:golang/gopkg.in/inf.v0@v0.9.1",
+        "pkg:golang/gopkg.in/yaml.v2@v2.4.0",
+        "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
+        "pkg:golang/k8s.io/api@v0.32.1",
+        "pkg:golang/k8s.io/apiextensions-apiserver@v0.32.1",
+        "pkg:golang/k8s.io/apimachinery@v0.32.1",
+        "pkg:golang/k8s.io/client-go@v0.32.1",
+        "pkg:golang/k8s.io/klog/v2@v2.130.1",
+        "pkg:golang/k8s.io/kube-openapi@v0.0.0-20241105132330-32ad38e42d3f",
+        "pkg:golang/k8s.io/utils@v0.0.0-20250820121507-0af2bda4dd1d",
+        "pkg:golang/sigs.k8s.io/controller-runtime@v0.20.4",
+        "pkg:golang/sigs.k8s.io/json@v0.0.0-20241010143419-9aa6b5e7a4b3",
+        "pkg:golang/sigs.k8s.io/structured-merge-diff/v4@v4.4.2",
+        "pkg:golang/sigs.k8s.io/yaml@v1.4.0"
+      ],
+      "ref": "pkg:golang/github.com/eclipse-iofog/iofogctl"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofogctl",
+      "description": "Source tree of the CLI (potctl and iofogctl). This document does not describe one build.",
+      "licenses": [
+        {
+          "expression": "EPL-2.0"
+        }
+      ],
+      "name": "potctl",
+      "purl": "pkg:golang/github.com/eclipse-iofog/iofogctl",
+      "scope": "required",
+      "type": "application",
+      "version": "NOASSERTION"
+    },
+    "timestamp": "1970-01-01T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "name": "license-gen",
+          "type": "application",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  },
+  "serialNumber": "urn:uuid:ef554d03-2659-513e-a122-f0342d47995d",
+  "specVersion": "1.6",
+  "version": 1
+}
