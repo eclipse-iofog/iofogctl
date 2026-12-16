@@ -144,7 +144,7 @@ grep-gates: ## Fail on hardcoded flavor strings in internal/
 
 .PHONY: vulncheck
 # license-gen writes the SBOM files from sbom.json
-LICENSEGEN_VERSION ?= v1.0.0
+LICENSEGEN_VERSION ?= v1.0.1
 LICENSEGEN         := go run github.com/Datasance/license-gen/cmd/license-gen@$(LICENSEGEN_VERSION)
 
 .PHONY: sbom sbom-check

@@ -1791,7 +1791,7 @@
       "bom-ref": "pkg:golang/github.com/vbauerster/cupwriter@v0.0.5",
       "licenses": [
         {
-          "expression": "LicenseRef-7e12e5df4bae"
+          "expression": "Unlicense"
         }
       ],
       "name": "github.com/vbauerster/cupwriter",
@@ -1810,7 +1810,7 @@
       "bom-ref": "pkg:golang/github.com/vbauerster/mpb/v8@v8.16.2",
       "licenses": [
         {
-          "expression": "LicenseRef-7e12e5df4bae"
+          "expression": "Unlicense"
         }
       ],
       "name": "github.com/vbauerster/mpb/v8",
@@ -2749,12 +2749,12 @@
         {
           "name": "license-gen",
           "type": "application",
-          "version": "1.0.0"
+          "version": "1.0.1"
         }
       ]
     }
   },
-  "serialNumber": "urn:uuid:ef554d03-2659-513e-a122-f0342d47995d",
+  "serialNumber": "urn:uuid:d289e52d-de5a-51ee-8d36-676be6d9de41",
   "specVersion": "1.6",
   "version": 1
 }
