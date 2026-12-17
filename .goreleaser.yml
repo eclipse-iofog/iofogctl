@@ -188,6 +188,12 @@ release:
     name: '{{ if eq (.Env.FLAVOR) "datasance" }}potctl{{ else }}iofogctl{{ end }}'
   draft: false
   prerelease: auto
+  extra_files:
+    - glob: ./sbom.cdx.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}.cdx.json"
+    - glob: ./sbom.spdx.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}.spdx.json"
+    - glob: ./LICENSE-3RD-PARTY.md
 
 brews:
   - name: '{{ if eq (.Env.FLAVOR) "datasance" }}potctl{{ else }}iofogctl{{ end }}'
