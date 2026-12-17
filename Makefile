@@ -12,6 +12,12 @@ BINARY_NAME ?= iofogctl
 BUILD_DIR ?= bin
 PACKAGE_DIR ?= cmd/iofogctl
 GOTAGS ?= containers_image_openpgp,exclude_graphdriver_btrfs
+
+GOBIN ?= $(shell go env GOBIN)
+ifeq ($(GOBIN),)
+GOBIN := $(shell go env GOPATH)/bin
+endif
+export PATH := $(GOBIN):$(PATH)
 export CGO_ENABLED=1
 LATEST_TAG = $(shell git for-each-ref refs/tags --sort=-taggerdate --format='%(refname)' | tail -n1 | sed "s|refs/tags/||")
 MAJOR ?= $(shell echo "$(LATEST_TAG)" | tr -d "v" | sed "s|-.*||" | sed -E "s|(.)\..\..|\1|g")
@@ -72,6 +78,7 @@ LDFLAGS += -X $(PREFIX).debuggerTag=latest
 
 GOLANGCI_LINT_VERSION ?= v2.16.0
 GOVULNCHECK_VERSION ?= v1.11.0
+GOSEC_VERSION ?= v2.30.0
 GOSEC_SCOPE ?= ./cmd/... ./internal/... ./pkg/...
 TEST_RESULTS ?= TEST-iofogctl.txt
 TEST_REPORT ?= TEST-iofogctl.xml
@@ -112,16 +119,14 @@ install: ## Install the binary
 lint: golangci-lint fmt ## Lint the source
 	@$(GOLANGCI_LINT) run --timeout 5m0s --build-tags "$(GOTAGS)"
 
-golangci-lint: ## Install golangci
-ifeq (, $(shell which golangci-lint))
-	@{ \
-	set -e ;\
-	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) ;\
-	}
-GOLANGCI_LINT=$(GOBIN)/golangci-lint
-else
-GOLANGCI_LINT=$(shell which golangci-lint)
-endif
+GOLANGCI_LINT := $(GOBIN)/golangci-lint
+
+.PHONY: golangci-lint
+golangci-lint: ## Install golangci-lint GOLANGCI_LINT_VERSION, built with the current Go
+	@if ! $(GOLANGCI_LINT) version 2>/dev/null | grep -q "version $(GOLANGCI_LINT_VERSION:v%=%) built with $$(go env GOVERSION) "; then \
+		echo "Installing golangci-lint $(GOLANGCI_LINT_VERSION) with $$(go env GOVERSION)..."; \
+		go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION); \
+	fi
 
 .PHONY: fmt
 fmt: ## Format the source
@@ -155,18 +160,16 @@ sbom-check: ## Fail if the SBOM files are stale
 	$(LICENSEGEN) -check
 
 vulncheck: ## Run govulncheck on module paths
-	@if ! command -v govulncheck >/dev/null 2>&1; then \
-		go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION); \
-	fi
+	@echo "Installing govulncheck $(GOVULNCHECK_VERSION) with $$(go env GOVERSION)..."
+	@go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
 	@chmod +x scripts/vulncheck.sh
 	@GOTAGS="$(GOTAGS)" scripts/vulncheck.sh
 	@go mod verify
 
 .PHONY: security-code
 security-code: ## Run gosec static analysis
-	@if ! command -v gosec >/dev/null 2>&1; then \
-		go install github.com/securego/gosec/v2/cmd/gosec@latest; \
-	fi
+	@echo "Installing gosec $(GOSEC_VERSION) with $$(go env GOVERSION)..."
+	@go install github.com/securego/gosec/v2/cmd/gosec@$(GOSEC_VERSION)
 	@gosec -exclude-dir=build $(GOSEC_SCOPE)
 
 .PHONY: test
