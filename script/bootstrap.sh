@@ -68,6 +68,6 @@ if ! checkForInstallation "golangci-lint"; then
         brew install golangci-lint
         brew upgrade golangci-lint
     else
-        curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.12.2
+        curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.16.0
     fi
 fi
