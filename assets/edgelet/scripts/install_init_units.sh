@@ -649,6 +649,13 @@ start)
 	;;
 stop)
 	${_run_bin} stop ${EDGELET_CONTAINER_NAME} 2>/dev/null || true
+	# The engine removes the container a moment later. Until then the name is taken.
+	_wait=0
+	while [ "\$_wait" -lt 30 ] && ${_run_bin} ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "${EDGELET_CONTAINER_NAME}"; do
+		sleep 1
+		_wait=\$((_wait + 1))
+	done
+	${_run_bin} rm -f ${EDGELET_CONTAINER_NAME} 2>/dev/null || true
 	;;
 restart)
 	\$0 stop; \$0 start

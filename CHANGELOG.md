@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Container engine in an Agent upgrade**: an upgrade from the Controller keeps the container engine of the node. Before, the scripts assumed the embedded engine. On a Docker or Podman node the upgrade then stopped with `Data-plane drain did not verify; binary was not replaced`, and the node kept its version. A rollback now also follows an engine that was changed after the install. If an earlier release deployed a Docker or Podman Agent, deploy it again with this release before you upgrade it from the Controller.
 - **Edgelet version on Docker and Podman**: a rollback or a downgrade to Edgelet v1.1.5 or earlier starts the runtime of that version. Before, the daemon kept running the runtime of the other version, although `edgelet version` showed the right one.
 - **Agent deploy on Alpine and other OpenRC systems**: `deploy` sees that Edgelet is ready. Before, it waited until its limit of 600 seconds, although Edgelet was running. This also applies to `deploymentType: container`.
+- **New Edgelet version on Docker and Podman nodes**: `deploy` of an existing Agent restarts Edgelet, so that the new version runs. Before, `deploy` could report success while the old process kept running. This happened with Podman, and with Docker when the SSH user needs `sudo` for `docker`. These deploys now also keep a copy of the earlier version for a rollback. If an earlier release deployed a new version to such a node, deploy the Agent again or restart Edgelet.
+- **New image for `deploymentType: container`**: `deploy` restarts the Edgelet container with the new image and settings. Before, a running container stayed as it was. On macOS and Windows, the container is replaced when its image has changed.
+- **Edgelet as a native process on macOS**: `deploy` restarts a running Edgelet, so that it uses the new version.
+- **Embedded engine after a reboot**: `deploy` of a new version sees that the engine runs, also when the node has emptied `/tmp`. Before, it replaced Edgelet without the upgrade steps, and the old engine kept running.
 
 ### Deprecated
 

@@ -235,35 +235,18 @@ func copyWasmStageBinary(src, dest string) error {
 	return nil
 }
 
-func localEngineActive(cfg EdgeletInstallConfig) bool {
-	engine := cfg.containerEngine()
-	switch engine {
-	case "edgelet":
-		ready, _ := containerdReadyProbe(EdgeletScriptStageDir)
-		return ready
-	case "docker":
-		_, err := util.Exec("", "sh", "-c", "docker ps >/dev/null 2>&1")
-		return err == nil
-	default:
-		return false
-	}
-}
-
-func readInstalledEdgeletVersion() string {
-	out, err := util.Exec("", "sh", "-c", installedEdgeletVersionShell())
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(out.String())
-}
-
 func refreshLocalRedeployState(cfg *EdgeletInstallConfig, procs *EdgeletProcedures) error {
-	active := localEngineActive(*cfg)
-	version := ""
-	if active {
-		version = readInstalledEdgeletVersion()
+	sudo := ""
+	if needsLocalSudo(*cfg) {
+		sudo = "sudo "
 	}
-	cfg.SetRedeployState(active, version)
+	query := func(cmd string) (string, error) {
+		out, err := util.Exec("", "sh", "-c", cmd)
+		return out.String(), err
+	}
+	if err := cfg.detectRedeployState(query, sudo); err != nil {
+		return err
+	}
 	if procs != nil {
 		return procs.setInstallArgs(*cfg)
 	}
