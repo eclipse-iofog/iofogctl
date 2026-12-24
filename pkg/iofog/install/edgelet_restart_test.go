@@ -128,16 +128,14 @@ func TestDeployRestartsRunningEdgelet(t *testing.T) {
 	for _, engine := range []string{"docker", "podman"} {
 		for _, mode := range []string{"native", "container"} {
 			for _, initSystem := range []string{"systemd", "openrc"} {
-				for _, action := range []string{"", "restart", "upgrade"} {
-					t.Run(strings.Join([]string{engine, mode, initSystem, action}, " "), func(t *testing.T) {
-						n := newServiceNode(t, "systemctl", "rc-service", engine)
-						env := []string{"CONTAINER_ENGINE=" + engine, "EDGELET_INSTALL_MODE=" + mode, "EDGELET_SERVICE_ACTION=" + action}
-						n.start("linux", initSystem, env...)
-						require.Equal(t, "1", n.pid())
-						n.start("linux", initSystem, env...)
-						require.Equal(t, "2", n.pid())
-					})
-				}
+				t.Run(strings.Join([]string{engine, mode, initSystem}, " "), func(t *testing.T) {
+					n := newServiceNode(t, "systemctl", "rc-service", engine)
+					env := []string{"CONTAINER_ENGINE=" + engine, "EDGELET_INSTALL_MODE=" + mode}
+					n.start("linux", initSystem, env...)
+					require.Equal(t, "1", n.pid())
+					n.start("linux", initSystem, env...)
+					require.Equal(t, "2", n.pid())
+				})
 			}
 		}
 	}
@@ -180,19 +178,18 @@ start_edgelet_daemon_desktop`
 
 // The SSH user often has no access to the engine without sudo.
 func TestRedeployStateOfDockerAndPodmanNodes(t *testing.T) {
-	const upgrade, restart = "EDGELET_SERVICE_ACTION=upgrade", "EDGELET_SERVICE_ACTION=restart"
 	for name, tt := range map[string]struct {
 		running bool
 		receipt string
-		action  string
+		upgrade bool
 	}{
-		"new node":       {false, "", ""},
-		"stopped, other": {false, "v1", upgrade},
-		"uninstalled":    {false, "v1", ""},
-		"stopped, same":  {false, "v2", ""},
-		"other version":  {true, "v1", upgrade},
-		"same version":   {true, "v2", restart},
-		"no receipt":     {true, "", restart},
+		"new node":       {false, "", false},
+		"stopped, other": {false, "v1", true},
+		"uninstalled":    {false, "v1", false},
+		"stopped, same":  {false, "v2", false},
+		"other version":  {true, "v1", true},
+		"same version":   {true, "v2", false},
+		"no receipt":     {true, "", false},
 	} {
 		for _, engine := range []string{"docker", "podman"} {
 			for _, manager := range []string{"systemctl", "rc-service", "pgrep"} {
@@ -215,15 +212,9 @@ func TestRedeployStateOfDockerAndPodmanNodes(t *testing.T) {
 
 					// Without sudo, this user can't ask Docker
 					require.False(t, cfg.engineActive)
-					env := cfg.bootstrapEnv(false)
-					if tt.action == "" {
-						require.NotContains(t, env, "EDGELET_SERVICE_ACTION")
-					} else {
-						require.Contains(t, env, tt.action)
-					}
 					flags, err := cfg.nativeInstallFlags()
 					require.NoError(t, err)
-					require.Equal(t, tt.action == upgrade, flags[0] == "--upgrade")
+					require.Equal(t, tt.upgrade, flags[0] == "--upgrade")
 				})
 			}
 		}
@@ -289,28 +280,28 @@ func TestRedeployStateOfStoppedEngine(t *testing.T) {
 }
 
 func TestDeployRestartsOnOtherServiceManagers(t *testing.T) {
-	script, err := loadEdgeletScript(pkg.edgeletScriptStartEdgelet)
+	script, err := loadEdgeletScript("lib/service.sh")
 	require.NoError(t, err)
-	start := strings.Index(script, "\nstart_native_linux() {")
-	require.Positive(t, start)
-	function := script[start:]
-	function = function[:strings.Index(function, "\n}\n")+3]
+	layout, err := loadEdgeletScript("lib/init-layout.sh")
+	require.NoError(t, err)
 	// s6 looks for the service directory of the node
-	function = strings.ReplaceAll(function, "[ -d /var/run/s6/services/edgelet ]", "true")
-	function = strings.ReplaceAll(function, "command -v s6-svc", "true")
+	script = strings.ReplaceAll(script, "[ -d /var/run/s6/services/edgelet ]", "true")
+	script = strings.ReplaceAll(script, "command -v s6-svc", "true")
 	for initSystem, steps := range map[string]string{
 		"procd":    "/etc/init.d/edgelet restart\n",
 		"sysvinit": "/etc/init.d/edgelet restart\n",
 		"upstart":  "initctl restart edgelet\n",
-		"runit":    "sv restart edgelet\n",
+		"runit":    "sv -w 120 restart edgelet\n",
 		"s6":       "s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet\ns6-svc -u /var/run/s6/services/edgelet\n",
 	} {
-		test := function + `
+		for _, engine := range []string{"edgelet", "docker"} {
+			test := script + layout + `
+info() { :; }
 maybe_sudo() { echo "$*"; }
-CONTAINER_ENGINE=docker INIT_SYSTEM="$1"
-start_native_linux`
-		out, err := exec.Command("sh", "-c", test, "sh", initSystem).CombinedOutput() // #nosec G204 -- fixed script
-		require.NoError(t, err, string(out))
-		require.Equal(t, steps, string(out), initSystem)
+INIT_SYSTEM="$1" restart_edgelet_services "$2"`
+			out, err := exec.Command("sh", "-c", test, "sh", initSystem, engine).CombinedOutput() // #nosec G204 -- fixed script
+			require.NoError(t, err, string(out))
+			require.Equal(t, steps, string(out), initSystem)
+		}
 	}
 }

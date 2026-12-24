@@ -14,6 +14,7 @@ import (
 func TestOpenRCServiceActive(t *testing.T) {
 	service, err := loadEdgeletScript("lib/service.sh")
 	require.NoError(t, err)
+	service += "\nhas_containerd_service() { true; }\n"
 	lib := filepath.Join(t.TempDir(), "service.sh")
 	require.NoError(t, os.WriteFile(lib, []byte(service), 0o600))
 

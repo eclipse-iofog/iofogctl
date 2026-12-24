@@ -98,7 +98,7 @@ func (agent *RemoteEdgelet) pollRemoteScript(ctx context.Context, script string,
 
 	msg := fmt.Sprintf("timed out waiting for %s after %ds", opts.label, timeoutSec)
 	if lastErr != nil {
-		msg = fmt.Sprintf("%s: %v (check edgelet and edgelet-containerd on the host)", msg, lastErr)
+		msg = fmt.Sprintf("%s: %v (check the edgelet service on the host)", msg, lastErr)
 	}
 	return fmt.Errorf("%s", msg)
 }

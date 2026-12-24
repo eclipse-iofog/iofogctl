@@ -16,7 +16,7 @@ func TestApplyWasmManifestRedeployRestart(t *testing.T) {
 		{Handler: "spin", Changed: true},
 	}
 
-	cfg.SetRedeployState(true, "v1.0.0")
+	cfg.SetRedeployState("v1.0.0")
 	if err := cfg.applyWasmManifest([]wasmManifestEntry{
 		{Handler: "spin", Src: "/tmp/spin", Name: "containerd-shim-spin-v2"},
 	}, staged, false, ""); err != nil {
@@ -33,7 +33,7 @@ func TestApplyWasmManifestRedeployRestart(t *testing.T) {
 	}
 
 	cfg.wasmEnv = ""
-	cfg.SetRedeployState(true, "v1.0.0")
+	cfg.SetRedeployState("v1.0.0")
 	if err := cfg.applyWasmManifest([]wasmManifestEntry{
 		{Handler: "spin", Src: "/tmp/spin", Name: "containerd-shim-spin-v2"},
 	}, []wasm.StagedBinary{{Handler: "spin", Changed: false}}, false, ""); err != nil {

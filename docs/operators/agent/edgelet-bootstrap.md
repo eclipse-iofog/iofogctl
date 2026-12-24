@@ -200,6 +200,7 @@ All scripts live under `assets/edgelet/scripts/` and are embedded at CLI build t
 | `lib/receipt.sh` | Install receipt read/write for upgrade/rollback |
 | `lib/binary.sh` | Binary download, checksum, airgap copy |
 | `lib/service.sh` | Init-system helpers to start/stop/restart edgelet |
+| `lib/init-layout.sh` | Moves a node with an earlier Edgelet to one service, and back |
 | `lib/container_engine.sh` | Engine detection and defaults; reads the engine of the active profile in `config.yaml` |
 | `lib/container_cli.sh` | docker/podman CLI wrappers |
 | `lib/container_mounts.sh` | Bind mounts and FHS prep for container deploy |

@@ -8,8 +8,8 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/receipt.sh"
 . "$SCRIPT_DIR/lib/container_engine.sh"
 . "$SCRIPT_DIR/lib/container_mounts.sh"
-. "$SCRIPT_DIR/lib/embed.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-layout.sh"
 EDGELET_DETECT_SOURCED=1
 . "$SCRIPT_DIR/detect_init.sh"
 init
@@ -36,120 +36,6 @@ EDGELET_INSTALL_MODE="${EDGELET_INSTALL_MODE:-native}"
 EDGELET_CONTAINER_IMAGE="${EDGELET_CONTAINER_IMAGE:-}"
 EDGELET_TZ="${EDGELET_TZ:-UTC}"
 EDGELET_CONTAINER_NAME="${EDGELET_CONTAINER_NAME:-edgelet}"
-EDGELET_SERVICE_ACTION="${EDGELET_SERVICE_ACTION:-start}"
-
-restart_native_linux() {
-	restart_edgelet_services "$CONTAINER_ENGINE"
-}
-
-redeploy_native_linux() {
-	case "$INIT_SYSTEM" in
-		systemd)
-			if [ "$CONTAINER_ENGINE" = "edgelet" ]; then
-				if consume_containerd_restarted_marker; then
-					info "edgelet-containerd already restarted; restarting edgelet only (redeploy)"
-				elif consume_restart_data_plane_marker; then
-					start_edgelet_containerd_after_drain "$INIT_SYSTEM"
-				else
-					start_edgelet_containerd_unit "$INIT_SYSTEM" false
-				fi
-				restart_edgelet_daemon_service
-			else
-				restart_edgelet_daemon_service
-			fi
-			;;
-		openrc)
-			if [ "$CONTAINER_ENGINE" = "edgelet" ]; then
-				maybe_sudo rc-update add edgelet-containerd default 2>/dev/null || true
-				if consume_containerd_restarted_marker; then
-					:
-				elif consume_restart_data_plane_marker; then
-					start_edgelet_containerd_after_drain "$INIT_SYSTEM"
-				else
-					start_edgelet_containerd_unit "$INIT_SYSTEM" false
-				fi
-			fi
-			maybe_sudo rc-service edgelet restart 2>/dev/null || maybe_sudo rc-service edgelet start
-			;;
-		procd)
-			maybe_sudo /etc/init.d/edgelet restart 2>/dev/null || maybe_sudo /etc/init.d/edgelet start
-			;;
-		sysvinit)
-			maybe_sudo /etc/init.d/edgelet restart 2>/dev/null || maybe_sudo /etc/init.d/edgelet start
-			;;
-		upstart)
-			maybe_sudo initctl restart edgelet 2>/dev/null || maybe_sudo initctl start edgelet
-			;;
-		s6)
-			if command -v s6-svc >/dev/null 2>&1 && [ -d /var/run/s6/services/edgelet ]; then
-				maybe_sudo s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true
-				maybe_sudo s6-svc -u /var/run/s6/services/edgelet 2>/dev/null || true
-			fi
-			;;
-		runit)
-			maybe_sudo sv restart edgelet 2>/dev/null || maybe_sudo sv start edgelet 2>/dev/null || true
-			;;
-		*)
-			echo "Error: cannot redeploy edgelet on init=$INIT_SYSTEM"
-			exit 1
-			;;
-	esac
-}
-
-start_embedded_systemd() {
-	maybe_sudo systemctl enable edgelet-containerd 2>/dev/null || true
-	maybe_sudo systemctl start edgelet-containerd 2>/dev/null || true
-	if [ "${EDGELET_START_NO_WAIT:-0}" != "1" ]; then
-		wait_edgelet_containerd_socket || true
-	fi
-	maybe_sudo systemctl enable edgelet 2>/dev/null || true
-	maybe_sudo systemctl stop edgelet 2>/dev/null || true
-	maybe_sudo systemctl reset-failed edgelet 2>/dev/null || true
-	maybe_sudo systemctl start edgelet
-}
-
-# start_native_linux restarts a daemon that already runs. The binary on the node may be new.
-start_native_linux() {
-	case "$INIT_SYSTEM" in
-		systemd)
-			if [ "$CONTAINER_ENGINE" = "edgelet" ]; then
-				start_embedded_systemd
-			else
-				maybe_sudo systemctl reset-failed edgelet 2>/dev/null || true
-				maybe_sudo systemctl restart edgelet
-			fi
-			;;
-		openrc)
-			if [ "$CONTAINER_ENGINE" = "edgelet" ]; then
-				maybe_sudo rc-update add edgelet-containerd default 2>/dev/null || true
-				maybe_sudo rc-service edgelet-containerd start 2>/dev/null || true
-			fi
-			maybe_sudo rc-service edgelet restart 2>/dev/null || maybe_sudo rc-service edgelet start
-			;;
-		procd)
-			maybe_sudo /etc/init.d/edgelet restart 2>/dev/null || maybe_sudo /etc/init.d/edgelet start
-			;;
-		sysvinit)
-			maybe_sudo /etc/init.d/edgelet restart 2>/dev/null || maybe_sudo /etc/init.d/edgelet start
-			;;
-		upstart)
-			maybe_sudo initctl restart edgelet 2>/dev/null || maybe_sudo initctl start edgelet
-			;;
-		s6)
-			if command -v s6-svc >/dev/null 2>&1 && [ -d /var/run/s6/services/edgelet ]; then
-				maybe_sudo s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true
-				maybe_sudo s6-svc -u /var/run/s6/services/edgelet 2>/dev/null || true
-			fi
-			;;
-		runit)
-			maybe_sudo sv restart edgelet 2>/dev/null || maybe_sudo sv start edgelet 2>/dev/null || true
-			;;
-		*)
-			echo "Error: cannot start edgelet on init=$INIT_SYSTEM"
-			exit 1
-			;;
-	esac
-}
 
 edgelet_daemon_running() {
 	pgrep -f '[e]dgelet daemon' >/dev/null 2>&1
@@ -277,11 +163,8 @@ case "$EDGELET_INSTALL_MODE" in
 	native|"")
 		case "$EDGELET_OS" in
 			linux)
-				case "$EDGELET_SERVICE_ACTION" in
-					upgrade) restart_native_linux ;;
-					restart) redeploy_native_linux ;;
-					*) start_native_linux ;;
-				esac
+				# Also starts a stopped service. The binary on the node may be new.
+				restart_edgelet_services "$CONTAINER_ENGINE"
 				;;
 			darwin) start_edgelet_daemon_desktop ;;
 			windows)

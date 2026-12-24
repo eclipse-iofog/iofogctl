@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SBOM**: `make sbom` writes `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) from `sbom.json` with license-gen v1.0.1. CI runs `make sbom-check`, which fails when the files are stale.
 - **Second control plane in a namespace**: `deploy` of a Kubernetes control plane stops at once, before it changes the operator, when the namespace already has another ControlPlane, for example from a Helm install. When the operator refuses the ControlPlane (condition `conflict`), `deploy` shows the operator's reason instead of waiting for 10 minutes.
 - **Edgelet upgrade without stopping microservices**: when the installed and the new Edgelet can both hand microservices over (`workload handover: yes` in `edgelet version --verbose`), the install scripts replace the embedded runtime while microservices keep running. The same applies to a rollback. An upgrade from an earlier Edgelet still drains the node first.
+- **`install.sh --drain`**: stops all microservices of the embedded engine before the Edgelet binary is replaced.
 
 ### Fixed
 
@@ -27,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **New image for `deploymentType: container`**: `deploy` restarts the Edgelet container with the new image and settings. Before, a running container stayed as it was. On macOS and Windows, the container is replaced when its image has changed.
 - **Edgelet as a native process on macOS**: `deploy` restarts a running Edgelet, so that it uses the new version.
 - **Embedded engine after a reboot**: `deploy` of a new version sees that the engine runs, also when the node has emptied `/tmp`. Before, it replaced Edgelet without the upgrade steps, and the old engine kept running.
+- **Edgelet upgrade with `/tmp` mounted `noexec`**: the install script unpacks the new binary under `/var/lib/edgelet`, because it runs the new binary once before it replaces the old one.
+- **Deploy of an Edgelet version that is already installed**: `deploy` no longer replaces the binary when `sudo` on the node does not look in `/usr/local/bin`.
+- **After an Edgelet upgrade that failed halfway**: running the upgrade again keeps the earlier version as the rollback target. Deploying the earlier version puts its binary back. Before, `deploy` reported success and the newer binary stayed.
+- **Edgelet v1.1.5 with Docker or Podman on OpenRC**: `deploy` no longer installs `edgelet-containerd` on these nodes. Edgelet waited for it and did not start.
 
 ### Deprecated
 
@@ -43,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **One Edgelet service on systemd and OpenRC**: with an Edgelet later than **v1.2.0-rc.1**, `deploy` installs only the `edgelet` service, which runs the embedded containerd. `deploy` stops and removes `edgelet-containerd`. From v1.2.0-rc.1, microservices keep running during this change. From v1.1.5 and earlier, they stop and start once. Settings that you added to `edgelet-containerd`, for example a proxy, must be moved to `edgelet`; the install script prints a warning when it finds them. Edgelet v1.2.0-rc.1 and earlier still get two services, also after a rollback.
+- **Host shutdown and service stop**: with an Edgelet later than v1.2.0-rc.1, a stop or restart of the `edgelet` service leaves the microservices of the embedded engine running, unless `shutdownPolicy` is `drain-all`. At a host shutdown, Edgelet stops them first, except on s6.
 - **NATS data after a control plane is deleted**: with an operator of this release, the key for the stored messages stays in the namespace together with the NATS volumes. A control plane deployed again there can read them, if it uses the same Controller database. To remove the messages, delete the PVCs `js-data-nats-<N>` and the Secret `nats-jetstream-key-<name>`, or the namespace.
 - macOS binaries now need macOS 13 or later, the minimum for programs built with Go 1.27.
 - Component image pins: operator, controller, and router **3.9.6**, NATS **2.15.4**. Edgelet binary **v1.1.5** and edgelet image **1.1.5**.

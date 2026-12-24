@@ -25,7 +25,6 @@ type EdgeletInstallConfig struct {
 	wasmEnv                string
 	wasmLocalStageDir      string
 	engineActive           bool // the container engine runs
-	edgeletActive          bool // Edgelet runs
 	installedVersion       string
 	wasmDeferEngineRestart bool
 }
@@ -45,9 +44,8 @@ func installedEdgeletVersionShell(engine string) string {
 	return receipt + `if [ -z "$v" ]; then v=$(edgelet --version 2>/dev/null | awk -F': ' '$1 == "daemon.version" {print $2; exit}' | tr -d '[:space:]'); fi; printf '%s' "$v"`
 }
 
-// SetRedeployState records whether edgelet is already running on the host and the installed version from receipt.
-func (cfg *EdgeletInstallConfig) SetRedeployState(edgeletActive bool, installedVersion string) {
-	cfg.edgeletActive = edgeletActive
+// SetRedeployState records the installed version from the receipt.
+func (cfg *EdgeletInstallConfig) SetRedeployState(installedVersion string) {
 	cfg.installedVersion = strings.TrimSpace(installedVersion)
 }
 
@@ -78,7 +76,7 @@ func (cfg *EdgeletInstallConfig) detectRedeployState(query func(cmd string) (str
 	if active || engine != "edgelet" {
 		version, _ = query(installedEdgeletVersionShell(engine))
 	}
-	cfg.SetRedeployState(active, version)
+	cfg.SetRedeployState(version)
 	return nil
 }
 
@@ -186,11 +184,6 @@ func (cfg EdgeletInstallConfig) bootstrapEnv(localInstall bool) string {
 	}
 	if cfg.wasmEnv != "" {
 		parts = append(parts, cfg.wasmEnv)
-	}
-	if cfg.needsUpgradeInstall() {
-		parts = append(parts, "EDGELET_SERVICE_ACTION=upgrade")
-	} else if cfg.edgeletActive {
-		parts = append(parts, "EDGELET_SERVICE_ACTION=restart")
 	}
 	return strings.Join(parts, " ")
 }

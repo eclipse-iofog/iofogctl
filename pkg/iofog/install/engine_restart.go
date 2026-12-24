@@ -6,11 +6,12 @@ package install
 // |---------------------------------|------------------------------|-----------------|
 // | Fresh install + WASM shims      | First start_edgelet only     | Go poll         |
 // | Redeploy + WASM shim change     | Go restartDeferredWasmEngine | Go poll         |
-// | Redeploy + embed OTA hash change| Shell marker → Go deferred   | Go poll         |
+// | Redeploy + other Edgelet version| install.sh stops, start_edgelet starts | Go poll |
 // | Redeploy, no engine change      | Skip                         | Go poll only    |
 //
-// Shell markers: EDGELET_WASM_SKIP_RESTART, EDGELET_WASM_DEFER_ENGINE_RESTART,
-// .restart-data-plane (lib/embed.sh), .containerd-restarted (lib/service.sh).
+// Shell settings: EDGELET_WASM_SKIP_RESTART, EDGELET_WASM_DEFER_ENGINE_RESTART.
+// The edgelet service runs containerd. Edgelet v1.2.0-rc.1 and earlier have a
+// second service for it, edgelet-containerd. The scripts handle both.
 
 // HostInstallState captures host facts used to plan an engine restart.
 type HostInstallState struct {
@@ -19,7 +20,7 @@ type HostInstallState struct {
 	EmbedOTA     bool
 }
 
-// EngineRestartPlan describes whether and when to restart edgelet-containerd.
+// EngineRestartPlan describes whether and when to restart containerd.
 type EngineRestartPlan struct {
 	Needed   bool
 	Deferred bool

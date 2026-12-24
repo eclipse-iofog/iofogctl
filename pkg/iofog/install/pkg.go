@@ -47,6 +47,7 @@ func init() {
 		"lib/binary.sh",
 		"lib/embed.sh",
 		"lib/service.sh",
+		"lib/init-layout.sh",
 		"lib/container_cli.sh",
 		"lib/container_engine.sh",
 		"lib/container_mounts.sh",

@@ -165,7 +165,7 @@ func (cfg *EdgeletInstallConfig) applyWasmManifest(entries []wasmManifestEntry, 
 	} else if plan.Deferred && plan.Needed {
 		cfg.wasmDeferEngineRestart = true
 		parts = append(parts, "EDGELET_WASM_DEFER_ENGINE_RESTART=1")
-		util.PrintInfo("WASM shims changed; edgelet-containerd restart may take up to 2 minutes — do not interrupt")
+		util.PrintInfo("WASM shims changed; containerd restart may take up to 2 minutes — do not interrupt")
 	} else {
 		util.PrintInfo("WASM shims unchanged")
 	}

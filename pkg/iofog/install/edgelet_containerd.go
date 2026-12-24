@@ -45,17 +45,9 @@ func restartEdgeletContainerdCommand(stageDir string) string {
 	return "sudo " + edgeletScriptPath(stageDir, pkg.edgeletScriptRestartContainerd)
 }
 
-func markContainerdRestartedShell(stageDir string) string {
-	dir := strings.TrimSpace(stageDir)
-	if dir == "" {
-		dir = EdgeletScriptStageDir
-	}
-	return fmt.Sprintf("sudo mkdir -p %s && echo 1 | sudo tee %s/.containerd-restarted >/dev/null", dir, dir)
-}
-
 func waitForEdgeletContainerdReady(check func() (bool, error)) error {
 	util.PrintInfo(fmt.Sprintf(
-		"Waiting for edgelet-containerd (up to %ds)",
+		"Waiting for containerd (up to %ds)",
 		edgeletContainerdReadyTimeoutSec,
 	))
 	deadline := time.Now().Add(edgeletContainerdReadyTimeoutSec * time.Second)
@@ -65,17 +57,17 @@ func waitForEdgeletContainerdReady(check func() (bool, error)) error {
 			return err
 		}
 		if ready {
-			util.PrintInfo("edgelet-containerd is ready")
+			util.PrintInfo("containerd is ready")
 			return nil
 		}
 		util.PrintInfo(fmt.Sprintf(
-			"waiting for edgelet-containerd (%ds / %ds)",
+			"waiting for containerd (%ds / %ds)",
 			elapsed,
 			edgeletContainerdReadyTimeoutSec,
 		))
 		time.Sleep(edgeletContainerdPollIntervalSec * time.Second)
 	}
-	return fmt.Errorf("edgelet-containerd not ready after %ds", edgeletContainerdReadyTimeoutSec)
+	return fmt.Errorf("containerd not ready after %ds", edgeletContainerdReadyTimeoutSec)
 }
 
 func pollContainerdReadyLocal(stageDir string) error {
