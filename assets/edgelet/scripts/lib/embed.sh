@@ -141,6 +141,15 @@ stop_data_plane_for_replace() {
 	stop_edgelet_containerd_unit "$INIT"
 }
 
+# drop_other_runtime removes the data/current link if it belongs to another
+# version than the new binary. With docker and podman, v1.1.5 and earlier start
+# the runtime behind this link, whatever its version. Without the link they use
+# their own.
+drop_other_runtime() {
+	[ "$CONTAINER_ENGINE" != "edgelet" ] && [ -n "$1" ] || return 0
+	[ "$(installed_embed_hash)" = "$1" ] || maybe_sudo rm -f "$(edgelet_data_root)/data/current"
+}
+
 # replace_staged_edgelet_binary installs a staged thin binary.
 # Fat OTA stops the data plane, then replaces the binary. Microservices keep
 # running when both binaries can hand them over. Otherwise it first drains and
@@ -175,6 +184,7 @@ replace_staged_edgelet_binary() {
 			fi
 		else
 			stop_edgelet_service "$INIT"
+			drop_other_runtime "$_new_embed"
 		fi
 	else
 		stop_edgelet_daemon_desktop "$OS"
