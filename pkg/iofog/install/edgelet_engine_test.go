@@ -156,3 +156,44 @@ func TestRollbackFollowsConfiguration(t *testing.T) {
 	require.Equal(t, "unit:docker start:docker", n.run("--rollback"))
 	require.Equal(t, config, n.read("config.yaml"))
 }
+
+// With docker and podman, Edgelet v1.1.5 and earlier start whatever
+// data/current points to. install.sh removes the link if it belongs to another
+// version.
+func TestRuntimeOfOtherVersionIsDropped(t *testing.T) {
+	for name, tt := range map[string]struct {
+		engine string
+		hash   string // runtime of the binary that is installed
+		args   []string
+		kept   bool
+	}{
+		"rollback, docker":             {"docker", "old", []string{"--rollback"}, false},
+		"rollback, podman":             {"podman", "old", []string{"--rollback"}, false},
+		"rollback, same runtime":       {"docker", "new", []string{"--rollback"}, true},
+		"upgrade to an older version":  {"docker", "old", []string{"--upgrade"}, false},
+		"install over another version": {"docker", "old", nil, false},
+		"install the same runtime":     {"docker", "new", nil, true},
+		"binary without a runtime":     {"docker", "", nil, true},
+		"embedded engine":              {"edgelet", "old", []string{"--upgrade"}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			n := newEngineNode(t, engineConfig(tt.engine, customEngineURL), tt.engine)
+			n.run("--upgrade")
+
+			binary := "#!/bin/sh\necho '  embed hash: " + tt.hash + "'\n"
+			n.write("backup/cache/edgelet-v1-linux-amd64", binary)
+			n.write("new-binary", binary)
+			for _, file := range []string{"edgelet", "containerd-shim-runc-v2", "aux/xtables-legacy-multi", "ip", "busybox"} {
+				n.write("data/new/bin/"+file, "\x7fELF")
+			}
+			require.NoError(t, os.Symlink("xtables-legacy-multi", filepath.Join(n.dir, "data/new/bin/aux/iptables")))
+			current := filepath.Join(n.dir, "data/current")
+			require.NoError(t, os.Symlink("new", current))
+
+			n.run(tt.args...)
+			_, err := os.Lstat(current)
+			require.Equal(t, tt.kept, err == nil)
+			require.FileExists(t, filepath.Join(n.dir, "data/new/bin/edgelet"))
+		})
+	}
+}

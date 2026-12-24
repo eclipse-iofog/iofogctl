@@ -224,6 +224,10 @@ _staged="${TMPDIR}/edgelet-bin"
 download_or_stage_binary "$_staged"
 verify_binary_checksum "$_staged"
 install_dirs_for_os "$OS"
+if [ "$OS" = "linux" ]; then
+	chmod 755 "$_staged" || die "Cannot prepare staged binary: ${_staged}"
+	drop_other_runtime "$(binary_embed_hash "$_staged")"
+fi
 install_binary_file "$_staged" "$BINARY_PATH"
 _sha=$(sha256_file "$BINARY_PATH")
 _method="install"

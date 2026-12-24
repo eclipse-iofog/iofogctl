@@ -135,7 +135,7 @@ Upgrade is **asynchronous** on the agent. Poll status with **`describe agent`** 
 
 This upgrades the **agent node software** via Controller orchestration—not the same as redeploying edgelet bootstrap with a new `package.version` in YAML.
 
-The node keeps its container engine. If an earlier CLI release deployed a **Docker** or **Podman** agent, deploy the agent again with this release before you use **`upgrade agent`**. The scripts that the earlier release left on the node set the service up for the embedded engine.
+The node keeps its container engine. If an earlier CLI release deployed a **Docker** or **Podman** agent, deploy the agent again with this release before you use **`upgrade agent`**. With the scripts that the earlier release left on the node, the upgrade stops with an error and the node keeps its version.
 
 ---
 

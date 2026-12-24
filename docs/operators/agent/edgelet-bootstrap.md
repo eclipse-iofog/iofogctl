@@ -208,6 +208,8 @@ Default `install.sh` is always invoked with `--skip-config` and `--skip-start` b
 
 On an installed node, `install.sh` without `--container-engine` uses the engine of the active profile in `config.yaml`, else the one in the install receipt. An upgrade from the Controller runs it this way. A rollback uses the engine of the configuration it restores.
 
+With Docker or Podman, an install, upgrade or rollback removes the link `/var/lib/edgelet/data/current` if it belongs to another Edgelet version. Edgelet v1.1.5 and earlier would otherwise start that runtime instead of their own.
+
 ---
 
 ## Bootstrap environment variables
