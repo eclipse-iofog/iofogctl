@@ -9,6 +9,7 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/container_engine.sh"
 . "$SCRIPT_DIR/lib/container_mounts.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-service.sh"
 . "$SCRIPT_DIR/lib/init-layout.sh"
 EDGELET_DETECT_SOURCED=1
 . "$SCRIPT_DIR/detect_init.sh"
@@ -165,6 +166,7 @@ case "$EDGELET_INSTALL_MODE" in
 			linux)
 				# Also starts a stopped service. The binary on the node may be new.
 				restart_edgelet_services "$CONTAINER_ENGINE"
+				check_service_started
 				;;
 			darwin) start_edgelet_daemon_desktop ;;
 			windows)

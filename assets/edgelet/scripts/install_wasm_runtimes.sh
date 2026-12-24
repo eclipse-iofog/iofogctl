@@ -5,6 +5,7 @@ set -e
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/common.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-service.sh"
 . "$SCRIPT_DIR/lib/init-layout.sh"
 
 if [ "${EDGELET_WASM_INSTALL:-}" != "1" ]; then
@@ -40,7 +41,7 @@ install_one() {
 		info "WASM shim ${_name} unchanged"
 		return 0
 	fi
-	maybe_sudo install -m 755 "$_src" "$_dest"
+	install_file 755 "$_src" "$_dest"
 	info "Installed WASM shim ${_name}"
 	echo 1 > "${EDGELET_WASM_CHANGED_FLAG:-/tmp/edgelet-wasm-changed.$$}"
 }

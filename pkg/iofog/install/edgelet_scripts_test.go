@@ -116,7 +116,7 @@ func TestInstallScriptOTAParity(t *testing.T) {
 		t.Fatalf("load lib/service.sh: %v", err)
 	}
 	for _, needle := range []string{
-		"stop_edgelet_service",
+		"check_service_started",
 		"binary_uses_one_service",
 		"restart_edgelet_services",
 		"restart_embedded_containerd",

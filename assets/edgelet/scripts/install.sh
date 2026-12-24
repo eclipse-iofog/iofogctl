@@ -18,6 +18,7 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/receipt.sh"
 . "$SCRIPT_DIR/lib/binary.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-service.sh"
 . "$SCRIPT_DIR/lib/init-layout.sh"
 . "$SCRIPT_DIR/lib/embed.sh"
 . "$SCRIPT_DIR/lib/container_engine.sh"
@@ -91,12 +92,36 @@ fi
 
 INIT="${INIT_SYSTEM:-unknown}"
 
+# in_memory DIR: the files in DIR are gone after a reboot. DIR may not exist yet.
+in_memory() {
+	_path="$1"
+	while [ ! -d "$_path" ]; do _path=$(dirname "$_path"); done
+	_path=$(cd "$_path" && pwd -P)
+	awk -v path="$_path/" '
+		{ mount = $2; sub(/\/$/, "", mount) }
+		index(path, mount "/") == 1 && length(mount) >= best { best = length(mount); type = $3 }
+		END { exit !(type == "tmpfs" || type == "ramfs") }
+	' /proc/mounts
+}
+
+if [ "$OS" = "linux" ] && [ "$ACTION" != "rollback" ]; then
+	[ "$INIT" != "unknown" ] || die "No supported init system found. Use systemd, procd, openrc, sysvinit, busybox, upstart, s6, or runit."
+	if in_memory /var/lib/edgelet; then
+		# OpenWrt keeps /var in memory.
+		_msg="/var/lib/edgelet is in memory. Its database, images, and volumes are lost at each reboot. Mount a disk at /var/lib/edgelet and /var/lib/edgelet-containerd first."
+		if [ "$INIT" = procd ] && [ ! -f "$BINARY_PATH" ]; then die "$_msg"; fi
+		info "WARNING: ${_msg}"
+	fi
+fi
+
 info "OS: ${OS}  Arch: ${ARCH}  Init: ${INIT}  Engine: ${CONTAINER_ENGINE}  Action: ${ACTION}"
 
 # The script runs the new binary before it installs it, and /tmp can be noexec.
 # Edgelet's own directory never is.
 TMPDIR=""
 if [ "$OS" = "linux" ] && mkdir -p /var/lib/edgelet 2>/dev/null; then
+	# A run that was killed leaves its directory behind.
+	find /var/lib/edgelet -maxdepth 1 -name '.install.*' -mtime +0 -exec rm -rf {} + 2>/dev/null || true
 	TMPDIR=$(mktemp -d /var/lib/edgelet/.install.XXXXXX 2>/dev/null) || TMPDIR=""
 fi
 [ -n "$TMPDIR" ] || TMPDIR=$(mktemp -d)
@@ -106,7 +131,7 @@ trap 'exit 129' HUP
 trap 'exit 143' TERM
 
 if [ "$AIRGAP" = false ] && [ "$EDGELET_VERSION" = "latest" ] && [ "$ACTION" != "rollback" ] && [ -z "$BIN_PATH" ]; then
-	EDGELET_VERSION=$(fetch_latest_version)
+	EDGELET_VERSION=$(latest_release_tag) || exit 1
 fi
 info "Version: ${EDGELET_VERSION}"
 
@@ -153,12 +178,16 @@ if [ "$ACTION" = "rollback" ]; then
 	elif [ "$AIRGAP" = true ]; then
 		die "rollback with --airgap requires --bin-path or a cached binary"
 	else
-		curl -fsSL -o "$_staged" "$_purl" || die "Failed to download rollback binary"
+		# The recorded checksum is that of the binary this node ran.
+		if [ -z "$EXPECTED_SHA256" ] && [ -z "$CHECKSUM_FILE" ]; then
+			EXPECTED_SHA256=$(kv_get "$PREVIOUS_FILE" "previous_binary_sha256")
+		fi
+		download_binary "$_purl" "$_staged"
 	fi
 	replace_staged_edgelet_binary "$_staged"
 	install_dirs_for_os "$OS"
 	if [ "$FORCE_CONFIG" != true ] && [ -f "$_cfgbak" ]; then
-		maybe_sudo install -m 640 "$_cfgbak" "$CONFIG_FILE"
+		install_file 640 "$_cfgbak" "$CONFIG_FILE"
 	fi
 	_sha=$(sha256_file "$BINARY_PATH")
 	"$SCRIPT_DIR/bundled.sh" || true
@@ -186,13 +215,12 @@ if [ "$ACTION" = "upgrade" ]; then
 	[ -n "$_cur_arch" ] || _cur_arch="$ARCH"
 	[ -n "$_cur_eng" ] || _cur_eng="$CONTAINER_ENGINE"
 	if [ "$EDGELET_VERSION" = "latest" ] && [ -z "$BIN_PATH" ]; then
-		EDGELET_VERSION=$(fetch_latest_version)
+		EDGELET_VERSION=$(latest_release_tag) || exit 1
 	fi
 	_cfg_backup="${BACKUP_DIR}/config.yaml.$(date +%Y%m%d%H%M%S 2>/dev/null || date +%s)"
 	cp "$CONFIG_FILE" "$_cfg_backup" 2>/dev/null || true
 	_staged="${TMPDIR}/edgelet-bin"
 	download_or_stage_binary "$_staged"
-	verify_binary_checksum "$_staged"
 	_installed_sha=$(sha256_file "$BINARY_PATH")
 	_prev_ver=$(kv_get "$PREVIOUS_FILE" "previous_version")
 	# Keep the rollback point when this run repeats an upgrade that failed after
@@ -248,7 +276,6 @@ fi
 
 _staged="${TMPDIR}/edgelet-bin"
 download_or_stage_binary "$_staged"
-verify_binary_checksum "$_staged"
 install_dirs_for_os "$OS"
 if [ -f "$BINARY_PATH" ]; then
 	replace_staged_edgelet_binary "$_staged"

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Init-system service stop/restart helpers (OTA parity with upstream edgelet install.sh).
-# Requires lib/common.sh and lib/init-layout.sh.
+# Requires lib/common.sh, lib/init-service.sh, lib/init-layout.sh and detect_init.sh.
 
 # binary_uses_one_service is true when the edgelet service runs embedded
 # containerd. Earlier versions need a second service, edgelet-containerd: in one
@@ -31,23 +31,6 @@ start_edgelet_containerd_unit() {
 			;;
 	esac
 	[ "${EDGELET_START_NO_WAIT:-0}" = "1" ] || wait_edgelet_containerd_ready
-}
-
-stop_edgelet_service() {
-	_init="${1:-${INIT_SYSTEM:-unknown}}"
-	case "${_init}" in
-		systemd) maybe_sudo systemctl stop edgelet 2>/dev/null || true ;;
-		openrc) maybe_sudo rc-service edgelet stop 2>/dev/null || true ;;
-		procd) maybe_sudo /etc/init.d/edgelet stop 2>/dev/null || true ;;
-		sysvinit) maybe_sudo /etc/init.d/edgelet stop 2>/dev/null || true ;;
-		upstart) maybe_sudo initctl stop edgelet 2>/dev/null || true ;;
-		s6) maybe_sudo s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true ;;
-		runit) maybe_sudo sv -w 120 stop edgelet 2>/dev/null || true ;;
-		*)
-			maybe_sudo /usr/libexec/edgelet/edgelet-shutdown 2>/dev/null || \
-				pkill -f '/usr/local/bin/edgelet daemon' 2>/dev/null || true
-			;;
-	esac
 }
 
 edgelet_containerd_socket_ready() {
@@ -152,20 +135,43 @@ restart_edgelet_daemon_service() {
 		upstart)
 			maybe_sudo initctl restart edgelet 2>/dev/null || maybe_sudo initctl start edgelet
 			;;
+		busybox)
+			maybe_sudo /etc/init.d/S99edgelet restart
+			;;
 		s6)
-			if command -v s6-svc >/dev/null 2>&1 && [ -d /var/run/s6/services/edgelet ]; then
-				maybe_sudo s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true
-				maybe_sudo s6-svc -u /var/run/s6/services/edgelet 2>/dev/null || true
+			_live=$(set +x; s6_live)
+			if [ -d "${_live}/edgelet/supervise" ]; then
+				maybe_sudo s6-svc -wD -T "${SERVICE_STOP_WAIT}000" -d "${_live}/edgelet" 2>/dev/null || true
+				maybe_sudo s6-svc -u "${_live}/edgelet"
+			else
+				maybe_sudo s6-svscanctl -a "${_live}"
 			fi
 			;;
 		runit)
-			maybe_sudo sv -w 120 restart edgelet 2>/dev/null || maybe_sudo sv start edgelet 2>/dev/null || true
+			_live=$(set +x; runit_live)
+			# runsvdir looks for new services every 5 s and starts them.
+			if [ -d /etc/runit/edgelet/supervise ]; then
+				maybe_sudo sv -w "${SERVICE_STOP_WAIT}" restart "${_live}/edgelet" >/dev/null 2>&1 \
+					|| maybe_sudo sv up "${_live}/edgelet" >/dev/null 2>&1 || true
+			fi
 			;;
 		*)
 			echo "Error: cannot restart edgelet on init=${INIT_SYSTEM:-unknown}" >&2
 			return 1
 			;;
 	esac
+}
+
+# check_service_started fails the deploy when no daemon runs.
+check_service_started() {
+	# Without a running init system, for example in an image build, nothing starts.
+	[ -n "$(set +x; running_init)" ] || return 0
+	_waited=0
+	while [ -z "$(set +x; daemon_pids)" ]; do
+		[ "$_waited" -lt 15 ] || die "The edgelet service is installed, but Edgelet does not run. See /var/log/edgelet and the log of the init system."
+		sleep 1
+		_waited=$((_waited + 1))
+	done
 }
 
 # restart_edgelet_services restarts Edgelet with the service files that are

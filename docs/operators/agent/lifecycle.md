@@ -13,7 +13,7 @@ Operator reference for **potctl** / **iofogctl** commands that change or clean u
 | `deploy -f` (Agent / LocalAgent) | Create/update via AgentConfig path | Bootstrap + provision | Agent record stored |
 | `deploy -f` (AgentConfig only) | Create/update agent | No | No agent host record unless paired |
 | `delete agent` | Delete agent (if reachable) | Deprovision + uninstall (`--remove-data`) | Remove agent; trim volumes |
-| `detach agent` | Delete agent | Deprovision only (no uninstall) | Move to **detached** store |
+| `detach agent` | Delete agent | Deprovision + uninstall (configuration and data stay) | Move to **detached** store |
 | `attach agent` | Recreate + provision | Uses stored SSH/local spec | Attach to namespace |
 | `prune agent` | Prune API | Host cleanup per agent type | Unchanged |
 | `upgrade agent` | Schedule node upgrade | Async on agent | Unchanged |
@@ -76,7 +76,7 @@ Detach **removes the agent from the ECN** while preserving enough state to reatt
 5. Copy agent spec from namespace config to **detached** storage, including **AgentConfig** snapshot from Controller.
 6. Remove agent from namespace config.
 
-**Does not** run edgelet **uninstall** on the host—binaries and data may remain until delete or manual cleanup.
+Detach also **uninstalls** edgelet on the host, without `--remove-data`: microservices stop, and the service and the binary are removed. Configuration and data stay until delete or manual cleanup.
 
 ---
 

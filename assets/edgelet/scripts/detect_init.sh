@@ -2,10 +2,6 @@
 # Detect host OS, arch, and init system for edgelet install layers.
 set -e
 
-command_exists() {
-	command -v "$@" > /dev/null 2>&1
-}
-
 detect_os() {
 	case "$(uname -s)" in
 		Linux) EDGELET_OS=linux ;;
@@ -39,53 +35,92 @@ detect_arch() {
 	export EDGELET_ARCH
 }
 
-openrc_is_pid1() {
-	[ -x /sbin/openrc-run ] || return 1
-	if rc-status -s >/dev/null 2>&1; then
-		return 0
-	fi
-	if [ -f /etc/inittab ] && grep -q '/sbin/openrc' /etc/inittab 2>/dev/null; then
-		return 0
-	fi
-	_init="$(readlink -f /sbin/init 2>/dev/null || readlink /sbin/init 2>/dev/null || true)"
-	case "${_init}" in
-		*openrc*) return 0 ;;
-	esac
-	return 1
+# From here to detect_init_system: a copy of scripts/lib/init-detect.sh in the
+# edgelet repository. uninstall.sh has the same copy. Keep them in step.
+
+# command_line PID prints the arguments of a process, one space after each.
+command_line() { tr '\0' ' ' 2>/dev/null <"/proc/$1/cmdline"; }
+
+# host_process PID NAME: the process has this name and is not in a container.
+# A microservice can bring its own supervisor, for example s6.
+host_process() {
+    [ "$(cat "/proc/$1/comm" 2>/dev/null)" = "$2" ] || return 1
+    [ "$(readlink "/proc/$1/ns/mnt" 2>/dev/null)" = "$(readlink /proc/self/ns/mnt 2>/dev/null)" ]
 }
 
-procd_is_openwrt() {
-	[ -x /sbin/procd ] && [ -f /etc/rc.common ] || return 1
-	return 0
+# process_named NAME prints the first host process with this name.
+process_named() {
+    for _proc in /proc/[0-9]*; do
+        if host_process "${_proc#/proc/}" "$1"; then
+            echo "${_proc#/proc/}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# running_init prints the init system that runs, or nothing when none is known.
+running_init() {
+    _first=$(cat /proc/1/comm 2>/dev/null || true)
+    _exe=$(readlink /proc/1/exe 2>/dev/null || true)
+    if [ -d /run/systemd/system ]; then
+        echo "systemd"
+    elif [ "$_first" = procd ]; then
+        echo "procd"
+    elif [ -d /run/openrc ]; then
+        echo "openrc"
+    elif process_named s6-svscan >/dev/null; then
+        echo "s6"
+    elif [ "$_first" = runit ] || process_named runsvdir >/dev/null; then
+        echo "runit"
+    elif [ "$_first" = init ] && [ -x /sbin/initctl ] && /sbin/initctl version 2>/dev/null | grep -q upstart; then
+        echo "upstart"
+    elif [ -d /etc/init.d ]; then
+        case "${_exe}:$(command_line 1 || true)" in
+            */busybox*:*init*) echo "busybox" ;;
+            *) [ "$_first" != init ] || echo "sysvinit" ;;
+        esac
+    fi
+}
+
+# installed_init goes by the installed tools. It is for hosts whose init system
+# does not run yet, for example a disk image that is being built.
+installed_init() {
+    if command -v systemctl >/dev/null 2>&1 && [ -d /etc/systemd/system ]; then
+        echo "systemd"
+    elif [ -x /sbin/procd ] && [ -f /etc/rc.common ]; then
+        echo "procd"
+    elif [ -x /sbin/openrc-run ]; then
+        echo "openrc"
+    elif command -v initctl >/dev/null 2>&1 && [ -d /etc/init ]; then
+        echo "upstart"
+    elif command -v runsvdir >/dev/null 2>&1; then
+        echo "runit"
+    elif command -v s6-svscan >/dev/null 2>&1; then
+        echo "s6"
+    elif [ -f /etc/inittab ] || command -v update-rc.d >/dev/null 2>&1 || command -v chkconfig >/dev/null 2>&1; then
+        echo "sysvinit"
+    else
+        echo "unknown"
+    fi
+}
+
+detect_init() {
+    _running=$(running_init)
+    if [ -n "$_running" ]; then
+        echo "$_running"
+    else
+        installed_init
+    fi
 }
 
 detect_init_system() {
-	INIT_SYSTEM=unknown
-	if [ "$EDGELET_OS" = "linux" ]; then
-		if command_exists systemctl && [ -d /etc/systemd/system ]; then
-			INIT_SYSTEM=systemd
-		elif procd_is_openwrt; then
-			INIT_SYSTEM=procd
-		elif openrc_is_pid1 && {
-			command_exists openrc \
-			|| [ -x /sbin/openrc-run ] \
-			|| [ -f /sbin/openrc ]
-		}; then
-			INIT_SYSTEM=openrc
-		elif command_exists initctl && [ -d /etc/init ]; then
-			INIT_SYSTEM=upstart
-		elif [ -d /etc/s6 ] || command_exists s6-svc; then
-			INIT_SYSTEM=s6
-		elif command_exists runsvdir || [ -d /etc/runit ]; then
-			INIT_SYSTEM=runit
-		elif [ -f /etc/inittab ] || command_exists update-rc.d || command_exists chkconfig; then
-			INIT_SYSTEM=sysvinit
-		fi
-	elif [ "$EDGELET_OS" = "darwin" ]; then
-		INIT_SYSTEM=launchd
-	elif [ "$EDGELET_OS" = "windows" ]; then
-		INIT_SYSTEM=windows
-	fi
+	case "$EDGELET_OS" in
+		linux) INIT_SYSTEM=$(set +x; detect_init) ;;
+		darwin) INIT_SYSTEM=launchd ;;
+		windows) INIT_SYSTEM=windows ;;
+		*) INIT_SYSTEM=unknown ;;
+	esac
 	export INIT_SYSTEM
 }
 

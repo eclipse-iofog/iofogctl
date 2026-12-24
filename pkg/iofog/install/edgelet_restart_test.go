@@ -73,7 +73,7 @@ func newServiceNode(t *testing.T, commands ...string) serviceNode {
 		content, err := loadEdgeletScript(name)
 		require.NoError(t, err)
 		if name == pkg.edgeletScriptDetectInit {
-			content = "init() { EDGELET_OS=$TEST_OS INIT_SYSTEM=$TEST_INIT; }\n"
+			content = "init() { EDGELET_OS=$TEST_OS INIT_SYSTEM=$TEST_INIT; }\n" + runningService("$TEST_NODE/pid")
 		}
 		n.write("scripts/"+name, content)
 	}
@@ -284,24 +284,30 @@ func TestDeployRestartsOnOtherServiceManagers(t *testing.T) {
 	require.NoError(t, err)
 	layout, err := loadEdgeletScript("lib/init-layout.sh")
 	require.NoError(t, err)
-	// s6 looks for the service directory of the node
-	script = strings.ReplaceAll(script, "[ -d /var/run/s6/services/edgelet ]", "true")
-	script = strings.ReplaceAll(script, "command -v s6-svc", "true")
+	service, err := loadEdgeletScript("lib/init-service.sh")
+	require.NoError(t, err)
+	dir := t.TempDir()
+	for _, supervised := range []string{"run/service/edgelet/supervise", "etc/runit/edgelet/supervise", "etc/service"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(dir, supervised), 0o700))
+	}
+	script = underDir(script, dir)
+	service = underDir(service, dir) + runningService("/dev/null")
 	for initSystem, steps := range map[string]string{
 		"procd":    "/etc/init.d/edgelet restart\n",
 		"sysvinit": "/etc/init.d/edgelet restart\n",
 		"upstart":  "initctl restart edgelet\n",
-		"runit":    "sv -w 120 restart edgelet\n",
-		"s6":       "s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet\ns6-svc -u /var/run/s6/services/edgelet\n",
+		"busybox":  "/etc/init.d/S99edgelet restart\n",
+		"runit":    "", // sv prints nothing here
+		"s6":       "s6-svc -wD -T 120000 -d /run/service/edgelet\ns6-svc -u /run/service/edgelet\n",
 	} {
 		for _, engine := range []string{"edgelet", "docker"} {
-			test := script + layout + `
+			test := service + script + layout + `
 info() { :; }
 maybe_sudo() { echo "$*"; }
 INIT_SYSTEM="$1" restart_edgelet_services "$2"`
 			out, err := exec.Command("sh", "-c", test, "sh", initSystem, engine).CombinedOutput() // #nosec G204 -- fixed script
 			require.NoError(t, err, string(out))
-			require.Equal(t, steps, string(out), initSystem)
+			require.Equal(t, steps, strings.ReplaceAll(string(out), dir, ""), initSystem)
 		}
 	}
 }
