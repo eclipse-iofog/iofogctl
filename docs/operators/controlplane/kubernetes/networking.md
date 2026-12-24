@@ -138,6 +138,12 @@ A change of **`spec.replicas.nats`** does not replace certificates, because the 
 
 To scale down, lower **`spec.replicas.nats`** and deploy again. The operator stops one pod at a time, removes its server from the JetStream cluster, and deletes its PVC. Streams with one replica on a removed pod are lost, so move them or raise their replica count first. If you scaled the StatefulSet by hand, set **`spec.replicas.nats`** to that number before you upgrade the operator.
 
+### Messages after a delete
+
+When you delete the control plane but not the namespace, the PVCs **`js-data-nats-<N>`** and the Secret **`nats-jetstream-key-<controlplane-name>`** stay. The messages in the PVCs are encrypted, and only this key can read them. A control plane that you deploy again in the same namespace starts with the old data. To reach the old messages it needs the same Controller database, because that holds the NATS accounts. An external database stays; the embedded SQLite is deleted with the control plane. Keep **`spec.replicas.nats`** the same too, because a lower number removes PVCs.
+
+To remove the messages for good, delete the control plane first, then the PVCs and the Secret, or delete the namespace.
+
 Agent certificates use different names: **`nats-server-{agent}`** and **`nats-mqtt-server-{agent}`**, signed by these CAs after import.
 
 Mounts: site and MQTT certs under `/etc/nats/certs/…`, `server.conf` at `/etc/nats/config`, JWT bundle at `/tmp/nats/jwt`, hub creds, PVC `/home/runner/data`.
@@ -146,7 +152,7 @@ Mounts: site and MQTT certs under `/etc/nats/certs/…`, `server.conf` at `/etc/
 
 Rewritten on every NATS reconcile so replica routes stay current. Cluster routes are `nats://nats-<i>.nats-headless.<namespace>.svc.cluster.local:6222` for each replica, **plus** any non-ordinal routes already in the ConfigMap (routes Controller added for agent NATS servers). Operator ordinals are replaced, not duplicated. Routes that contain **`nats-headless`** are kept when Controller patches agent servers in.
 
-Resolver: full directory `/home/runner/nats/jwt`, interval **2m**. JWT ConfigMap **`iofog-nats-jwt-bundle`** starts as the system-account JWT. The operator creates it if missing and **does not replace** an existing ConfigMap. Controller fills application account keys afterward. User creds are not in this bundle. See [NATS access](../../workloads/nats-access/runtime.md).
+Resolver: full directory `/home/runner/nats/jwt`, interval **2m**. JWT ConfigMap **`iofog-nats-jwt-bundle`** starts with all accounts in the Controller database. The operator creates it if missing and **does not replace** an existing ConfigMap. Controller updates it when accounts change. User creds are not in this bundle. See [NATS access](../../workloads/nats-access/runtime.md).
 
 ### Registering the NATS hub
 

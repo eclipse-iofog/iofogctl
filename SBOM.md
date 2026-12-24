@@ -24,8 +24,8 @@ Required 135, optional 1, excluded 207.
 | --- | --- | --- | --- |
 | dario.cat/mergo | v1.0.2 | BSD-3-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/BurntSushi/toml | v1.6.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/Datasance/iofog-go-sdk/v3 | v3.9.7-0.20261223191403-d7e43ef98d1f | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/Datasance/iofog-operator/v3 | v3.9.7-0.20261224063126-f16af6f8ef0b | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/Datasance/iofog-go-sdk/v3 | v3.9.7-0.20261224073604-13bb3ae7824f | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/Datasance/iofog-operator/v3 | v3.9.7-0.20261224073944-12ee9635bc9e | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/Microsoft/go-winio | v0.6.3-0.20260930231756-f19d9717deb0 | MIT | windows-amd64 |
 | github.com/ProtonMail/go-crypto | v1.5.2 | BSD-3-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/VividCortex/ewma | v1.2.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |

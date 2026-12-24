@@ -1084,7 +1084,7 @@ THE SOFTWARE.
 
 Components:
 
-- github.com/Datasance/iofog-go-sdk/v3@v3.9.7-0.20261223191403-d7e43ef98d1f (EPL-2.0)
+- github.com/Datasance/iofog-go-sdk/v3@v3.9.7-0.20261224073604-13bb3ae7824f (EPL-2.0)
 
 ```
 --- LICENSE ---
@@ -1418,7 +1418,7 @@ permitted.
 
 Components:
 
-- github.com/Datasance/iofog-operator/v3@v3.9.7-0.20261224063126-f16af6f8ef0b (EPL-2.0)
+- github.com/Datasance/iofog-operator/v3@v3.9.7-0.20261224073944-12ee9635bc9e (EPL-2.0)
 
 ```
 --- LICENSE ---
