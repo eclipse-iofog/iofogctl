@@ -82,7 +82,7 @@ redeploy_native_linux() {
 			;;
 		s6)
 			if command -v s6-svc >/dev/null 2>&1 && [ -d /var/run/s6/services/edgelet ]; then
-				maybe_sudo s6-svc -d /var/run/s6/services/edgelet 2>/dev/null || true
+				maybe_sudo s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true
 				maybe_sudo s6-svc -u /var/run/s6/services/edgelet 2>/dev/null || true
 			fi
 			;;
@@ -108,6 +108,7 @@ start_embedded_systemd() {
 	maybe_sudo systemctl start edgelet
 }
 
+# start_native_linux restarts a daemon that already runs. The binary on the node may be new.
 start_native_linux() {
 	case "$INIT_SYSTEM" in
 		systemd)
@@ -115,7 +116,7 @@ start_native_linux() {
 				start_embedded_systemd
 			else
 				maybe_sudo systemctl reset-failed edgelet 2>/dev/null || true
-				maybe_sudo systemctl start edgelet
+				maybe_sudo systemctl restart edgelet
 			fi
 			;;
 		openrc)
@@ -126,7 +127,7 @@ start_native_linux() {
 			maybe_sudo rc-service edgelet restart 2>/dev/null || maybe_sudo rc-service edgelet start
 			;;
 		procd)
-			maybe_sudo /etc/init.d/edgelet start
+			maybe_sudo /etc/init.d/edgelet restart 2>/dev/null || maybe_sudo /etc/init.d/edgelet start
 			;;
 		sysvinit)
 			maybe_sudo /etc/init.d/edgelet restart 2>/dev/null || maybe_sudo /etc/init.d/edgelet start
@@ -136,6 +137,7 @@ start_native_linux() {
 			;;
 		s6)
 			if command -v s6-svc >/dev/null 2>&1 && [ -d /var/run/s6/services/edgelet ]; then
+				maybe_sudo s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true
 				maybe_sudo s6-svc -u /var/run/s6/services/edgelet 2>/dev/null || true
 			fi
 			;;
@@ -167,9 +169,16 @@ start_edgelet_daemon_desktop() {
 		*) return 0 ;;
 	esac
 
+	# The running daemon may be an older binary
 	if edgelet_daemon_running; then
-		echo "# edgelet daemon already running"
-		return 0
+		echo "# restarting edgelet daemon"
+		maybe_sudo pkill -TERM -f '[e]dgelet daemon' || true
+		_iter=0
+		while edgelet_daemon_running; do
+			[ "$_iter" -lt "${EDGELET_STOP_TIMEOUT:-120}" ] || die "edgelet daemon did not stop"
+			sleep 1
+			_iter=$((_iter + 1))
+		done
 	fi
 
 	# Detach under one root shell so the daemon survives bootstrap script exit.
@@ -197,13 +206,16 @@ start_edgelet_daemon_desktop() {
 	echo "# edgelet daemon started in background (pid=${_pid:-unknown}, log=${_log_file})"
 }
 
+# start_container_linux restarts a container that already runs, so that it uses
+# the image and the settings of this deploy.
 start_container_linux() {
 	case "$INIT_SYSTEM" in
 		systemd)
-			maybe_sudo systemctl start edgelet
+			maybe_sudo systemctl reset-failed edgelet 2>/dev/null || true
+			maybe_sudo systemctl restart edgelet
 			;;
 		openrc)
-			maybe_sudo rc-service edgelet start
+			maybe_sudo rc-service edgelet restart
 			;;
 		*)
 			echo "Error: cannot start container deployment on init=$INIT_SYSTEM"
@@ -221,9 +233,16 @@ start_container_desktop() {
 	_run=$(container_runtime_bin)
 	prepare_edgelet_container_host_dirs
 	if $_run ps --format '{{.Names}}' 2>/dev/null | grep -q "^${EDGELET_CONTAINER_NAME}$"; then
-		echo "# edgelet container already running"
-		return 0
+		_running_image=$($_run inspect --format '{{.Image}}' "${EDGELET_CONTAINER_NAME}" 2>/dev/null) || true
+		_wanted_image=$($_run image inspect --format '{{.Id}}' "$_image" 2>/dev/null) || true
+		if [ "$_running_image" = "$_wanted_image" ]; then
+			echo "# edgelet container already running"
+			return 0
+		fi
+		echo "# replacing edgelet container (image=${_image})"
+		maybe_sudo $_run stop "${EDGELET_CONTAINER_NAME}"
 	fi
+	maybe_sudo $_run rm -f "${EDGELET_CONTAINER_NAME}" 2>/dev/null || true
 	_sock_mount=$(container_engine_sock_mount)
 	_vol_mounts=$(edgelet_container_volume_mounts)
 	# shellcheck disable=SC2086

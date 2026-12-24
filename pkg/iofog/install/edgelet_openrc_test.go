@@ -69,3 +69,38 @@ write_container_openrc_init docker example/edgelet:1 UTC`
 		require.Equal(t, code, cmd.ProcessState.ExitCode(), "%q: %s", names, out)
 	}
 }
+
+// The engine removes a stopped container a moment later. A restart waits for it,
+// because the new container has the same name.
+func TestOpenRCContainerRestartWaitsForRemoval(t *testing.T) {
+	units, err := loadEdgeletScript(pkg.edgeletScriptInstallInitUnits)
+	require.NoError(t, err)
+	function := units[strings.Index(units, "write_container_openrc_init() {"):]
+	function = function[:strings.Index(function, "\n}\n")+3]
+
+	dir := t.TempDir()
+	docker := `#!/bin/sh
+case "$1" in
+	ps) [ -f "$STATE/removed" ] || { echo edgelet; touch "$STATE/removed"; } ;;
+	run) [ -f "$STATE/removed" ] || { echo "name is in use" >&2; exit 125; }; touch "$STATE/started" ;;
+esac
+`
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "docker"), []byte(docker), 0o700)) // #nosec G306 -- the test runs it
+	initScript := filepath.Join(dir, "edgelet")
+	write := function + `
+container_engine_sock_mount() { :; }
+edgelet_container_volume_mounts() { :; }
+prepare_edgelet_container_host_dirs() { :; }
+maybe_sudo() { [ "$1" != tee ] || cat > "$OUT"; }
+EDGELET_CONTAINER_NAME=edgelet OUT="$1"
+write_container_openrc_init docker example/edgelet:1 UTC`
+	out, err := exec.Command("sh", "-c", write, "sh", initScript).CombinedOutput() // #nosec G204 -- fixed script with a test path
+	require.NoError(t, err, string(out))
+	require.NoError(t, os.Chmod(initScript, 0o700)) // #nosec G302 -- the test runs it
+
+	cmd := exec.Command(initScript, "restart") // #nosec G204 -- test path
+	cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "STATE="+dir)
+	out, err = cmd.CombinedOutput()
+	require.NoError(t, err, string(out))
+	require.FileExists(t, filepath.Join(dir, "started"))
+}

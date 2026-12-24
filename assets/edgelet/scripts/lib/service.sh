@@ -235,7 +235,7 @@ restart_edgelet_daemon_service() {
 			;;
 		s6)
 			if command -v s6-svc >/dev/null 2>&1 && [ -d /var/run/s6/services/edgelet ]; then
-				maybe_sudo s6-svc -d /var/run/s6/services/edgelet 2>/dev/null || true
+				maybe_sudo s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true
 				maybe_sudo s6-svc -u /var/run/s6/services/edgelet 2>/dev/null || true
 			fi
 			;;

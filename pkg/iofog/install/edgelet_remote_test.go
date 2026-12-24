@@ -88,13 +88,8 @@ func TestRemoteEdgeletBootstrapRedeployUsesUpgradeAndRestart(t *testing.T) {
 	remoteEdgeletInstallFileHook = func(*RemoteEdgelet, string, []byte, string) error { return nil }
 	t.Cleanup(func() { remoteEdgeletInstallFileHook = nil })
 
-	origRemoteEngineActive := remoteEngineActiveHook
-	remoteEngineActiveHook = func(*RemoteEdgelet) bool { return true }
-	t.Cleanup(func() { remoteEngineActiveHook = origRemoteEngineActive })
-
-	origReadInstalled := readInstalledVersionRemoteHook
-	readInstalledVersionRemoteHook = func(*RemoteEdgelet) string { return "v1.0.0" }
-	t.Cleanup(func() { readInstalledVersionRemoteHook = origReadInstalled })
+	remoteQueryHook = func(string) (string, error) { return "v1.0.0", nil }
+	t.Cleanup(func() { remoteQueryHook = nil })
 
 	cfg := EdgeletInstallConfig{
 		HostOS:          "linux",
@@ -145,13 +140,8 @@ func TestRemoteEdgeletBootstrapSameVersionRedeploySkipsUpgrade(t *testing.T) {
 	remoteEdgeletInstallFileHook = func(*RemoteEdgelet, string, []byte, string) error { return nil }
 	t.Cleanup(func() { remoteEdgeletInstallFileHook = nil })
 
-	origRemoteEngineActive := remoteEngineActiveHook
-	remoteEngineActiveHook = func(*RemoteEdgelet) bool { return true }
-	t.Cleanup(func() { remoteEngineActiveHook = origRemoteEngineActive })
-
-	origReadInstalled := readInstalledVersionRemoteHook
-	readInstalledVersionRemoteHook = func(*RemoteEdgelet) string { return "v1.0.1" }
-	t.Cleanup(func() { readInstalledVersionRemoteHook = origReadInstalled })
+	remoteQueryHook = func(string) (string, error) { return "v1.0.1", nil }
+	t.Cleanup(func() { remoteQueryHook = nil })
 
 	cfg := EdgeletInstallConfig{
 		HostOS:          "linux",
