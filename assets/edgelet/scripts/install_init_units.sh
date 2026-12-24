@@ -19,8 +19,66 @@ EDGELET_CONTAINER_NAME="${EDGELET_CONTAINER_NAME:-edgelet}"
 . "$SCRIPT_DIR/lib/common.sh"
 . "$SCRIPT_DIR/lib/container_engine.sh"
 . "$SCRIPT_DIR/lib/container_mounts.sh"
+. "$SCRIPT_DIR/lib/paths.sh"
+. "$SCRIPT_DIR/lib/receipt.sh"
+. "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-layout.sh"
+init_platform_paths "$EDGELET_OS"
+BINARY_PATH="$(binary_path_for_os "$EDGELET_OS")"
 
 install_shutdown_helper() {
+ mkdir -p "${EDGELET_LIBEXEC}"
+ cat > "/usr/libexec/edgelet/edgelet-shutdown" << 'EDGELET_SHUTDOWN_ONE_SERVICE_EOF'
+#!/bin/sh
+# edgelet-shutdown: shared stop entry for all init systems.
+#
+# A service stop leaves microservices running. When the host goes down, this
+# script asks the daemon to stop them cleanly first.
+#
+# --mark-only records the request without stopping the daemon, for supervisors
+# that send the stop signal themselves.
+set -e
+EDGELET="${EDGELET_BIN:-/usr/local/bin/edgelet}"
+EDGELET_RUN_DIR="${EDGELET_RUN_DIR:-/run/edgelet}"
+
+host_going_down() {
+    # Set by the procd script.
+    [ "${EDGELET_HOST_SHUTDOWN:-}" = 1 ] && return 0
+    if [ -d /run/systemd/system ]; then
+        [ "$(systemctl is-system-running 2>/dev/null || true)" = stopping ]
+        return
+    fi
+    # OpenRC
+    [ "${RC_GOINGDOWN:-}" = YES ] && return 0
+    [ "${RC_RUNLEVEL:-}" = shutdown ] && return 0
+    # SysV and Upstart export RUNLEVEL to their scripts.
+    case "${RUNLEVEL:-}" in 0 | 6) return 0 ;; esac
+    if [ -z "${RUNLEVEL:-}" ] && command -v runlevel >/dev/null 2>&1; then
+        case "$(runlevel 2>/dev/null || true)" in *" 0" | *" 6") return 0 ;; esac
+    fi
+    # runit
+    [ -x /etc/runit/stopit ] && [ -d /etc/runit ] && return 0
+    return 1
+}
+
+if [ "${1:-}" = --mark-only ]; then
+    if host_going_down; then
+        mkdir -p "${EDGELET_RUN_DIR}"
+        echo requested > "${EDGELET_RUN_DIR}/drain-on-stop"
+    fi
+    exit 0
+fi
+
+if host_going_down; then
+    exec "${EDGELET}" shutdown --drain "$@"
+fi
+exec "${EDGELET}" shutdown "$@"
+EDGELET_SHUTDOWN_ONE_SERVICE_EOF
+ chmod 755 "/usr/libexec/edgelet/edgelet-shutdown"
+}
+# For v1.2.0-rc.1 and earlier. v1.1.5 has no shutdown --drain, and with two
+# services edgelet-containerd stops microservices at a host shutdown.
+install_shutdown_helper_two_services() {
  mkdir -p "${EDGELET_LIBEXEC}"
  cat > "/usr/libexec/edgelet/edgelet-shutdown" << 'EDGELET_SHUTDOWN_EOF'
 #!/bin/sh
@@ -37,7 +95,7 @@ EDGELET_SHUTDOWN_EOF
 write_systemd_edgelet_service() {
  cat > "/etc/systemd/system/edgelet.service" << 'EDGELET_SYSTEMD_EDGELET_SERVICE_EOF'
 [Unit]
-Description=Edgelet daemon (control plane)
+Description=Edgelet
 Documentation=https://github.com/eclipse-iofog/edgelet
 Wants=network-online.target
 After=network-online.target
@@ -51,8 +109,9 @@ ExecStart=/usr/local/bin/edgelet daemon
 ExecStop=/usr/libexec/edgelet/edgelet-shutdown
 Restart=always
 RestartSec=2s
-# Default 120s = shutdownGracePeriodSeconds (90) + 30s buffer; edgelet-engine drop-in may override.
+# shutdownGracePeriodSeconds (90) plus 30s. A drain runs only at host shutdown or with shutdownPolicy=drain-all.
 TimeoutStopSec=120s
+# Microservices and their shims must outlive the daemon.
 KillMode=process
 Delegate=yes
 DelegateSubgroup=supervisor
@@ -63,8 +122,7 @@ StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=edgelet
 
-# Embedded engine needs host paths under /etc/cni, /run, /var, /opt (monolithic unit).
-# Tighten on edgelet-containerd.service after Plan 11 data-plane split.
+# The embedded engine needs host paths under /etc/cni, /run, /var and /opt.
 NoNewPrivileges=no
 
 # Resource limits
@@ -151,6 +209,58 @@ EDGELET_SYSTEMD_DROPIN_EDGELET_EOF
  chmod 644 "/etc/systemd/system/edgelet.service.d/edgelet.conf"
 }
 write_openrc_edgelet_init() {
+ cat > "/etc/init.d/edgelet" << 'EDGELET_OPENRC_ONE_SERVICE_EOF'
+#!/sbin/openrc-run
+
+name="edgelet"
+description="Edgelet"
+command="/usr/local/bin/edgelet"
+command_args="daemon"
+supervisor="supervise-daemon"
+respawn_delay=2
+respawn_max=0
+respawn_period=3600
+command_user="root"
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/edgelet/daemon.log"
+error_log="/var/log/edgelet/daemon.log"
+shutdown="/usr/libexec/edgelet/edgelet-shutdown"
+
+depend() {
+    need net
+    after firewall
+%%EDGELET_ENGINE_NEED%%
+}
+
+start_pre() {
+    mountpoint -q /sys/fs/bpf 2>/dev/null || mount -t bpf bpf /sys/fs/bpf 2>/dev/null || true
+    /usr/local/bin/edgelet cgroup-preflight || return $?
+}
+
+stop() {
+    ebegin "Stopping ${RC_SVCNAME}"
+    if ! "${shutdown}"; then
+        # Fallback when EdgeletAPI is down: single TERM/KILL, no SSD --retry (hangs after graceful stop).
+        if [ -f "${pidfile}" ]; then
+            _pid=$(cat "${pidfile}" 2>/dev/null || true)
+            if [ -n "${_pid}" ] && kill -0 "${_pid}" 2>/dev/null; then
+                kill -TERM "${_pid}" 2>/dev/null || true
+                sleep 2
+                kill -KILL "${_pid}" 2>/dev/null || true
+            fi
+        fi
+        rm -f "${pidfile}" /run/edgelet/edgelet.pid 2>/dev/null || true
+        eend 1
+        return 1
+    fi
+    rm -f "${pidfile}" /run/edgelet/edgelet.pid 2>/dev/null || true
+    eend 0
+}
+EDGELET_OPENRC_ONE_SERVICE_EOF
+ chmod 755 "/etc/init.d/edgelet"
+}
+# For the embedded engine of v1.2.0-rc.1 and earlier.
+write_openrc_edgelet_init_two_services() {
  cat > "/etc/init.d/edgelet" << 'EDGELET_OPENRC_EDGELET_INIT_EOF'
 #!/sbin/openrc-run
 
@@ -386,26 +496,33 @@ EDGELET_OPENRC_EDGELET_CGROUP_PREP_INIT_EOF
 write_procd_edgelet() {
  cat > "/etc/init.d/edgelet" << 'EDGELET_PROCD_EDGELET_EOF'
 #!/bin/sh /etc/rc.common
-# Edgelet control plane (OpenWrt procd)
+# Edgelet (OpenWrt procd)
 
 START=99
 STOP=10
 USE_PROCD=1
 
 start_service() {
- /usr/local/bin/edgelet cgroup-preflight || return $?
+    /usr/local/bin/edgelet cgroup-preflight || return $?
 
- procd_open_instance
- procd_set_param command /usr/local/bin/edgelet
- procd_append_param command daemon
- procd_set_param respawn 3600 5 5
- procd_set_param stdout 1
- procd_set_param stderr 1
- procd_close_instance
+    procd_open_instance
+    procd_set_param command /usr/local/bin/edgelet
+    procd_append_param command daemon
+    procd_set_param respawn 3600 5 5
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    procd_close_instance
 }
 
 stop_service() {
- /usr/libexec/edgelet/edgelet-shutdown
+    /usr/libexec/edgelet/edgelet-shutdown
+}
+
+# procd calls this instead of stop when the host goes down.
+shutdown() {
+    EDGELET_HOST_SHUTDOWN=1
+    export EDGELET_HOST_SHUTDOWN
+    stop
 }
 EDGELET_PROCD_EDGELET_EOF
  chmod 755 "/etc/init.d/edgelet"
@@ -469,7 +586,7 @@ EDGELET_SYSVINIT_EDGELET_EOF
 }
 write_upstart_edgelet() {
  cat > "/etc/init/edgelet.conf" << 'EDGELET_UPSTART_EDGELET_EOF'
-description "Edgelet daemon (control plane)"
+description "Edgelet"
 author "Datasance"
 
 start on runlevel [2345]
@@ -479,13 +596,14 @@ respawn
 respawn limit 20 300
 
 pre-start script
- /usr/local/bin/edgelet cgroup-preflight || exit $?
+    /usr/local/bin/edgelet cgroup-preflight || exit $?
 end script
 
 exec /usr/local/bin/edgelet daemon >> /var/log/edgelet/daemon.log 2>&1
 
-post-stop script
- /usr/libexec/edgelet/edgelet-shutdown || true
+# pre-stop, not post-stop: the daemon must still run to stop microservices.
+pre-stop script
+    /usr/libexec/edgelet/edgelet-shutdown || true
 end script
 EDGELET_UPSTART_EDGELET_EOF
  chmod 644 "/etc/init/edgelet.conf"
@@ -517,6 +635,16 @@ exec /usr/local/bin/edgelet daemon >>"$LOG" 2>&1
 EDGELET_RUNIT_RUN_EOF
  chmod 755 "/etc/runit/edgelet/run"
 }
+write_runit_control() {
+ mkdir -p /etc/runit/edgelet/control
+ cat > "/etc/runit/edgelet/control/t" << 'EDGELET_RUNIT_CONTROL_EOF'
+#!/bin/sh
+# runit runs this before it sends SIGTERM. Exit 1 lets runit send the signal.
+/usr/libexec/edgelet/edgelet-shutdown --mark-only 2>/dev/null || true
+exit 1
+EDGELET_RUNIT_CONTROL_EOF
+ chmod 755 "/etc/runit/edgelet/control/t"
+}
 write_runit_finish() {
  cat > "/etc/runit/edgelet/finish" << 'EDGELET_RUNIT_FINISH_EOF'
 #!/bin/sh
@@ -530,7 +658,7 @@ openrc_engine_need_line() {
  case "$1" in
  docker) printf '%s\n' ' need docker' ;;
  podman) printf '%s\n' ' need podman' ;;
- edgelet) printf '%s\n' ' need edgelet-containerd' ;;
+ edgelet) [ "$TWO_SERVICES" = false ] || printf '%s\n' ' need edgelet-containerd' ;;
  *) printf '%s\n' '' ;;
  esac
 }
@@ -551,39 +679,29 @@ apply_openrc_engine_deps() {
  fi
 }
 
-install_init_helpers() {
- install_shutdown_helper
+install_systemd_dropin() {
+	_dropdir="/etc/systemd/system/edgelet.service.d"
+	mkdir -p "${_dropdir}"
+	rm -f "${_dropdir}/docker.conf" "${_dropdir}/podman.conf" "${_dropdir}/edgelet.conf"
+	case "$1" in
+		docker) write_systemd_dropin_docker ;;
+		podman) write_systemd_dropin_podman ;;
+		edgelet) [ "$TWO_SERVICES" = false ] || write_systemd_dropin_edgelet ;;
+	esac
 }
 
-install_systemd_dropin() {
- _eng="$1"
- _root="$2"
- _dropdir="/etc/systemd/system/edgelet.service.d"
- mkdir -p "${_dropdir}"
- rm -f "${_dropdir}/docker.conf" "${_dropdir}/podman.conf" "${_dropdir}/edgelet.conf"
- if [ -n "${_root}" ]; then
- case "${_eng}" in
- docker)
- install -m 644 "${_root}/systemd/edgelet.service.d/docker.conf" "${_dropdir}/docker.conf"
- ;;
- podman)
- install -m 644 "${_root}/systemd/edgelet.service.d/podman.conf" "${_dropdir}/podman.conf"
- ;;
- edgelet)
- install -m 644 "${_root}/systemd/edgelet.service.d/edgelet.conf" "${_dropdir}/edgelet.conf"
- systemctl enable edgelet-containerd 2>/dev/null || true
- ;;
- esac
- else
- case "${_eng}" in
- docker) write_systemd_dropin_docker ;;
- podman) write_systemd_dropin_podman ;;
- edgelet)
- write_systemd_dropin_edgelet
- systemctl enable edgelet-containerd 2>/dev/null || true
- ;;
- esac
- fi
+# prepare_service_layout stops what must not run together with the new service
+# files. install.sh has stopped Edgelet already when it replaced the binary.
+prepare_service_layout() {
+	_layout_init="$1"
+	_layout_eng="$2"
+	_had_two=false
+	! has_containerd_service "$_layout_init" || _had_two=true
+	if [ "$_had_two" != "$TWO_SERVICES" ]; then
+		_node_engine=$(node_container_engine)
+		stop_for_replace "$_layout_init" "${_node_engine:-$_layout_eng}" "$_layout_eng" "$BINARY_PATH" "$BINARY_PATH" false
+	fi
+	[ "$TWO_SERVICES" = true ] || retire_containerd_service "$_layout_init"
 }
 
 write_container_systemd_unit() {
@@ -707,29 +825,42 @@ install_native_init_units() {
 	fi
 
 	mkdir -p /var/log/edgelet
-	install_init_helpers
+	TWO_SERVICES=false
+	if binary_uses_one_service "$BINARY_PATH"; then
+		install_shutdown_helper
+	else
+		install_shutdown_helper_two_services
+		if [ "$_eng" = edgelet ] && [ -n "$(containerd_service_file "$_init")" ]; then
+			TWO_SERVICES=true
+		fi
+	fi
+	prepare_service_layout "$_init" "$_eng"
 	case "${_init}" in
 		systemd)
 			mkdir -p /etc/cni/net.d /run/edgelet /run/containerd
 			chmod 755 /run/edgelet /run/containerd 2>/dev/null || true
 			write_systemd_edgelet_service
-			write_systemd_edgelet_containerd_service
-			install_systemd_dropin "${_eng}" ""
+			[ "$TWO_SERVICES" = false ] || write_systemd_edgelet_containerd_service
+			install_systemd_dropin "${_eng}"
 			maybe_sudo systemctl daemon-reload
-			if [ "${_eng}" = "edgelet" ]; then
+			if [ "$TWO_SERVICES" = true ]; then
 				maybe_sudo systemctl enable edgelet-containerd 2>/dev/null || true
 			fi
 			maybe_sudo systemctl enable edgelet
 			echo "# systemd unit edgelet.service installed (engine=${_eng})"
 			;;
 		openrc)
-			write_openrc_edgelet_init
 			write_openrc_edgelet_cgroup_prep_init
-			write_openrc_edgelet_containerd_init
+			if [ "$TWO_SERVICES" = true ]; then
+				write_openrc_edgelet_init_two_services
+				write_openrc_edgelet_containerd_init
+			else
+				write_openrc_edgelet_init
+			fi
 			maybe_sudo rc-update add edgelet-cgroup-prep sysinit 2>/dev/null || true
 			apply_openrc_engine_deps "${_eng}" /etc/init.d/edgelet
 			chmod 755 /etc/init.d/edgelet
-			if [ "${_eng}" = "edgelet" ]; then
+			if [ "$TWO_SERVICES" = true ]; then
 				maybe_sudo rc-update add edgelet-containerd default 2>/dev/null || true
 			fi
 			maybe_sudo rc-update add edgelet default 2>/dev/null || true
@@ -751,6 +882,7 @@ install_native_init_units() {
 			;;
 		upstart)
 			write_upstart_edgelet
+			maybe_sudo initctl reload-configuration 2>/dev/null || true
 			echo "# Upstart job edgelet installed"
 			;;
 		s6)
@@ -762,6 +894,11 @@ install_native_init_units() {
 		runit)
 			mkdir -p /etc/runit/edgelet
 			write_runit_run
+			if binary_uses_one_service "$BINARY_PATH"; then
+				write_runit_control
+			else
+				rm -f /etc/runit/edgelet/control/t
+			fi
 			write_runit_finish
 			if [ -d /etc/runit ]; then
 				ln -sf /etc/runit/edgelet /etc/service/edgelet 2>/dev/null || 				ln -sf /etc/runit/edgelet /var/service/edgelet 2>/dev/null || true

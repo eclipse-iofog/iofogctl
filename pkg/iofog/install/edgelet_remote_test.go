@@ -116,9 +116,6 @@ func TestRemoteEdgeletBootstrapRedeployUsesUpgradeAndRestart(t *testing.T) {
 	if !strings.Contains(joined, "--upgrade") {
 		t.Fatalf("expected --upgrade in redeploy bootstrap, got: %v", ran)
 	}
-	if !strings.Contains(joined, "EDGELET_SERVICE_ACTION=upgrade") {
-		t.Fatalf("expected redeploy upgrade action in bootstrap env, got: %v", ran)
-	}
 }
 
 func TestRemoteEdgeletBootstrapSameVersionRedeploySkipsUpgrade(t *testing.T) {
@@ -167,9 +164,6 @@ func TestRemoteEdgeletBootstrapSameVersionRedeploySkipsUpgrade(t *testing.T) {
 	joined := strings.Join(ran, " ")
 	if strings.Contains(joined, "--upgrade") {
 		t.Fatalf("did not expect --upgrade for same-version redeploy, got: %v", ran)
-	}
-	if !strings.Contains(joined, "EDGELET_SERVICE_ACTION=restart") {
-		t.Fatalf("expected redeploy restart in bootstrap env, got: %v", ran)
 	}
 }
 

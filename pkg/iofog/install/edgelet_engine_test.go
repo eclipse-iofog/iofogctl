@@ -19,10 +19,12 @@ id() { echo 0; }
 init() { EDGELET_OS=linux EDGELET_ARCH=amd64 INIT_SYSTEM=systemd; }
 maybe_sudo() { "$@"; }
 binary_path_for_os() { echo "$TEST_NODE/bin/edgelet"; }
-init_platform_paths() { CONFIG_DIR="$TEST_NODE" CONFIG_FILE="$TEST_NODE/config.yaml"; }
+init_platform_paths() { CONFIG_DIR="$TEST_NODE" CONFIG_FILE="$TEST_NODE/config.yaml" SHARE_DIR="$TEST_NODE/share"; }
 install_dirs_for_os() { :; }
 stop_edgelet_service() { :; }
 stop_edgelet_containerd_unit() { echo "stop-containerd"; }
+has_containerd_service() { true; }
+embedded_workloads_running() { [ ! -f "$TEST_NODE/drained" ]; }
 `
 
 // engineNode is a directory that install.sh sees as an installed node.
@@ -37,6 +39,7 @@ func newEngineNode(t *testing.T, config, receiptEngine string) engineNode {
 	for _, name := range edgeletScriptNames() {
 		content, err := loadEdgeletScript(name)
 		require.NoError(t, err)
+		content = underDir(content, n.dir)
 		switch name {
 		case "detect_init.sh":
 			content = engineStubs
@@ -49,7 +52,7 @@ func newEngineNode(t *testing.T, config, receiptEngine string) engineNode {
 		}
 		n.write("scripts/"+name, content)
 	}
-	binary := "#!/bin/sh\n[ \"$1\" = version ] || { echo drain; exit 0; }\necho '  embed hash: aaaa'\n"
+	binary := "#!/bin/sh\n[ \"$1\" = version ] || { echo drain; touch \"$TEST_NODE/drained\"; exit 0; }\necho '  embed hash: aaaa'\n"
 	n.write("new-binary", binary)
 	n.write("bin/edgelet", binary)
 	if config != "" {
@@ -111,7 +114,7 @@ func TestUpgradeKeepsContainerEngine(t *testing.T) {
 		"embedded":                         {engineConfig("edgelet", "unix:///run/edgelet/containerd.sock"), "edgelet", nil, "edgelet", embedded},
 		"engine changed after the install": {engineConfig("docker", customEngineURL), "edgelet", nil, "docker", "unit:docker start:docker"},
 		"no config":                        {"", "podman", nil, "podman", "unit:podman start:podman"},
-		"option names another engine":      {engineConfig("docker", customEngineURL), "docker", []string{"--container-engine=edgelet"}, "edgelet", embedded},
+		"option names another engine":      {engineConfig("docker", customEngineURL), "docker", []string{"--container-engine=edgelet"}, "edgelet", "unit:edgelet start:edgelet"},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -190,6 +193,10 @@ func TestRuntimeOfOtherVersionIsDropped(t *testing.T) {
 			current := filepath.Join(n.dir, "data/current")
 			require.NoError(t, os.Symlink("new", current))
 
+			if tt.args == nil {
+				// An install of the version in the receipt does nothing
+				n.write("backup/install-receipt", "installed_version=v1\ncontainer_engine="+tt.engine+"\n")
+			}
 			n.run(tt.args...)
 			_, err := os.Lstat(current)
 			require.Equal(t, tt.kept, err == nil)

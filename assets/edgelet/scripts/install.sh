@@ -17,8 +17,9 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/paths.sh"
 . "$SCRIPT_DIR/lib/receipt.sh"
 . "$SCRIPT_DIR/lib/binary.sh"
-. "$SCRIPT_DIR/lib/embed.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-layout.sh"
+. "$SCRIPT_DIR/lib/embed.sh"
 . "$SCRIPT_DIR/lib/container_engine.sh"
 
 EDGELET_VERSION="${EDGELET_VERSION:-latest}"
@@ -33,6 +34,7 @@ CHECKSUM_FILE=""
 EXPECTED_SHA256=""
 SKIP_CONFIG=false
 SKIP_START=false
+DRAIN=false
 
 for arg in "$@"; do
 	case "${arg}" in
@@ -49,9 +51,11 @@ for arg in "$@"; do
 		--with-sample-ca) WITH_SAMPLE_CA=true ;;
 		--skip-config) SKIP_CONFIG=true ;;
 		--skip-start) SKIP_START=true ;;
+		--drain) DRAIN=true ;;
 		--help|-h)
 			echo "Usage: $0 [--version=VERSION] [--arch=ARCH] [--container-engine=ENGINE]"
-			echo "       [--airgap] [--bin-path=PATH] [--upgrade] [--rollback]"
+			echo "       [--airgap] [--bin-path=PATH] [--upgrade] [--rollback] [--drain]"
+			echo "       --drain stops all microservices before the binary is replaced"
 			echo "       [--skip-config] [--skip-start]  # potctl internal"
 			exit 0
 			;;
@@ -89,30 +93,32 @@ INIT="${INIT_SYSTEM:-unknown}"
 
 info "OS: ${OS}  Arch: ${ARCH}  Init: ${INIT}  Engine: ${CONTAINER_ENGINE}  Action: ${ACTION}"
 
-TMPDIR=$(mktemp -d)
+# The script runs the new binary before it installs it, and /tmp can be noexec.
+# Edgelet's own directory never is.
+TMPDIR=""
+if [ "$OS" = "linux" ] && mkdir -p /var/lib/edgelet 2>/dev/null; then
+	TMPDIR=$(mktemp -d /var/lib/edgelet/.install.XXXXXX 2>/dev/null) || TMPDIR=""
+fi
+[ -n "$TMPDIR" ] || TMPDIR=$(mktemp -d)
 trap 'rm -rf "${TMPDIR}"' EXIT
+# Also when the SSH session ends
+trap 'exit 129' HUP
+trap 'exit 143' TERM
 
 if [ "$AIRGAP" = false ] && [ "$EDGELET_VERSION" = "latest" ] && [ "$ACTION" != "rollback" ] && [ -z "$BIN_PATH" ]; then
 	EDGELET_VERSION=$(fetch_latest_version)
 fi
 info "Version: ${EDGELET_VERSION}"
 
-clear_restart_data_plane_marker
-
 _run_post_install() {
 	if [ "$SKIP_START" = true ]; then
 		info "Skipping daemon start (--skip-start); use start_edgelet.sh"
 		return 0
 	fi
-	_service_action=start
-	if [ "$ACTION" = "upgrade" ] || [ "$ACTION" = "rollback" ]; then
-		_service_action=restart
-	fi
 	if [ "$OS" = "linux" ]; then
 		EDGELET_INSTALL_MODE=native CONTAINER_ENGINE="$CONTAINER_ENGINE" \
-			"$SCRIPT_DIR/install_init_units.sh" || true
+			"$SCRIPT_DIR/install_init_units.sh"
 		EDGELET_INSTALL_MODE=native CONTAINER_ENGINE="$CONTAINER_ENGINE" \
-			EDGELET_SERVICE_ACTION="$_service_action" \
 			"$SCRIPT_DIR/start_edgelet.sh"
 	elif [ "$OS" = "darwin" ]; then
 		"$SCRIPT_DIR/start_edgelet.sh"
@@ -184,12 +190,30 @@ if [ "$ACTION" = "upgrade" ]; then
 	fi
 	_cfg_backup="${BACKUP_DIR}/config.yaml.$(date +%Y%m%d%H%M%S 2>/dev/null || date +%s)"
 	cp "$CONFIG_FILE" "$_cfg_backup" 2>/dev/null || true
-	cache_binary "$_cur_ver" "$_cur_os" "$_cur_arch" "$BINARY_PATH"
 	_staged="${TMPDIR}/edgelet-bin"
 	download_or_stage_binary "$_staged"
 	verify_binary_checksum "$_staged"
+	_installed_sha=$(sha256_file "$BINARY_PATH")
+	_prev_ver=$(kv_get "$PREVIOUS_FILE" "previous_version")
+	# Keep the rollback point when this run repeats an upgrade that failed after
+	# it replaced the binary, or installs the same binary again.
+	_keep_previous=false
+	if [ "$_prev_ver" = "$_cur_ver" ] && [ -n "$_cur_sha" ] && [ "$_installed_sha" != "$_cur_sha" ]; then
+		_keep_previous=true
+	elif [ -n "$_prev_ver" ] && [ "$_cur_eng" = "$CONTAINER_ENGINE" ] && [ "$(sha256_file "$_staged")" = "$_installed_sha" ]; then
+		_keep_previous=true
+	fi
+	[ "$_keep_previous" = true ] || cache_binary "$_cur_ver" "$_cur_os" "$_cur_arch" "$BINARY_PATH"
 	replace_staged_edgelet_binary "$_staged"
-	write_previous_release "$_cur_ver" "$_cur_os" "$_cur_arch" "$_cur_eng" "$_cur_src" "$_cur_sha" "$_cfg_backup"
+	# After the stop, so that a failed upgrade keeps the files that fit the last
+	# rollback point. A rollback on the node uses them. The one in this script
+	# writes the files that fit the version.
+	if [ "$_keep_previous" = true ]; then
+		[ "$OS" != "linux" ] || keep_two_service_files "$INIT" "$_prev_ver" "$(kv_get "$PREVIOUS_FILE" "previous_container_engine")"
+	else
+		[ "$OS" != "linux" ] || save_service_files "$INIT" "$_cur_ver" "$_cur_eng"
+		write_previous_release "$_cur_ver" "$_cur_os" "$_cur_arch" "$_cur_eng" "$_cur_src" "$_cur_sha" "$_cfg_backup"
+	fi
 	install_dirs_for_os "$OS"
 	_sha=$(sha256_file "$BINARY_PATH")
 	_method="upgrade"
@@ -207,10 +231,12 @@ if [ "$ACTION" = "upgrade" ]; then
 fi
 
 # fresh install
-if command -v edgelet >/dev/null 2>&1; then
+if [ -f "$BINARY_PATH" ]; then
 	_installed_cli=$(edgelet_cli_version)
 	_installed_receipt=""
-	if [ -f "$RECEIPT_FILE" ]; then
+	# After an upgrade that failed halfway, the receipt names the earlier version.
+	_receipt_sha=$(kv_get "$RECEIPT_FILE" "binary_sha256")
+	if [ -z "$_receipt_sha" ] || [ "$_receipt_sha" = "$(sha256_file "$BINARY_PATH")" ]; then
 		_installed_receipt=$(kv_get "$RECEIPT_FILE" "installed_version")
 	fi
 	if [ -n "$EDGELET_VERSION" ] && { [ "$_installed_cli" = "$EDGELET_VERSION" ] || [ "$_installed_receipt" = "$EDGELET_VERSION" ]; }; then
@@ -224,14 +250,16 @@ _staged="${TMPDIR}/edgelet-bin"
 download_or_stage_binary "$_staged"
 verify_binary_checksum "$_staged"
 install_dirs_for_os "$OS"
-if [ "$OS" = "linux" ]; then
-	chmod 755 "$_staged" || die "Cannot prepare staged binary: ${_staged}"
-	drop_other_runtime "$(binary_embed_hash "$_staged")"
+if [ -f "$BINARY_PATH" ]; then
+	replace_staged_edgelet_binary "$_staged"
+else
+	install_binary_file "$_staged" "$BINARY_PATH"
+	[ "$OS" != "linux" ] || drop_other_runtime "$(binary_embed_hash "$BINARY_PATH")"
 fi
-install_binary_file "$_staged" "$BINARY_PATH"
 _sha=$(sha256_file "$BINARY_PATH")
 _method="install"
 [ "$AIRGAP" = true ] && _method="install-airgap"
+maybe_sudo rm -f "$PENDING_RECEIPT_FILE"
 write_install_receipt "$EDGELET_VERSION" "$OS" "$ARCH" "$CONTAINER_ENGINE" "$(compute_source_url)" "$_sha" "$_method"
 "$SCRIPT_DIR/bundled.sh" || true
 

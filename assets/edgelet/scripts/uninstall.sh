@@ -190,14 +190,14 @@ stop_upstart() {
 }
 
 stop_s6() {
- s6-svc -d /var/run/s6/services/edgelet 2>/dev/null || true
+ s6-svc -wD -T 120000 -d /var/run/s6/services/edgelet 2>/dev/null || true
  rm -rf /var/run/s6/services/edgelet
  rm -rf /etc/s6/edgelet
  info "s6 service removed."
 }
 
 stop_runit() {
- sv down edgelet 2>/dev/null || true
+ sv -w 120 stop edgelet 2>/dev/null || true
  rm -f /etc/service/edgelet /var/service/edgelet /service/edgelet 2>/dev/null || true
  rm -rf /etc/runit/edgelet
  info "runit service removed."

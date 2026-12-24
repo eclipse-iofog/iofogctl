@@ -5,6 +5,7 @@ set -e
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/common.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-layout.sh"
 
 if [ "${EDGELET_WASM_INSTALL:-}" != "1" ]; then
 	exit 0
@@ -115,9 +116,8 @@ restart_engine_if_needed() {
 	fi
 	case "$CONTAINER_ENGINE" in
 		edgelet)
-			info "Restarting edgelet-containerd after WASM shim update"
-			restart_edgelet_containerd_service
-			mark_containerd_restarted
+			info "WASM shims changed"
+			restart_embedded_containerd
 			;;
 		docker)
 			info "Restarting docker after WASM shim update"

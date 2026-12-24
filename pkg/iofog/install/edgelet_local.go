@@ -213,9 +213,6 @@ func (agent *LocalEdgelet) Bootstrap() error {
 	if err := agent.restartDeferredWasmEngine(); err != nil {
 		return err
 	}
-	if err := agent.finalizeDeferredWasmEngine(); err != nil {
-		return err
-	}
 	if ShouldMaterializeEdgeletRuntime(agent.cfg) {
 		if err := MaterializeEdgeletRuntime(agent.cfg.hostOS(), agent.cfg.Runtime); err != nil {
 			return err
