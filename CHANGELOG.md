@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Edgelet download repository**: the CLI writes its release repository into `/usr/share/edgelet/install.sh` on the node. A newer Edgelet replaces that script with its own and keeps only this line. Without it, upgrades started by the Controller would download from the default repository.
 - **Container engine in an Agent upgrade**: an upgrade from the Controller keeps the container engine of the node. Before, the scripts assumed the embedded engine. On a Docker or Podman node the upgrade then stopped with `Data-plane drain did not verify; binary was not replaced`, and the node kept its version. A rollback now also follows an engine that was changed after the install. If an earlier release deployed a Docker or Podman Agent, deploy it again with this release before you upgrade it from the Controller.
 - **Edgelet version on Docker and Podman**: a rollback or a downgrade to Edgelet v1.1.5 or earlier starts the runtime of that version. Before, the daemon kept running the runtime of the other version, although `edgelet version` showed the right one.
+- **Agent deploy on Alpine and other OpenRC systems**: `deploy` sees that Edgelet is ready. Before, it waited until its limit of 600 seconds, although Edgelet was running. This also applies to `deploymentType: container`.
 
 ### Deprecated
 

@@ -102,13 +102,15 @@ edgelet_containerd_socket_ready() {
 	"$_ctr" --address "$_sock" version >/dev/null 2>&1
 }
 
+# With OpenRC, the exit code of status is 0 only for a started service. Stopped,
+# starting and crashed services have other codes.
 edgelet_containerd_unit_active() {
 	case "${INIT_SYSTEM:-unknown}" in
 		systemd)
 			maybe_sudo systemctl is-active --quiet edgelet-containerd 2>/dev/null
 			;;
 		openrc)
-			maybe_sudo rc-service edgelet-containerd status 2>/dev/null | grep -qi running
+			maybe_sudo rc-service edgelet-containerd status >/dev/null 2>&1
 			;;
 		*)
 			maybe_sudo systemctl is-active --quiet edgelet-containerd 2>/dev/null
@@ -125,7 +127,7 @@ edgelet_unit_active() {
 			maybe_sudo systemctl is-active --quiet edgelet 2>/dev/null
 			;;
 		openrc)
-			maybe_sudo rc-service edgelet status 2>/dev/null | grep -qi running
+			maybe_sudo rc-service edgelet status >/dev/null 2>&1
 			;;
 		*)
 			return 0
