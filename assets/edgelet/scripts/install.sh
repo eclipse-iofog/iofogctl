@@ -19,6 +19,7 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/binary.sh"
 . "$SCRIPT_DIR/lib/embed.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/container_engine.sh"
 
 EDGELET_VERSION="${EDGELET_VERSION:-latest}"
 CONTAINER_ENGINE=""
@@ -64,9 +65,14 @@ init
 
 OS="$EDGELET_OS"
 ARCH="${ARCH_OVERRIDE:-$EDGELET_ARCH}"
-if [ -z "$CONTAINER_ENGINE" ]; then
-	CONTAINER_ENGINE="${CONTAINER_ENGINE:-$(default_container_engine_for_os "$OS")}"
-fi
+init_platform_paths "$OS"
+BINARY_PATH="$(binary_path_for_os "$OS")"
+
+# An installed node keeps its engine unless --container-engine names another.
+NODE_ENGINE=""
+[ ! -f "$BINARY_PATH" ] || NODE_ENGINE=$(node_container_engine)
+[ -n "$CONTAINER_ENGINE" ] || CONTAINER_ENGINE="$NODE_ENGINE"
+[ -n "$CONTAINER_ENGINE" ] || CONTAINER_ENGINE=$(default_container_engine_for_os "$OS")
 case "$CONTAINER_ENGINE" in
 	edgelet)
 		[ "$OS" = "linux" ] || die "containerEngine=edgelet is linux-only"
@@ -79,8 +85,6 @@ if [ "$OS" != "windows" ]; then
 	[ "$(id -u)" -eq 0 ] || die "Must be run as root. Try: sudo $0 $*"
 fi
 
-init_platform_paths "$OS"
-BINARY_PATH="$(binary_path_for_os "$OS")"
 INIT="${INIT_SYSTEM:-unknown}"
 
 info "OS: ${OS}  Arch: ${ARCH}  Init: ${INIT}  Engine: ${CONTAINER_ENGINE}  Action: ${ACTION}"
@@ -125,7 +129,13 @@ if [ "$ACTION" = "rollback" ]; then
 	_cfgbak=$(kv_get "$PREVIOUS_FILE" "config_backup_path")
 	[ -n "$_pos" ] || _pos="$OS"
 	[ -n "$_parch" ] || _parch="$ARCH"
-	CONTAINER_ENGINE="${_peng:-edgelet}"
+	# The service must fit the configuration that is in place afterwards.
+	_cfg="$CONFIG_FILE"
+	if [ "$FORCE_CONFIG" != true ] && [ -f "$_cfgbak" ]; then
+		_cfg="$_cfgbak"
+	fi
+	_cfg_eng=$(config_engine "$_cfg")
+	CONTAINER_ENGINE="${_cfg_eng:-${_peng:-edgelet}}"
 	EDGELET_VERSION="$_pv"
 	_staged="${TMPDIR}/edgelet-bin"
 	_cached=$(cached_binary_path "$_pv" "$_pos" "$_parch")
@@ -163,7 +173,7 @@ if [ "$ACTION" = "upgrade" ]; then
 	_cur_ver=$(kv_get "$RECEIPT_FILE" "installed_version")
 	_cur_os=$(kv_get "$RECEIPT_FILE" "os")
 	_cur_arch=$(kv_get "$RECEIPT_FILE" "arch")
-	_cur_eng=$(kv_get "$RECEIPT_FILE" "container_engine")
+	_cur_eng="$NODE_ENGINE"
 	_cur_src=$(kv_get "$RECEIPT_FILE" "source_url")
 	_cur_sha=$(kv_get "$RECEIPT_FILE" "binary_sha256")
 	[ -n "$_cur_os" ] || _cur_os="$OS"

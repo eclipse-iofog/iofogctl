@@ -200,11 +200,13 @@ All scripts live under `assets/edgelet/scripts/` and are embedded at CLI build t
 | `lib/receipt.sh` | Install receipt read/write for upgrade/rollback |
 | `lib/binary.sh` | Binary download, checksum, airgap copy |
 | `lib/service.sh` | Init-system helpers to start/stop/restart edgelet |
-| `lib/container_engine.sh` | Engine detection and defaults |
+| `lib/container_engine.sh` | Engine detection and defaults; reads the engine of the active profile in `config.yaml` |
 | `lib/container_cli.sh` | docker/podman CLI wrappers |
 | `lib/container_mounts.sh` | Bind mounts and FHS prep for container deploy |
 
 Default `install.sh` is always invoked with `--skip-config` and `--skip-start` because Go writes config and `start_edgelet.sh` owns the start layer.
+
+On an installed node, `install.sh` without `--container-engine` uses the engine of the active profile in `config.yaml`, else the one in the install receipt. An upgrade from the Controller runs it this way. A rollback uses the engine of the configuration it restores.
 
 ---
 
