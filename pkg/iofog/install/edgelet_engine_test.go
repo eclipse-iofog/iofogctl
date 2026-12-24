@@ -58,6 +58,7 @@ func newEngineNode(t *testing.T, config, receiptEngine string) engineNode {
 	if config != "" {
 		n.write("config.yaml", config)
 	}
+	n.write("proc/mounts", "")
 	n.write("backup/install-receipt", "installed_version=v1\ncontainer_engine="+receiptEngine+"\n")
 	return n
 }

@@ -1,6 +1,9 @@
 #!/bin/sh
 # Shared helpers for potctl edgelet install scripts.
 
+# The caller can have another umask, and all users could then change the files.
+umask 022
+
 die() { echo "ERROR: $1" >&2; exit 1; }
 info() { echo ">>> $1"; }
 
@@ -41,7 +44,7 @@ pin_install_repo() {
 	_pin_tmp=$(mktemp)
 	awk -v line="GITHUB_REPO=\"\${EDGELET_GITHUB_REPO:-${_repo}}\"" \
 		'{ print } NR == 1 { print line }' "$_script" > "$_pin_tmp"
-	maybe_sudo install -m 755 "$_pin_tmp" "$_script"
+	install_file 755 "$_pin_tmp" "$_script"
 	rm -f "$_pin_tmp"
 }
 
@@ -55,4 +58,11 @@ maybe_sudo() {
 	else
 		sudo "$@"
 	fi
+}
+
+# install_file MODE SOURCE DEST. Not every host has the install command.
+install_file() {
+	maybe_sudo cp "$2" "$3.new" \
+		&& maybe_sudo chmod "$1" "$3.new" \
+		&& maybe_sudo mv -f "$3.new" "$3"
 }

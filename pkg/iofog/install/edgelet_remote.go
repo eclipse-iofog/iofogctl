@@ -104,12 +104,16 @@ func (agent *RemoteEdgelet) CustomizeProcedures(dir string, procs *EdgeletProced
 	if procs.Install.Name == "" {
 		procs.Install = agent.procs.Install
 		for _, script := range []string{
+			pkg.edgeletScriptDetectInit,
 			pkg.edgeletScriptInstall,
 			pkg.edgeletScriptInstallWasmRuntimes,
 			pkg.edgeletScriptInstallContainer,
 			pkg.edgeletScriptInstallInitUnits,
 			pkg.edgeletScriptStartEdgelet,
 			pkg.edgeletScriptConfigureContainerEdgelet,
+			pkg.edgeletScriptProbeContainerdReady,
+			pkg.edgeletScriptProbeEdgeletReady,
+			pkg.edgeletScriptRestartContainerd,
 			pkg.edgeletScriptWaitEdgeletReady,
 			pkg.edgeletScriptBundled,
 		} {
@@ -314,6 +318,12 @@ func (agent *RemoteEdgelet) copyWasmStagingToRemote() error {
 	return nil
 }
 
+// remoteInstallCommand puts a file in place in one step. Not every host has the
+// install command.
+func remoteInstallCommand(perm, src, dest string) string {
+	return fmt.Sprintf("sudo rm -f %[3]s.new && sudo cp %[2]s %[3]s.new && sudo chmod %[1]s %[3]s.new && sudo mv -f %[3]s.new %[3]s", perm, src, dest)
+}
+
 func (agent *RemoteEdgelet) copyWasmFileToRemote(localPath, remoteDir, remoteName string) error {
 	content, err := util.ReadValidatedFile(localPath)
 	if err != nil {
@@ -325,7 +335,7 @@ func (agent *RemoteEdgelet) copyWasmFileToRemote(localPath, remoteDir, remoteNam
 		return err
 	}
 	destPath := util.JoinAgentPath(remoteDir, remoteName)
-	installCmd := fmt.Sprintf("sudo install -m 755 %s/%s %s", remoteEdgeletManifestDir, tmpName, destPath)
+	installCmd := remoteInstallCommand("755", remoteEdgeletManifestDir+"/"+tmpName, destPath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}
@@ -442,7 +452,7 @@ func (agent *RemoteEdgelet) installRemoteFileIfMissing(destPath string, content 
 	if err := agent.ssh.CopyTo(reader, "/tmp", tmpName, "0644", int64(len(content))); err != nil {
 		return err
 	}
-	installCmd := fmt.Sprintf("sudo install -m %s /tmp/%s %s", perm, tmpName, destPath)
+	installCmd := remoteInstallCommand(perm, "/tmp/"+tmpName, destPath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}
@@ -515,7 +525,7 @@ func (agent *RemoteEdgelet) copyLocalFileToRemote(localPath, remotePath string) 
 	if err := agent.ssh.CopyTo(reader, remoteEdgeletManifestDir, tmpName, "0644", int64(len(content))); err != nil {
 		return err
 	}
-	installCmd := fmt.Sprintf("sudo install -m 644 %s/%s %s", remoteEdgeletManifestDir, tmpName, remotePath)
+	installCmd := remoteInstallCommand("644", remoteEdgeletManifestDir+"/"+tmpName, remotePath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}
@@ -634,7 +644,7 @@ func (agent *RemoteEdgelet) installRemoteScript(stageDir, relPath, content strin
 	if err := agent.ssh.CopyTo(reader, "/tmp", tmpName, "0644", int64(len(content))); err != nil {
 		return err
 	}
-	installCmd := fmt.Sprintf("sudo install -m 755 /tmp/%s %s", tmpName, destPath)
+	installCmd := remoteInstallCommand("755", "/tmp/"+tmpName, destPath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}

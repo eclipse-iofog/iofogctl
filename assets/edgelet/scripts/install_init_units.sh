@@ -22,6 +22,7 @@ EDGELET_CONTAINER_NAME="${EDGELET_CONTAINER_NAME:-edgelet}"
 . "$SCRIPT_DIR/lib/paths.sh"
 . "$SCRIPT_DIR/lib/receipt.sh"
 . "$SCRIPT_DIR/lib/service.sh"
+. "$SCRIPT_DIR/lib/init-service.sh"
 . "$SCRIPT_DIR/lib/init-layout.sh"
 init_platform_paths "$EDGELET_OS"
 BINARY_PATH="$(binary_path_for_os "$EDGELET_OS")"
@@ -227,7 +228,7 @@ error_log="/var/log/edgelet/daemon.log"
 shutdown="/usr/libexec/edgelet/edgelet-shutdown"
 
 depend() {
-    need net
+    after net
     after firewall
 %%EDGELET_ENGINE_NEED%%
 }
@@ -508,7 +509,7 @@ start_service() {
     procd_open_instance
     procd_set_param command /usr/local/bin/edgelet
     procd_append_param command daemon
-    procd_set_param respawn 3600 5 5
+    procd_set_param respawn 3600 5 0
     procd_set_param stdout 1
     procd_set_param stderr 1
     procd_close_instance
@@ -528,61 +529,153 @@ EDGELET_PROCD_EDGELET_EOF
  chmod 755 "/etc/init.d/edgelet"
 }
 write_sysvinit_edgelet() {
- cat > "/etc/init.d/edgelet" << 'EDGELET_SYSVINIT_EDGELET_EOF'
+ cat > "$1" << 'EDGELET_SYSVINIT_EDGELET_EOF'
 #!/bin/sh
 ### BEGIN INIT INFO
-# Provides: edgelet
-# Required-Start: $network $remote_fs
-# Required-Stop: $network $remote_fs
-# Default-Start: 2 3 4 5
-# Default-Stop: 0 1 6
+# Provides:          edgelet
+# Required-Start:    $network $remote_fs
+# Required-Stop:     $network $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
 # Short-Description: Edgelet daemon
 ### END INIT INFO
+# chkconfig: 2345 99 01
+#
+# For SysV init and BusyBox init. It needs /bin/sh and no function library.
+# These init systems do not start a service again that has ended, so a loop in
+# this script does.
+
+# BusyBox init starts scripts with umask 0. The log and the data would be
+# writable for everyone.
+umask 022
 
 DAEMON=/usr/local/bin/edgelet
 SHUTDOWN=/usr/libexec/edgelet/edgelet-shutdown
-PIDFILE=/var/run/edgelet.pid
-LOGFILE=/var/log/edgelet/daemon.log
-KILLTIMEOUT=30
+LOG=/var/log/edgelet/daemon.log
+LOOP_PID=/var/run/edgelet-loop.pid
+# Not /run/edgelet.pid: "edgelet shutdown" waits until that file is gone.
+PIDFILE=/var/run/edgelet-daemon.pid
+# Red Hat systems stop only the services that have this file when the host goes down.
+LOCK=/var/lock/subsys/edgelet
+RESTART_WAIT=2
+# When the shutdown helper did not stop the daemon: time for SIGTERM before SIGKILL.
+KILL_WAIT=30
 
-. /lib/lsb/init-functions
-
-preflight() {
- "${DAEMON}" cgroup-preflight
+# running FILE WORDS: the process in FILE is alive and its command line has WORDS.
+running() {
+    _pid=$(cat "$1" 2>/dev/null) && [ -n "$_pid" ] || return 1
+    tr '\0' ' ' 2>/dev/null <"/proc/$_pid/cmdline" | grep -q "$2"
 }
 
-case "$1" in
- start)
- log_daemon_msg "Starting edgelet"
- preflight || exit $?
- start-stop-daemon --start --background --make-pidfile --pidfile "$PIDFILE" \
- --exec "$DAEMON" -- daemon >>"$LOGFILE" 2>&1
- log_end_msg $?
- ;;
- stop)
- log_daemon_msg "Stopping edgelet"
- if [ -x "$SHUTDOWN" ]; then
- "$SHUTDOWN" && log_end_msg 0 && exit 0
- fi
- start-stop-daemon --stop --pidfile "$PIDFILE" --retry TERM/${KILLTIMEOUT}/KILL/5
- log_end_msg $?
- ;;
- restart|force-reload)
- $0 stop
- $0 start
- ;;
- status)
- status_of_proc -p "$PIDFILE" "$DAEMON" edgelet
- ;;
- *)
- echo "Usage: $0 {start|stop|restart|status}"
- exit 1
- ;;
+daemon_running() { running "$PIDFILE" 'edgelet daemon'; }
+loop_running() { running "$LOOP_PID" 'edgelet loop'; }
+
+loop() {
+    trap '' HUP
+    # The loop goes on until it has written the PID of a daemon it just started,
+    # so that stop finds it.
+    _stop=
+    trap '_stop=1' TERM
+    while [ -z "$_stop" ]; do
+        "$DAEMON" daemon &
+        echo $! >"$PIDFILE"
+        wait $!
+        _status=$?
+        [ -z "$_stop" ] || break
+        echo "edgelet ended with status $_status, starting it again in $RESTART_WAIT s"
+        sleep "$RESTART_WAIT" &
+        wait $!
+    done
+}
+
+start() {
+    if loop_running; then
+        echo "edgelet is already running"
+        return 0
+    fi
+    # The loop was killed. A second daemon can't run beside the first one.
+    if daemon_running; then
+        stop
+    fi
+    echo "Starting edgelet"
+    mkdir -p "${LOG%/*}"
+    "$DAEMON" cgroup-preflight || return $?
+    if command -v setsid >/dev/null 2>&1; then
+        setsid "$SELF" loop </dev/null >>"$LOG" 2>&1 &
+    else
+        "$SELF" loop </dev/null >>"$LOG" 2>&1 &
+    fi
+    echo $! >"$LOOP_PID"
+    if [ -d "${LOCK%/*}" ]; then
+        touch "$LOCK" || true
+    fi
+}
+
+stop() {
+    echo "Stopping edgelet"
+    if loop_running; then
+        kill -TERM "$(cat "$LOOP_PID")"
+        _waited=0
+        while loop_running && [ "$_waited" -lt 5 ]; do
+            sleep 1
+            _waited=$((_waited + 1))
+        done
+    fi
+    rm -f "$LOOP_PID"
+    if daemon_running; then
+        "$SHUTDOWN"
+    fi
+    if daemon_running; then
+        _daemon=$(cat "$PIDFILE")
+        kill -TERM "$_daemon" 2>/dev/null
+        _waited=0
+        while daemon_running && [ "$_waited" -lt "$KILL_WAIT" ]; do
+            sleep 1
+            _waited=$((_waited + 1))
+        done
+        if daemon_running; then
+            kill -KILL "$_daemon"
+        fi
+    fi
+    rm -f "$PIDFILE" "$LOCK"
+}
+
+# With BusyBox init, the shutdown script rcK stops the services. SysV init sets
+# RUNLEVEL, and the shutdown helper reads that.
+if tr '\0' ' ' 2>/dev/null <"/proc/$PPID/cmdline" | grep -q '/rcK\( \|$\)'; then
+    EDGELET_HOST_SHUTDOWN=1
+    export EDGELET_HOST_SHUTDOWN
+fi
+
+SELF=$0
+case $SELF in
+    /*) ;;
+    *) SELF=$PWD/$SELF ;;
 esac
 
-exit 0
+case "${1:-}" in
+    start) start ;;
+    stop) stop ;;
+    restart | force-reload)
+        stop
+        start
+        ;;
+    status)
+        if daemon_running; then
+            echo "edgelet is running"
+        else
+            echo "edgelet is stopped"
+            exit 3
+        fi
+        ;;
+    loop) loop ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|status}"
+        exit 2
+        ;;
+esac
 EDGELET_SYSVINIT_EDGELET_EOF
- chmod 755 "/etc/init.d/edgelet"
+ chmod 755 "$1"
 }
 write_upstart_edgelet() {
  cat > "/etc/init/edgelet.conf" << 'EDGELET_UPSTART_EDGELET_EOF'
@@ -609,21 +702,21 @@ EDGELET_UPSTART_EDGELET_EOF
  chmod 644 "/etc/init/edgelet.conf"
 }
 write_s6_run() {
- cat > "/etc/s6/edgelet/run" << 'EDGELET_S6_RUN_EOF'
+ cat > "$1" << 'EDGELET_S6_RUN_EOF'
 #!/bin/sh
 exec 2>&1
 /usr/local/bin/edgelet cgroup-preflight || exit $?
 exec /usr/local/bin/edgelet daemon
 EDGELET_S6_RUN_EOF
- chmod 755 "/etc/s6/edgelet/run"
+ chmod 755 "$1"
 }
 write_s6_finish() {
- cat > "/etc/s6/edgelet/finish" << 'EDGELET_S6_FINISH_EOF'
+ cat > "$1" << 'EDGELET_S6_FINISH_EOF'
 #!/bin/sh
 /usr/libexec/edgelet/edgelet-shutdown 2>/dev/null || true
 exit "${1:-0}"
 EDGELET_S6_FINISH_EOF
- chmod 755 "/etc/s6/edgelet/finish"
+ chmod 755 "$1"
 }
 write_runit_run() {
  cat > "/etc/runit/edgelet/run" << 'EDGELET_RUNIT_RUN_EOF'
@@ -815,6 +908,24 @@ install_container_init_units() {
 	esac
 }
 
+# stop_earlier_script_service stops Edgelet while its earlier init script is
+# there. The new script does not know the process.
+stop_earlier_script_service() {
+	[ -f /var/run/edgelet.pid ] || return 0
+	stop_edgelet_service "$1"
+	# "edgelet shutdown" would wait for this file.
+	rm -f /var/run/edgelet.pid
+}
+
+install_rc_links() {
+	for _level in 0 1 2 3 4 5 6; do
+		case "$_level" in 0 | 1 | 6) _link=K01edgelet ;; *) _link=S99edgelet ;; esac
+		for _dir in "/etc/rc${_level}.d" "/etc/rc.d/rc${_level}.d"; do
+			[ ! -d "$_dir" ] || ln -sfn /etc/init.d/edgelet "${_dir}/${_link}"
+		done
+	done
+}
+
 install_native_init_units() {
 	_init="$INIT_SYSTEM"
 	_eng="$CONTAINER_ENGINE"
@@ -872,13 +983,24 @@ install_native_init_units() {
 			echo "# procd init script edgelet installed (engine=${_eng})"
 			;;
 		sysvinit)
-			write_sysvinit_edgelet
+			stop_earlier_script_service sysvinit
+			write_sysvinit_edgelet /etc/init.d/edgelet
 			if command -v update-rc.d >/dev/null 2>&1; then
 				maybe_sudo update-rc.d edgelet defaults 2>/dev/null || true
 			elif command -v chkconfig >/dev/null 2>&1; then
 				maybe_sudo chkconfig --add edgelet 2>/dev/null || true
+			else
+				install_rc_links
 			fi
 			echo "# SysV init script edgelet installed"
+			;;
+		busybox)
+			stop_earlier_script_service busybox
+			# rcS starts the scripts whose names start with S.
+			write_sysvinit_edgelet /etc/init.d/S99edgelet
+			# Earlier releases wrote this file, as on SysV init.
+			rm -f /etc/init.d/edgelet
+			echo "# BusyBox init script S99edgelet installed"
 			;;
 		upstart)
 			write_upstart_edgelet
@@ -886,10 +1008,23 @@ install_native_init_units() {
 			echo "# Upstart job edgelet installed"
 			;;
 		s6)
-			mkdir -p /etc/s6/edgelet
-			write_s6_run
-			write_s6_finish
-			echo "# s6 service installed under /etc/s6/edgelet"
+			_live=$(set +x; s6_live)
+			for _dest in "${_live}/edgelet" "${S6_BOOT}/edgelet"; do
+				# Only s6-linux-init has the second directory.
+				[ "$_dest" = "${_live}/edgelet" ] || [ -d "$S6_BOOT" ] || continue
+				mkdir -p "${_dest}"
+				write_s6_run "${_dest}/run"
+				write_s6_finish "${_dest}/finish"
+			done
+			rm -rf /etc/s6/edgelet
+			echo "# s6 service installed under ${_live}/edgelet"
+			if [ ! -d "$S6_BOOT" ]; then
+				case "${_live}" in
+					/run/* | /var/run/* | /tmp/*)
+						info "WARNING: ${_live} is in memory. Add edgelet to the services that your system starts at boot."
+						;;
+				esac
+			fi
 			;;
 		runit)
 			mkdir -p /etc/runit/edgelet
@@ -900,9 +1035,9 @@ install_native_init_units() {
 				rm -f /etc/runit/edgelet/control/t
 			fi
 			write_runit_finish
-			if [ -d /etc/runit ]; then
-				ln -sf /etc/runit/edgelet /etc/service/edgelet 2>/dev/null || 				ln -sf /etc/runit/edgelet /var/service/edgelet 2>/dev/null || true
-			fi
+			_live=$(set +x; runit_live)
+			mkdir -p "${_live}"
+			ln -sfn /etc/runit/edgelet "${_live}/edgelet"
 			echo "# runit service installed under /etc/runit/edgelet"
 			;;
 		launchd)

@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var hostPath = regexp.MustCompile(`(^|[\s"'=:(-])(/(?:etc|run|var|sys/fs/cgroup|usr/local|usr/share|usr/libexec)(?:/|\b))`)
+var hostPath = regexp.MustCompile(`(^|[\s"'=:(-])(/(?:etc|run|var|sys/fs/cgroup|usr/local|usr/share|usr/libexec|proc/mounts)(?:/|\b))`)
 
 // underDir moves the host paths of a script to a directory.
 func underDir(script, dir string) string {
@@ -31,6 +31,16 @@ func underDir(script, dir string) string {
 		lines[i] = line
 	}
 	return strings.Join(lines, "\n")
+}
+
+// runningService stands in for the processes of the host. Edgelet runs while the
+// file exists.
+func runningService(file string) string {
+	return `
+running_init() { echo "$INIT_SYSTEM"; }
+process_named() { return 1; }
+daemon_pids() { [ ! -f "` + file + `" ] || echo 1; }
+`
 }
 
 // layoutCommands stand in for the service managers. They record the calls that
@@ -86,7 +96,7 @@ func newLayoutNode(t *testing.T, initSystem, engine string) layoutNode {
 		content = underDir(content, n.dir)
 		switch name {
 		case "detect_init.sh":
-			content = "id() { echo 0; }\ninit() { EDGELET_OS=linux EDGELET_ARCH=amd64 INIT_SYSTEM=" + initSystem + "; }\n"
+			content = "id() { echo 0; }\ninit() { EDGELET_OS=linux EDGELET_ARCH=amd64 INIT_SYSTEM=" + initSystem + "; }\n" + runningService("$TEST_NODE/running-edgelet")
 		case "bundled.sh":
 			content = "#!/bin/sh\n"
 		}
@@ -99,6 +109,7 @@ func newLayoutNode(t *testing.T, initSystem, engine string) layoutNode {
 		require.NoError(t, os.MkdirAll(filepath.Join(n.dir, dir), 0o700))
 	}
 	n.write("etc/edgelet/config.yaml", engineConfig(engine, ""))
+	n.write("proc/mounts", "")
 	return n
 }
 
