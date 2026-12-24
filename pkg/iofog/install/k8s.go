@@ -15,6 +15,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	extsclientset "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	_ "k8s.io/client-go/plugin/pkg/client/auth/gcp" // GCP auth
@@ -181,6 +182,14 @@ func (k8s *Kubernetes) CreateControlPlane(desired cpv3.ControlPlane) (endpoint s
 		}
 	}
 
+	// Check for another Control Plane before the operator is replaced
+	if err = k8s.enableOperatorClient(); err != nil {
+		return
+	}
+	if err = k8s.checkNamespaceFree(context.Background()); err != nil {
+		return
+	}
+
 	// Set up CRDs if required
 	Verbose("Enabling CRDs")
 	if err = k8s.enableCustomResources(); err != nil {
@@ -238,6 +247,64 @@ func (k8s *Kubernetes) CreateControlPlane(desired cpv3.ControlPlane) (endpoint s
 	return endpoint, err
 }
 
+// conditionConflict is the condition the operator sets on a Control Plane it refuses, because
+// another one holds the namespace.
+const conditionConflict = "conflict"
+
+// otherControlPlane returns the name of a Control Plane in the namespace that this CLI did not
+// create, or an empty string. exists tells whether the one of this CLI is there.
+func (k8s *Kubernetes) otherControlPlane(ctx context.Context) (other string, exists bool, err error) {
+	var list cpv3.ControlPlaneList
+	if err := k8s.opClient.List(ctx, &list, opclient.InNamespace(k8s.ns)); err != nil {
+		if meta.IsNoMatchError(err) || k8serrors.IsNotFound(err) {
+			// The CRD is not installed yet
+			return "", false, nil
+		}
+		return "", false, err
+	}
+	for idx := range list.Items {
+		if name := list.Items[idx].Name; name == util.GetCliCpCrName() {
+			exists = true
+		} else if other == "" {
+			other = name
+		}
+	}
+	return other, exists, nil
+}
+
+// checkNamespaceFree refuses a new Control Plane in a namespace that already has another one, for
+// example from a Helm install. The operator would refuse it too, but only after this CLI has
+// replaced the operator that serves the first one.
+func (k8s *Kubernetes) checkNamespaceFree(ctx context.Context) error {
+	other, exists, err := k8s.otherControlPlane(ctx)
+	if err != nil {
+		return err
+	}
+	if other == "" || exists {
+		return nil
+	}
+	return util.NewConflictError(fmt.Sprintf(
+		"Namespace %s already has the Control Plane %s. A namespace can hold only one. Deploy this one to another namespace.",
+		k8s.ns, other))
+}
+
+// refusedError returns an error with the reason of the operator when it refuses the Control Plane.
+func (k8s *Kubernetes) refusedError(ctx context.Context, cp *cpv3.ControlPlane) error {
+	if cp.GetCondition() != conditionConflict {
+		return nil
+	}
+	// The condition stays for a short time after the other Control Plane is gone
+	other, _, err := k8s.otherControlPlane(ctx)
+	if err != nil || other == "" {
+		return err
+	}
+	message := "another Control Plane holds namespace " + k8s.ns
+	if condition := meta.FindStatusCondition(cp.Status.Conditions, conditionConflict); condition != nil && condition.Message != "" {
+		message = condition.Message
+	}
+	return util.NewConflictError("The operator refused the Control Plane " + cp.Name + ": " + message)
+}
+
 func (k8s *Kubernetes) waitControlPlaneReady(ctx context.Context, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)
 	cpKey := opclient.ObjectKey{
@@ -254,6 +321,9 @@ func (k8s *Kubernetes) waitControlPlaneReady(ctx context.Context, timeout time.D
 		}
 		if cp.IsReady() {
 			return nil
+		}
+		if err := k8s.refusedError(ctx, &cp); err != nil {
+			return err
 		}
 		if time.Now().After(deadline) {
 			return util.NewInternalError("Timed out waiting for Control Plane to become ready")

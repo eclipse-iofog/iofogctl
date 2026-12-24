@@ -19,7 +19,8 @@ stop_edgelet_dataplane_processes() {
 }
 
 # stop_edgelet_containerd_unit stops the data plane on every init.
-# Call it only after runtime drain --direct has verified.
+# Call it only after runtime drain --direct has verified, or with the hand-over
+# marker set.
 stop_edgelet_containerd_unit() {
 	_init="${1:-${INIT_SYSTEM:-unknown}}"
 	info "Stopping edgelet-containerd (data plane)"
@@ -37,22 +38,11 @@ stop_edgelet_containerd_unit() {
 	esac
 }
 
-start_edgelet_dataplane_process() {
-	if pgrep -f '[e]dgelet runtime-bootstrap' >/dev/null 2>&1; then
-		return 0
-	fi
-	if pgrep -f '[e]dgelet-containerd-child' >/dev/null 2>&1; then
-		return 0
-	fi
-	maybe_sudo mkdir -p /var/log/edgelet
-	maybe_sudo sh -c '/usr/local/bin/edgelet runtime-bootstrap >>/var/log/edgelet/containerd.log 2>&1 &'
-}
-
 # start_edgelet_containerd_after_drain starts a data plane that install.sh
-# already stopped after a verified drain. It does not stop or restart the unit.
+# already stopped, after a verified drain or for a hand-over. It does not stop or restart the unit.
 start_edgelet_containerd_after_drain() {
 	_init="${1:-${INIT_SYSTEM:-unknown}}"
-	info "Starting edgelet-containerd after verified drain"
+	info "Starting edgelet-containerd"
 	case "${_init}" in
 		systemd)
 			maybe_sudo systemctl enable edgelet-containerd 2>/dev/null || true
@@ -64,7 +54,7 @@ start_edgelet_containerd_after_drain() {
 			maybe_sudo rc-service edgelet-containerd start
 			;;
 		*)
-			start_edgelet_dataplane_process
+			# The daemon starts containerd here. A second process would fight it for the socket.
 			;;
 	esac
 	case "${_init}" in
@@ -258,7 +248,7 @@ restart_edgelet_daemon_service() {
 	esac
 }
 
-# restart_edgelet_services starts the data plane when a verified fat OTA stopped
+# restart_edgelet_services starts the data plane when a fat OTA stopped
 # it, then restarts control. Thin OTA and docker/podman restart control only.
 restart_edgelet_services() {
 	_eng="${1:-${CONTAINER_ENGINE:-edgelet}}"
@@ -266,7 +256,7 @@ restart_edgelet_services() {
 		if consume_containerd_restarted_marker; then
 			info "edgelet-containerd already restarted; restarting edgelet only (OTA)"
 		elif consume_restart_data_plane_marker; then
-			info "Starting edgelet-containerd after verified drain, then edgelet"
+			info "Starting edgelet-containerd, then edgelet"
 			start_edgelet_containerd_after_drain "${INIT_SYSTEM:-unknown}"
 		else
 			info "Thin OTA (embed hash unchanged); restarting edgelet only"

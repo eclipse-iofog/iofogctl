@@ -33,6 +33,18 @@ desktop_container_local() {
 		&& is_desktop_container_host
 }
 
+# pin_install_repo writes the release repo into an install.sh. Edgelet replaces
+# the script on the node with its own and keeps only this line.
+pin_install_repo() {
+	_script="$1"
+	_repo="$2"
+	_pin_tmp=$(mktemp)
+	awk -v line="GITHUB_REPO=\"\${EDGELET_GITHUB_REPO:-${_repo}}\"" \
+		'{ print } NR == 1 { print line }' "$_script" > "$_pin_tmp"
+	maybe_sudo install -m 755 "$_pin_tmp" "$_script"
+	rm -f "$_pin_tmp"
+}
+
 maybe_sudo() {
 	if desktop_container_local; then
 		"$@"

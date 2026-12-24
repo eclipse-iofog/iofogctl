@@ -94,16 +94,17 @@ Edges learn the router endpoint from the Controller, not by reading the Kubernet
 |------|------|--------|
 | StatefulSet | `nats` | `serviceName: nats-headless`. Replicas = `spec.replicas.nats`, minimum **2** |
 | Service | `nats-headless` | `ClusterIP: None`. Pod DNS `nats-0.nats-headless`, … |
-| Service | `nats` | Cluster, leaf, MQTT (type from `spec.services.nats`) |
-| Service | `nats-server` | Client **4222** and monitor **8222** |
+| Service | `nats` | Client, cluster, leaf, MQTT (type from `spec.services.nats`) |
 | ConfigMap | `iofog-nats-config` | Key **`server.conf`** |
 | ConfigMap | `iofog-nats-jwt-bundle` | Account JWT files |
 | PVC template | `js-data` | JetStream file store, default **10Gi** |
 
 | Port | Exposed on |
 |------|------------|
-| client **4222**, monitor **8222** | Headless and `nats-server` (not Service `nats`) |
-| cluster **6222**, leaf **7422**, MQTT **8883** | Headless and Service `nats` |
+| client **4222**, cluster **6222**, leaf **7422**, MQTT **8883** | Headless and Service `nats` |
+| monitor **8222** | Headless only |
+
+The hub requires TLS on **4222**. Clients in the cluster use `tls://nats.<namespace>.svc.cluster.local:4222` and trust the `ca.crt` of Secret `nats-mqtt-server`. With the type LoadBalancer, the client port is reachable from outside the cluster. Earlier releases had a Service `nats-server` with a client port without TLS. The operator deletes it.
 
 In-cluster listeners stay on these ports. **`spec.ingresses.nats.*Port`** is used when **registering the hub** and for leaf **advertise**, not to retarget the Kubernetes Service.
 
@@ -127,11 +128,15 @@ JetStream key Secret **`nats-jetstream-key-<controlplane-name>`**, key **`jsk`**
 | `nats-site-ca` | Site CA |
 | `default-nats-local-ca` | Local CA |
 | `nats-site-server` | Cluster and leaf TLS |
-| `nats-mqtt-server` | MQTT TLS |
+| `nats-mqtt-server` | Client port and MQTT TLS |
 
-SANs include headless pod names, `*.nats-headless.<namespace>.svc.cluster.local`, `nats.<namespace>.svc`, `nats-server.<namespace>.svc`, and the external address when known.
+SANs include `*.nats-headless.<namespace>.svc.cluster.local`, `nats.<namespace>.svc.cluster.local`, and the external address when known. `nats-mqtt-server` also has `localhost` and `127.0.0.1`.
 
-Server Secrets are annotated with the replica count. Changing **`spec.replicas.nats`** deletes and recreates the **server** certs so SANs match. CA Secrets are not deleted.
+A change of **`spec.replicas.nats`** does not replace certificates, because the wildcard covers every pod. The operator reissues the **server** certs in place when the external address changes. CA Secrets, and server certs that you created yourself, are not replaced.
+
+### Changing the number of hub servers
+
+To scale down, lower **`spec.replicas.nats`** and deploy again. The operator stops one pod at a time, removes its server from the JetStream cluster, and deletes its PVC. Streams with one replica on a removed pod are lost, so move them or raise their replica count first. If you scaled the StatefulSet by hand, set **`spec.replicas.nats`** to that number before you upgrade the operator.
 
 Agent certificates use different names: **`nats-server-{agent}`** and **`nats-mqtt-server-{agent}`**, signed by these CAs after import.
 
@@ -139,7 +144,7 @@ Mounts: site and MQTT certs under `/etc/nats/certs/…`, `server.conf` at `/etc/
 
 ### `server.conf`
 
-Rewritten on every NATS reconcile so replica routes stay current. Cluster routes are `nats://nats-<i>.nats-headless:6222` for each replica, **plus** any non-ordinal routes already in the ConfigMap (routes Controller added for agent NATS servers). Operator ordinals are replaced, not duplicated. Routes that contain **`nats-headless`** are kept when Controller patches agent servers in.
+Rewritten on every NATS reconcile so replica routes stay current. Cluster routes are `nats://nats-<i>.nats-headless.<namespace>.svc.cluster.local:6222` for each replica, **plus** any non-ordinal routes already in the ConfigMap (routes Controller added for agent NATS servers). Operator ordinals are replaced, not duplicated. Routes that contain **`nats-headless`** are kept when Controller patches agent servers in.
 
 Resolver: full directory `/home/runner/nats/jwt`, interval **2m**. JWT ConfigMap **`iofog-nats-jwt-bundle`** starts as the system-account JWT. The operator creates it if missing and **does not replace** an existing ConfigMap. Controller fills application account keys afterward. User creds are not in this bundle. See [NATS access](../../workloads/nats-access/runtime.md).
 
@@ -176,7 +181,7 @@ The operator owns the hub processes and the listener, TLS, and replica-route sec
 | ConfigMap | What Controller changes |
 |-----------|-------------------------|
 | **`iofog-router`** / `skrouterd.json` | Hub **`tcpListener`** and **`tcpConnector`** entries for [Services](../../service/README.md). Operator merge keeps names that are not in its template |
-| **`iofog-nats-config`** / `server.conf` | Appends agent-server cluster routes; keeps `nats-headless` routes. Removing an agent server rolls the StatefulSet |
+| **`iofog-nats-config`** / `server.conf` | Appends agent-server cluster routes; keeps `nats-headless` routes. Controller does not restart the StatefulSet. The NATS image reloads the routes |
 | **`iofog-nats-jwt-bundle`** | Full resolver bundle when application accounts change. Survives the next operator reconcile because the operator does not replace an existing ConfigMap |
 
 A leaf dials the hub host stored by **`PUT /api/v3/nats/hub`**. An edge router dials the host stored by **`PUT /api/v3/router`**.
