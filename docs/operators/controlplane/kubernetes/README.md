@@ -22,14 +22,15 @@ The operator watches the translated **`ControlPlane`** CR, creates Controller, R
 ## Deploy sequence (what the CLI does)
 
 1. Parse and validate [schema](../../../yaml/kubernetes-control-plane.md) rules (auth, database vs replicas, ingress when ClusterIP, NATS replicas, vault).
-2. Install the **operator** Deployment, ServiceAccount, Role, and RoleBinding in the target namespace (direct Kubernetes API — not Helm in the default CLI path).
-3. Apply or update the **`ControlPlane`** CR with fixed name **`pot`** (Datasance) or **`iofog`** (Eclipse).
-4. Wait until the ControlPlane reports **ready** (operator reconciles Router, NATS if enabled, and Controller).
-5. Resolve the **Controller API endpoint** (LoadBalancer, Ingress named **`controller`**, or `spec.controller.publicUrl`).
-6. If `spec.ca` is set, store it in the CLI namespace **trust store** (`~/.iofog/v3/trust/<namespace>/`).
-7. Wait until the Controller API accepts connections.
-8. If `auth.mode: embedded`, ensure the **`iofogUser`** exists in the Controller (bootstrap login; create user if missing).
-9. Persist control plane and discovered controller pods in namespace config.
+2. Stop if the namespace already has a **`ControlPlane`** with another name, for example from a Helm install. A namespace can hold only one.
+3. Install the **operator** Deployment, ServiceAccount, Role, and RoleBinding in the target namespace (direct Kubernetes API — not Helm in the default CLI path).
+4. Apply or update the **`ControlPlane`** CR with fixed name **`pot`** (Datasance) or **`iofog`** (Eclipse).
+5. Wait until the ControlPlane reports **ready** (operator reconciles Router, NATS if enabled, and Controller). If the operator refuses it, the CLI shows the reason.
+6. Resolve the **Controller API endpoint** (LoadBalancer, Ingress named **`controller`**, or `spec.controller.publicUrl`).
+7. If `spec.ca` is set, store it in the CLI namespace **trust store** (`~/.iofog/v3/trust/<namespace>/`).
+8. Wait until the Controller API accepts connections.
+9. If `auth.mode: embedded`, ensure the **`iofogUser`** exists in the Controller (bootstrap login; create user if missing).
+10. Persist control plane and discovered controller pods in namespace config.
 
 ## CLI-only vs operator CR
 
