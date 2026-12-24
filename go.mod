@@ -159,3 +159,8 @@ exclude github.com/Sirupsen/logrus v1.2.0
 exclude github.com/Sirupsen/logrus v1.1.1
 
 exclude github.com/Sirupsen/logrus v1.1.0
+
+// Temporary: these versions are not released yet.
+replace github.com/eclipse-iofog/iofog-go-sdk/v3 => github.com/Datasance/iofog-go-sdk/v3 v3.9.7-0.20261223191403-d7e43ef98d1f
+
+replace github.com/eclipse-iofog/iofog-operator/v3 => github.com/Datasance/iofog-operator/v3 v3.9.7-0.20261224063126-f16af6f8ef0b

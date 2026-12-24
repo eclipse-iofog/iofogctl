@@ -46,8 +46,6 @@ spec:
       type: ClusterIP
     nats:
       type: ClusterIP
-    natsServer:
-      type: ClusterIP
   ingresses:
     controller:
       host: controller.example.com

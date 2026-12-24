@@ -40,6 +40,52 @@
       "version": "v1.6.0"
     },
     {
+      "bom-ref": "pkg:golang/github.com/Datasance/iofog-go-sdk/v3@v3.9.7-0.20261223191403-d7e43ef98d1f",
+      "licenses": [
+        {
+          "expression": "EPL-2.0"
+        }
+      ],
+      "name": "github.com/Datasance/iofog-go-sdk/v3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        },
+        {
+          "name": "potctl:import-path",
+          "value": "github.com/eclipse-iofog/iofog-go-sdk/v3"
+        }
+      ],
+      "purl": "pkg:golang/github.com/Datasance/iofog-go-sdk/v3@v3.9.7-0.20261223191403-d7e43ef98d1f",
+      "scope": "required",
+      "type": "library",
+      "version": "v3.9.7-0.20261223191403-d7e43ef98d1f"
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/Datasance/iofog-operator/v3@v3.9.7-0.20261224063126-f16af6f8ef0b",
+      "licenses": [
+        {
+          "expression": "EPL-2.0"
+        }
+      ],
+      "name": "github.com/Datasance/iofog-operator/v3",
+      "properties": [
+        {
+          "name": "potctl:closures",
+          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
+        },
+        {
+          "name": "potctl:import-path",
+          "value": "github.com/eclipse-iofog/iofog-operator/v3"
+        }
+      ],
+      "purl": "pkg:golang/github.com/Datasance/iofog-operator/v3@v3.9.7-0.20261224063126-f16af6f8ef0b",
+      "scope": "required",
+      "type": "library",
+      "version": "v3.9.7-0.20261224063126-f16af6f8ef0b"
+    },
+    {
       "bom-ref": "pkg:golang/github.com/Microsoft/go-winio@v0.6.3-0.20260930231756-f19d9717deb0",
       "licenses": [
         {
@@ -456,44 +502,6 @@
       "scope": "required",
       "type": "library",
       "version": "v0.5.0"
-    },
-    {
-      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.6",
-      "licenses": [
-        {
-          "expression": "EPL-2.0"
-        }
-      ],
-      "name": "github.com/eclipse-iofog/iofog-go-sdk/v3",
-      "properties": [
-        {
-          "name": "potctl:closures",
-          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
-        }
-      ],
-      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.6",
-      "scope": "required",
-      "type": "library",
-      "version": "v3.9.6"
-    },
-    {
-      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.6",
-      "licenses": [
-        {
-          "expression": "EPL-2.0"
-        }
-      ],
-      "name": "github.com/eclipse-iofog/iofog-operator/v3",
-      "properties": [
-        {
-          "name": "potctl:closures",
-          "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
-        }
-      ],
-      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.6",
-      "scope": "required",
-      "type": "library",
-      "version": "v3.9.6"
     },
     {
       "bom-ref": "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
@@ -2591,6 +2599,8 @@
       "dependsOn": [
         "pkg:golang/dario.cat/mergo@v1.0.2",
         "pkg:golang/github.com/BurntSushi/toml@v1.6.0",
+        "pkg:golang/github.com/Datasance/iofog-go-sdk/v3@v3.9.7-0.20261223191403-d7e43ef98d1f",
+        "pkg:golang/github.com/Datasance/iofog-operator/v3@v3.9.7-0.20261224063126-f16af6f8ef0b",
         "pkg:golang/github.com/Microsoft/go-winio@v0.6.3-0.20260930231756-f19d9717deb0",
         "pkg:golang/github.com/ProtonMail/go-crypto@v1.5.2",
         "pkg:golang/github.com/VividCortex/ewma@v1.2.0",
@@ -2613,8 +2623,6 @@
         "pkg:golang/github.com/docker/docker-credential-helpers@v0.9.10",
         "pkg:golang/github.com/docker/go-connections@v0.8.2",
         "pkg:golang/github.com/docker/go-units@v0.5.0",
-        "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.6",
-        "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.6",
         "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
         "pkg:golang/github.com/evanphx/json-patch/v5@v5.9.11",
         "pkg:golang/github.com/fatih/color@v1.19.0",
@@ -2754,7 +2762,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:d289e52d-de5a-51ee-8d36-676be6d9de41",
+  "serialNumber": "urn:uuid:e9ee6020-0af7-5017-b962-54e6707e2c39",
   "specVersion": "1.6",
   "version": 1
 }

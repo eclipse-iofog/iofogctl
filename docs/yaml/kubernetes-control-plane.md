@@ -98,11 +98,6 @@ spec:
       address: 192.0.2.12 # no, string
       annotations: {} # no, map
       externalTrafficPolicy: Local # no, string
-    natsServer:
-      type: ClusterIP # no, string
-      address: "" # no, string
-      annotations: {} # no, map
-      externalTrafficPolicy: Cluster # no, string
   ingresses:
     controller:
       host: controller.example.com # string. Required when the controller Service is ClusterIP
@@ -312,7 +307,7 @@ The CLI installs the operator using `operator`, then applies the custom resource
 
 ### `spec.services`
 
-Each of `controller`, `router`, `nats`, and `natsServer`:
+Each of `controller`, `router`, and `nats`:
 
 | Field | Type | Notes |
 | ----- | ---- | ----- |
@@ -322,6 +317,8 @@ Each of `controller`, `router`, `nats`, and `natsServer`:
 | `externalTrafficPolicy` | string | LoadBalancer or NodePort |
 
 `externalTrafficPolicy` is applied only for `LoadBalancer` and `NodePort`. If you omit it: LoadBalancer becomes Local, NodePort becomes Cluster, ClusterIP stays unset.
+
+`services.natsServer` is deprecated. It is accepted and has no effect. The NATS client port `4222` is on the `nats` Service, with TLS.
 
 CLI checks:
 

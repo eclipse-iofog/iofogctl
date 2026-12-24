@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Release SBOM files**: GoReleaser attaches `<cli>_<version>.cdx.json`, `<cli>_<version>.spdx.json` and `LICENSE-3RD-PARTY.md` from license-gen to each GitHub release.
 - **SBOM**: `make sbom` writes `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) from `sbom.json` with license-gen v1.0.1. CI runs `make sbom-check`, which fails when the files are stale.
 
+### Deprecated
+
+- **`spec.services.natsServer`** in the Kubernetes control plane YAML is accepted and has no effect with an operator of this release. The NATS client port 4222 is on the `nats` Service, with TLS.
+
 ### Security
 
 - Bump Go to **1.27.5** (`go.mod`, CI, CodeQL, govulncheck, release workflow, golangci-lint comment, README). Fixes GO-2026-7037, GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052 in the standard library. golangci-lint moves to **v2.16.0** because v2.12.2 cannot load Go 1.27 code; its new `multiline-if-init` rule is disabled with the other legacy exemptions. govulncheck moves to **v1.11.0** to match the other component repos on Go 1.27.
@@ -19,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump **go.opentelemetry.io/otel**, **otel/metric** and **otel/trace** to **v1.47.0** (GO-2026-6974, GO-2026-6975).
 - Bump **golang.org/x/net** to **v0.64.0** (GO-2026-7051, GO-2026-7052). This also moves x/crypto to v0.60.0, x/sys to v0.50.0, x/term to v0.48.0, x/text to v0.44.0 and x/sync to v0.25.0.
 - Bump **github.com/pkg/sftp** to **v1.13.13** (GO-2026-7077).
-- Bump **iofog-go-sdk** and the **iofog-operator** module to **v3.9.6**, which carry the same Go and dependency fixes.
+- Bump **iofog-go-sdk** and the **iofog-operator** module to **v3.9.6**, which carry the same Go and dependency fixes. `go.mod` replaces both with development versions until their next releases.
 
 ### Changed
 

@@ -36,7 +36,7 @@ Both **leaf** and **server** publish the full port set on the system microservic
 6. Account-JWT resolver bundle mounted (scope differs for server vs leaf).
 7. TLS secret mounts; **server** gets system-user creds.
 8. **Leaf:** upstream remotes, per-account **`leaf-{agent}`** users (**`default-leaf-user`**), creds ConfigMap **`nats-leaf-creds-{agent}`**.
-9. Publishes ports; health check **`http://localhost:8222/healthz`**.
+9. Publishes ports; health check **`http://localhost:8222/healthz?js-enabled-only=true`**.
 
 Container is **not** host-networked. **`NET_RAW`** + service account.
 
@@ -52,10 +52,10 @@ Auto CAs **`nats-site-ca`** and **`default-nats-local-ca`** (60 months) — not 
 
 | Path | Protection |
 |------|------------|
-| Client **4222** | Operator JWT mode; workloads use user JWT creds ([NATS access](../../workloads/nats-access/README.md)) |
+| Client **4222** | TLS on the hub and on system agents, none on other agents. Operator JWT mode; workloads use user JWT creds ([NATS access](../../workloads/nats-access/README.md)) |
 | Cluster **6222** / leafnode **7422** (servers) | TLS verify + handshake_first |
 | Leaf remotes | **`tls://{upstreamHost}:7422`**, mTLS |
-| MQTT **8883** | TLS (**`nats-mqtt-server-{agent}`**, includes **`nats.default.svc.bridge.local`**) |
+| MQTT **8883** | TLS (**`nats-mqtt-server-{agent}`**, includes **`nats.default.svc.bridge.local`**). The TLS client port uses the same certificate |
 | JetStream disk | ChaChaPoly per-node key |
 
 Operator seed stays in **`nats-operator-seed`**; operator JWT is in generated config only.
@@ -70,7 +70,7 @@ Resolver bundle (account JWTs only — **not** user creds): system account, ever
 
 System users: **`admin-hub`** on hub, **`admin-server-{agent}`** on other servers (creds under **`/etc/nats/creds`**).
 
-Adding or removing **server** agents recomputes cluster routes for all servers. Single-member → multi-member cluster rebuilds the NATS container config.
+Adding or removing **server** agents recomputes cluster routes for all servers. The NATS image reloads the new routes. When a cluster grows from one member or shrinks to one, it restarts the server inside the container.
 
 More on resolver updates when apps change: [NATS access runtime](../../workloads/nats-access/runtime.md#how-account-jwts-reach-nats-servers).
 

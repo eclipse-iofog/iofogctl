@@ -19,22 +19,23 @@ The operator process starts a controller-runtime manager:
 | API types | Kubernetes core types plus **`ControlPlane`** / **`ControlPlaneList`** |
 | Watch | **`WATCH_NAMESPACE`**. Empty means cluster scope. A non-empty value limits the cache to that namespace |
 | Leader election | Off unless **`--enable-leader-election`**. ID `iofog.operator` |
-| Controllers | One: **`ControlPlaneReconciler`**, registered with **`For(&ControlPlane{})`** only |
+| Controllers | One: **`ControlPlaneReconciler`**, for ControlPlanes and the LoadBalancer address of the `nats` Service |
 
-It does **not** watch Deployments, Secrets, or Services as secondary resources. A reconcile runs when:
+It does **not** watch Deployments, Secrets, or other Services. A reconcile runs when:
 
 - a ControlPlane is created, updated, or deleted
+- the LoadBalancer address of the `nats` Service changes
 - the reconciler **requeues** itself (LoadBalancer not ready, Controller API not up yet, NATS hub registration retry)
 
 Owned objects are garbage-collected when the ControlPlane is deleted (owner references). There is no extra finalizer.
 
-While status says **ready**, the operator returns immediately and does not recreate workloads. The next spec change bumps **`metadata.generation`**. The following reconcile treats the object as **updating** and runs the full deploy path again.
+While status says **ready**, the operator does not recreate workloads. It only checks whether this operator build made the last full update, and whether the NATS certificate covers the LoadBalancer address. If not, the full deploy path runs again. The next spec change bumps **`metadata.generation`**. The following reconcile treats the object as **updating** and runs the full deploy path again.
 
 Editing a Secret directly, without changing the ControlPlane, does **not** schedule a reconcile. Change the CR (or redeploy YAML) when the operator must run again.
 
 ## Status machine
 
-`status.conditions` keeps one condition **True**. The type is **`deploying`**, **`updating`**, or **`ready`**.
+`status.conditions` keeps one condition **True**. The type is **`deploying`**, **`updating`**, **`ready`**, or **`conflict`**.
 
 ```mermaid
 stateDiagram-v2
@@ -42,8 +43,11 @@ stateDiagram-v2
   deploying --> deploying: requeue or error
   deploying --> ready: router, nats, and controller all continue
   ready --> updating: spec generation changed
+  ready --> updating: new operator build
   updating --> updating: requeue or error
   updating --> ready: all three continue
+  [*] --> conflict: older ControlPlane in the namespace
+  conflict --> deploying: older ControlPlane is gone
 ```
 
 If the ready condition’s **`observedGeneration`** is not the object’s current generation, the effective state is **updating** even before status is rewritten.
@@ -62,6 +66,8 @@ If the ready condition’s **`observedGeneration`** is not the object’s curren
 
 A ControlPlane can stay in **`deploying`** while a cloud LoadBalancer has no address yet. That wait is expected when operator logs show requeue rather than a hard error. **potctl deploy** waits until the CR reports **ready**.
 
+A namespace can hold only one ControlPlane. If there are more, the operator manages the oldest and refuses the others with the condition **`conflict`** and a message that names the one that is there. It changes nothing for a refused one. **potctl deploy** shows this message.
+
 ## What Controller reconcile creates
 
 All names are in the ControlPlane namespace. Labels include `app.kubernetes.io/name: iofog`, `app.kubernetes.io/instance: <metadata.name>`, `app.kubernetes.io/component: controller`, `app.kubernetes.io/managed-by: iofog-operator`.
@@ -77,7 +83,7 @@ All names are in the ControlPlane namespace. Labels include `app.kubernetes.io/n
 | PVC | `controller-sqlite` | When `spec.database.host` is empty |
 | Deployment | `controller` | Always |
 
-The Controller Role lets the **pod** manage ConfigMaps and Services, read Secrets, and patch the StatefulSet named **`nats`**. That is how the Controller process (not the operator) can adjust NATS after bootstrap.
+The Controller Role lets the **pod** manage ConfigMaps and Services, read Secrets, and read StatefulSets. The Controller process adjusts NATS after bootstrap through its ConfigMaps.
 
 Pod security context is UID/GID/fsGroup **10000**. Replicas default to **1**. More than one replica needs an external database; SQLite uses a recreate strategy and a single PVC.
 
@@ -131,6 +137,10 @@ Router and NATS workloads are created by the other two routines in parallel. The
 3. Router, NATS, and Controller reconcile again.
 4. Controller Deployment is updated. DB, auth, and vault Secrets are overwritten from the spec. Router TLS Secrets are **not** regenerated if they already exist. NATS **`server.conf` is rewritten**.
 5. Status returns to **ready** with the new **`observedGeneration`**.
+
+## What an operator upgrade does
+
+A new operator runs the full deploy path once for a ready ControlPlane. Pods restart only if their settings changed, NATS pods one at a time. Manual changes to objects that the operator manages are overwritten, including the replica count of the `nats` StatefulSet. Image tags in the ControlPlane stay. The CLI always writes these tags, so a deploy with a new CLI upgrades the operator and the images together.
 
 ## Related documents
 
