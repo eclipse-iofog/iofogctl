@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Edgelet data-plane restart on OpenRC**: `rc-service edgelet-containerd restart` waits until the old data plane has drained, for up to 120 seconds (was 30). Before, the new one could start while the old one was still stopping microservices.
 - **Edgelet upgrade on procd, SysV, Upstart, s6 and runit**: the start script no longer starts a separate `runtime-bootstrap` process next to the daemon, which runs containerd itself on these systems.
 - **Edgelet download repository**: the CLI writes its release repository into `/usr/share/edgelet/install.sh` on the node. A newer Edgelet replaces that script with its own and keeps only this line. Without it, upgrades started by the Controller would download from the default repository.
+- **Container engine in an Agent upgrade**: an upgrade from the Controller keeps the container engine of the node. Before, the scripts on a Docker or Podman node handled it like a node with the embedded engine: they tried to drain the embedded runtime, and set the service and the install receipt up for it. A rollback now also follows an engine that was changed after the install. If an earlier release deployed a Docker or Podman Agent, deploy it again with this release before you upgrade it from the Controller.
 
 ### Deprecated
 
@@ -36,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **NATS data after a control plane is deleted**: with an operator of this release, the key for the stored messages stays in the namespace together with the NATS volumes. A control plane deployed again there can read them, if it uses the same Controller database. To remove the messages, delete the PVCs `js-data-nats-<N>` and the Secret `nats-jetstream-key-<name>`, or the namespace.
 - macOS binaries now need macOS 13 or later, the minimum for programs built with Go 1.27.
 - Component image pins: operator, controller, and router **3.9.6**, NATS **2.15.4**. Edgelet binary **v1.1.5** and edgelet image **1.1.5**.
 - `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` installs golangci-lint v2.16.0 built with the current Go instead of using any golangci-lint on PATH, and `script/bootstrap.sh` installs v2.16.0 (was v2.12.2). gosec was unpinned (`@latest`).

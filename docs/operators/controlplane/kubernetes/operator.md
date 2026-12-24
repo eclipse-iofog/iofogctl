@@ -27,7 +27,7 @@ It does **not** watch Deployments, Secrets, or other Services. A reconcile runs 
 - the LoadBalancer address of the `nats` Service changes
 - the reconciler **requeues** itself (LoadBalancer not ready, Controller API not up yet, NATS hub registration retry)
 
-Owned objects are garbage-collected when the ControlPlane is deleted (owner references). There is no extra finalizer.
+Owned objects are garbage-collected when the ControlPlane is deleted (owner references). There is no extra finalizer. The NATS PVCs **`js-data-nats-<N>`** and the Secret **`nats-jetstream-key-<controlplane-name>`** stay. See [Messages after a delete](networking.md#messages-after-a-delete).
 
 While status says **ready**, the operator does not recreate workloads. It only checks whether this operator build made the last full update, and whether the NATS certificate covers the LoadBalancer address. If not, the full deploy path runs again. The next spec change bumps **`metadata.generation`**. The following reconcile treats the object as **updating** and runs the full deploy path again.
 
