@@ -653,7 +653,15 @@ stop)
 restart)
 	\$0 stop; \$0 start
 	;;
-*) echo "Usage: \$0 {start|stop|restart}"; exit 1 ;;
+status)
+	if ${_run_bin} ps --format '{{.Names}}' 2>/dev/null | grep -qx "${EDGELET_CONTAINER_NAME}"; then
+		echo "status: started"
+	else
+		echo "status: stopped"
+		exit 3
+	fi
+	;;
+*) echo "Usage: \$0 {start|stop|restart|status}"; exit 1 ;;
 esac
 EOF
 	maybe_sudo chmod +x /etc/init.d/edgelet

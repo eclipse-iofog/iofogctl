@@ -221,7 +221,7 @@ The CLI prefixes every script command with env from `EdgeletInstallConfig.bootst
 | `EDGELET_INSTALL_MODE` | `native` or `container` |
 | `CONTAINER_ENGINE` | `edgelet`, `docker`, or `podman` |
 | `DEPLOYMENT_TYPE` | Same as spec (`native` default) |
-| `EDGELET_VERSION` | Binary/tag version (from ldflags or `package.version`) |
+| `EDGELET_VERSION` | Edgelet release tag, with the leading `v`, for example `v1.1.5` (from ldflags or `package.version`). Without the `v`, the download fails with 404 |
 | `EDGELET_CONTAINER_IMAGE` | Container image when `deploymentType: container` |
 | `EDGELET_TZ` | Timezone (default `UTC`) |
 | `EDGELET_GITHUB_REPO` | Release repo for binary download. `bundled.sh` writes `<share>/flavor.env` so a later host-side `install.sh --upgrade` keeps the installing flavor |
@@ -294,7 +294,7 @@ spec:
     user: ubuntu
     keyFile: ~/.ssh/id_rsa
   package:
-    version: 1.0.0
+    version: v1.1.5
   config:
     arch: amd64
     deploymentType: native
@@ -304,7 +304,7 @@ spec:
     install:
       entrypoint: install.sh
       args:
-        - "--version=1.0.0"
+        - "--version=v1.1.5"
         - "--skip-config"
         - "--skip-start"
 ```
@@ -469,7 +469,7 @@ scripts:
   install:
     entrypoint: my_install.sh
     args:
-      - "--version=1.0.0"
+      - "--version=v1.1.5"
       - "--airgap"
       - "--bin-path=/opt/airgap/edgelet-linux-amd64"
 ```
@@ -533,7 +533,7 @@ scripts:
     args:
       - "--airgap"
       - "--bin-path=/tmp/edgelet-linux-amd64"
-      - "--version=1.0.0"
+      - "--version=v1.1.5"
       - "--skip-config"
       - "--skip-start"
 ```
