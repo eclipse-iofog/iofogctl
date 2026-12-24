@@ -129,7 +129,10 @@ stop_systemd() {
  if systemctl is-active --quiet edgelet 2>/dev/null; then
  systemctl stop edgelet
  fi
- systemctl disable edgelet edgelet-containerd 2>/dev/null || true
+ # One call per unit: systemctl disables none of them when one does not exist.
+ for _unit in edgelet edgelet-containerd; do
+ systemctl disable "$_unit" 2>/dev/null || true
+ done
  rm -f /etc/systemd/system/edgelet.service
  rm -f /etc/systemd/system/edgelet-containerd.service
  rm -rf /etc/systemd/system/edgelet.service.d
@@ -144,12 +147,30 @@ stop_procd() {
  info "procd init script removed."
 }
 
+# The service file of an earlier version returns while the data plane is still
+# stopping microservices. Their files must stay until it has ended.
+wait_data_plane_stopped() {
+ _limit="${EDGELET_CONTAINERD_STOP_SEC:-120}"
+ _elapsed=0
+ while pgrep -f '[e]dgelet runtime-bootstrap' >/dev/null 2>&1; do
+ if [ "${_elapsed}" -ge "${_limit}" ]; then
+ echo "WARNING: edgelet-containerd is still running after ${_limit}s; microservices may still run." >&2
+ return 0
+ fi
+ [ "${_elapsed}" -gt 0 ] || info "Waiting for microservices to stop (up to ${_limit}s)"
+ sleep 2
+ _elapsed=$(( _elapsed + 2 ))
+ done
+}
+
 stop_openrc() {
  rc-service edgelet-containerd stop 2>/dev/null || true
  rc-service edgelet stop 2>/dev/null || true
+ wait_data_plane_stopped
  rc-update del edgelet-containerd default 2>/dev/null || true
  rc-update del edgelet default 2>/dev/null || true
- rm -f /etc/init.d/edgelet /etc/init.d/edgelet-containerd
+ rc-update del edgelet-cgroup-prep sysinit 2>/dev/null || true
+ rm -f /etc/init.d/edgelet /etc/init.d/edgelet-containerd /etc/init.d/edgelet-cgroup-prep
  info "OpenRC service removed."
 }
 
@@ -231,7 +252,14 @@ remove_init_service() {
  fi
 }
 
+# Nothing takes the microservices over after an uninstall, so the daemon must
+# stop them, also with shutdownPolicy=leave-running.
+if [ "$OS" = linux ]; then
+ mkdir -p /run/edgelet
+ echo requested > /run/edgelet/drain-on-stop
+fi
 remove_init_service
+rm -f /run/edgelet/drain-on-stop
 lazy_umount_edgelet
 
 # Container deployment instance

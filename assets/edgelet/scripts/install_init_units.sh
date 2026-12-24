@@ -302,12 +302,16 @@ stop() {
  if [ -f "${pidfile}" ]; then
  _pid=$(cat "${pidfile}" 2>/dev/null || true)
  if [ -n "${_pid}" ] && kill -0 "${_pid}" 2>/dev/null; then
+ # supervise-daemon ends before the data plane has drained. Wait for
+ # both, or a restart runs two data planes at the same time.
+ _child=$(pgrep -P "${_pid}" 2>/dev/null || true)
  kill -TERM "${_pid}" 2>/dev/null || true
- _grace="${EDGELET_CONTAINERD_STOP_SEC:-30}"
+ _grace="${EDGELET_CONTAINERD_STOP_SEC:-120}"
  _elapsed=0
- while kill -0 "${_pid}" 2>/dev/null; do
+ while kill -0 "${_pid}" 2>/dev/null || { [ -n "${_child}" ] && kill -0 "${_child}" 2>/dev/null; }; do
  if [ "${_elapsed}" -ge "${_grace}" ]; then
- kill -KILL "${_pid}" 2>/dev/null || true
+ ewarn "data plane did not drain within ${_grace}s"
+ kill -KILL "${_pid}" ${_child} 2>/dev/null || true
  break
  fi
  sleep 2

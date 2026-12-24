@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Release SBOM files**: GoReleaser attaches `<cli>_<version>.cdx.json`, `<cli>_<version>.spdx.json` and `LICENSE-3RD-PARTY.md` from license-gen to each GitHub release.
 - **SBOM**: `make sbom` writes `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) from `sbom.json` with license-gen v1.0.1. CI runs `make sbom-check`, which fails when the files are stale.
 - **Second control plane in a namespace**: `deploy` of a Kubernetes control plane stops at once, before it changes the operator, when the namespace already has another ControlPlane, for example from a Helm install. When the operator refuses the ControlPlane (condition `conflict`), `deploy` shows the operator's reason instead of waiting for 10 minutes.
+- **Edgelet upgrade without stopping microservices**: when the installed and the new Edgelet can both hand microservices over (`workload handover: yes` in `edgelet version --verbose`), the install scripts replace the embedded runtime while microservices keep running. The same applies to a rollback. An upgrade from an earlier Edgelet still drains the node first.
+
+### Fixed
+
+- **Edgelet uninstall**: on OpenRC, deleting an Agent waits until its microservices have stopped, for up to 120 seconds, before it removes the files. The uninstall also stops the microservices of the embedded engine on a one-service install when `shutdownPolicy` is `leave-running`, disables `edgelet.service` when `edgelet-containerd.service` is not installed, and removes the `edgelet-cgroup-prep` service on OpenRC.
+- **Edgelet data-plane restart on OpenRC**: `rc-service edgelet-containerd restart` waits until the old data plane has drained, for up to 120 seconds (was 30). Before, the new one could start while the old one was still stopping microservices.
+- **Edgelet upgrade on procd, SysV, Upstart, s6 and runit**: the start script no longer starts a separate `runtime-bootstrap` process next to the daemon, which runs containerd itself on these systems.
+- **Edgelet download repository**: the CLI writes its release repository into `/usr/share/edgelet/install.sh` on the node. A newer Edgelet replaces that script with its own and keeps only this line. Without it, upgrades started by the Controller would download from the default repository.
 
 ### Deprecated
 

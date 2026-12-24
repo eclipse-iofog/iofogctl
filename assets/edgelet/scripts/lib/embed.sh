@@ -116,9 +116,35 @@ quiesce_data_plane_for_replace() {
 	"$_bin" --quiet runtime drain --direct
 }
 
+# keeps_workloads is true when the binary can restart containerd without
+# starting microservices a second time.
+keeps_workloads() {
+	"$1" version --verbose 2>/dev/null | grep -q '^  workload handover: yes$'
+}
+
+# daemon_runs_containerd is true on a node without a separate containerd service.
+daemon_runs_containerd() {
+	case "$1" in
+		systemd) [ ! -f /etc/systemd/system/edgelet-containerd.service ] ;;
+		openrc) [ ! -f /etc/init.d/edgelet-containerd ] ;;
+		*) ! pgrep -f '[e]dgelet runtime-bootstrap' >/dev/null 2>&1 ;;
+	esac
+}
+
+# stop_data_plane_for_replace stops the data plane. On a node with one service
+# the daemon runs containerd. Left running, it would hold the socket while
+# edgelet-containerd starts a second containerd.
+stop_data_plane_for_replace() {
+	if daemon_runs_containerd "$INIT"; then
+		stop_edgelet_service "$INIT"
+	fi
+	stop_edgelet_containerd_unit "$INIT"
+}
+
 # replace_staged_edgelet_binary installs a staged thin binary.
-# Fat OTA drains and verifies while control is still up, stops the data plane,
-# then replaces the binary. A matching ready hash, or docker/podman, stops
+# Fat OTA stops the data plane, then replaces the binary. Microservices keep
+# running when both binaries can hand them over. Otherwise it first drains and
+# verifies while control is still up. A matching ready hash, or docker/podman, stops
 # control only and does not stop edgelet-containerd.
 # Verify failure exits non-zero and does not replace the binary.
 # Sets OTA_RESTART_DATA_PLANE=true or false and writes the start-layer marker.
@@ -133,8 +159,14 @@ replace_staged_edgelet_binary() {
 		if should_restart_data_plane "$CONTAINER_ENGINE" "$_old_embed" "$_new_embed"; then
 			OTA_RESTART_DATA_PLANE=true
 			info "Embed hash: ${_old_embed:-<none>} -> ${_new_embed}; data-plane restart required"
-			if quiesce_data_plane_for_replace "$_staged"; then
-				stop_edgelet_containerd_unit "$INIT"
+			if keeps_workloads "$BINARY_PATH" && keeps_workloads "$_staged"; then
+				info "Microservices keep running; handing them over"
+				maybe_sudo mkdir -p /run/edgelet
+				maybe_sudo sh -c 'echo requested > /run/edgelet/hand-over'
+				stop_data_plane_for_replace
+				maybe_sudo rm -f /run/edgelet/hand-over
+			elif quiesce_data_plane_for_replace "$_staged"; then
+				stop_data_plane_for_replace
 			elif ! edgelet_containerd_unit_active \
 				&& [ "$(binary_embed_hash "$BINARY_PATH")" = "$_new_embed" ]; then
 				info "Data plane already stopped after a previous verified drain; binary replace continues"
