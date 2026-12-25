@@ -19,7 +19,7 @@ func TestApplyWasmManifestRedeployRestart(t *testing.T) {
 	cfg.SetRedeployState("v1.0.0")
 	if err := cfg.applyWasmManifest([]wasmManifestEntry{
 		{Handler: "spin", Src: "/tmp/spin", Name: "containerd-shim-spin-v2"},
-	}, staged, false, ""); err != nil {
+	}, staged, false, "", ""); err != nil {
 		t.Fatalf("applyWasmManifest: %v", err)
 	}
 	if strings.Contains(cfg.wasmEnv, "EDGELET_WASM_SKIP_RESTART=1") {
@@ -36,7 +36,7 @@ func TestApplyWasmManifestRedeployRestart(t *testing.T) {
 	cfg.SetRedeployState("v1.0.0")
 	if err := cfg.applyWasmManifest([]wasmManifestEntry{
 		{Handler: "spin", Src: "/tmp/spin", Name: "containerd-shim-spin-v2"},
-	}, []wasm.StagedBinary{{Handler: "spin", Changed: false}}, false, ""); err != nil {
+	}, []wasm.StagedBinary{{Handler: "spin", Changed: false}}, false, "", ""); err != nil {
 		t.Fatalf("applyWasmManifest: %v", err)
 	}
 	if !strings.Contains(cfg.wasmEnv, "EDGELET_WASM_SKIP_RESTART=1") {
@@ -46,7 +46,7 @@ func TestApplyWasmManifestRedeployRestart(t *testing.T) {
 	cfg.wasmEnv = ""
 	if err := cfg.applyWasmManifest([]wasmManifestEntry{
 		{Handler: "spin", Src: "/tmp/spin", Name: "containerd-shim-spin-v2"},
-	}, staged, true, ""); err != nil {
+	}, staged, true, "", ""); err != nil {
 		t.Fatalf("applyWasmManifest: %v", err)
 	}
 	if !strings.Contains(cfg.wasmEnv, "EDGELET_WASM_SKIP_RESTART=1") {

@@ -189,7 +189,7 @@ func (agent *LocalEdgelet) PrepareWasm(ctx context.Context, namespace string) er
 		return err
 	}
 	freshInstall := !agent.cfg.engineActive
-	return agent.cfg.PrepareWasm(ctx, namespace, agent.name, freshInstall)
+	return agent.cfg.PrepareWasm(ctx, namespace, agent.name, "", freshInstall)
 }
 
 func (agent *LocalEdgelet) SetWasmStaged(staged []wasm.StagedBinary) error {

@@ -263,7 +263,7 @@ func (agent *RemoteEdgelet) PrepareWasm(ctx context.Context, namespace string) e
 		return err
 	}
 	freshInstall := !agent.cfg.engineActive
-	if err := agent.cfg.PrepareWasm(ctx, namespace, agent.name, freshInstall); err != nil {
+	if err := agent.cfg.PrepareWasm(ctx, namespace, agent.name, agent.wasmStageDir(), freshInstall); err != nil {
 		return err
 	}
 	return agent.copyWasmStagingToRemote()
@@ -280,21 +280,27 @@ func (agent *RemoteEdgelet) SetWasmStaged(staged []wasm.StagedBinary) error {
 	return agent.cfg.SetWasmStaged(staged, freshInstall, true)
 }
 
+// wasmStageDir is the directory on the host that WASM shims are copied to.
+func (agent *RemoteEdgelet) wasmStageDir() string {
+	return util.JoinAgentPath(agent.dir, wasmRemoteStageSubdir)
+}
+
 func (agent *RemoteEdgelet) copyWasmStagingToRemote() error {
 	if agent.cfg.wasmEnv == "" || agent.cfg.wasmLocalStageDir == "" {
 		return nil
 	}
-	if remoteEdgeletRunHook != nil {
+	mocked := remoteEdgeletRunHook != nil
+	if mocked && remoteEdgeletInstallFileHook == nil {
 		return nil
 	}
 
-	manifestPath := filepath.Join(agent.cfg.wasmLocalStageDir, "manifest.json")
+	manifestPath := filepath.Join(agent.cfg.wasmLocalStageDir, wasmManifestName)
 	entries, err := readWasmManifest(manifestPath)
 	if err != nil {
 		return err
 	}
 
-	remoteDir := util.JoinAgentPath(agent.dir, wasmRemoteStageSubdir)
+	remoteDir := agent.wasmStageDir()
 	if err := agent.run([]command{{
 		cmd: fmt.Sprintf("sudo mkdir -p %s && sudo chmod 755 %s", remoteDir, remoteDir),
 		msg: "Creating remote WASM staging directory on " + agent.name,
@@ -302,16 +308,18 @@ func (agent *RemoteEdgelet) copyWasmStagingToRemote() error {
 		return err
 	}
 
-	if err := agent.ssh.Connect(); err != nil {
-		return err
+	if !mocked {
+		if err := agent.ssh.Connect(); err != nil {
+			return err
+		}
+		defer util.Log(agent.ssh.Disconnect)
 	}
-	defer util.Log(agent.ssh.Disconnect)
 
-	if err := agent.copyWasmFileToRemote(manifestPath, remoteDir, "manifest.json"); err != nil {
+	if err := agent.copyWasmFileToRemote(manifestPath, remoteDir, wasmManifestName); err != nil {
 		return err
 	}
 	for _, entry := range entries {
-		if err := agent.copyWasmFileToRemote(entry.Src, remoteDir, entry.Name); err != nil {
+		if err := agent.copyWasmFileToRemote(filepath.Join(agent.cfg.wasmLocalStageDir, entry.Name), remoteDir, entry.Name); err != nil {
 			return err
 		}
 	}
@@ -329,12 +337,15 @@ func (agent *RemoteEdgelet) copyWasmFileToRemote(localPath, remoteDir, remoteNam
 	if err != nil {
 		return err
 	}
+	destPath := util.JoinAgentPath(remoteDir, remoteName)
+	if remoteEdgeletInstallFileHook != nil {
+		return remoteEdgeletInstallFileHook(agent, destPath, content, "0755")
+	}
 	tmpName := "wasm-" + remoteName + ".upload"
 	reader := strings.NewReader(string(content))
 	if err := agent.ssh.CopyTo(reader, remoteEdgeletManifestDir, tmpName, "0755", int64(len(content))); err != nil {
 		return err
 	}
-	destPath := util.JoinAgentPath(remoteDir, remoteName)
 	installCmd := remoteInstallCommand("755", remoteEdgeletManifestDir+"/"+tmpName, destPath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
