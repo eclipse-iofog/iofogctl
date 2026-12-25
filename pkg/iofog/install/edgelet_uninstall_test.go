@@ -73,7 +73,7 @@ func (n uninstallNode) run(args ...string) (string, error) {
 	script = strings.Replace(script, `[ "$(id -u)" -eq 0 ]`, "true", 1)
 	for _, path := range []string{
 		"/etc/", "/run/", "/usr/share/edgelet", "/usr/libexec/edgelet", "/usr/local/",
-		"/var/lib/", "/var/log/", "/var/backups/", "/var/service", " /service", "/proc/mounts",
+		"/var/lib/", "/var/log/", "/var/backups/", "/var/service", " /service", "/proc/mounts", "/sys/fs/selinux",
 	} {
 		at := strings.Index(path, "/")
 		script = strings.ReplaceAll(script, path, path[:at]+n.dir+path[at:])

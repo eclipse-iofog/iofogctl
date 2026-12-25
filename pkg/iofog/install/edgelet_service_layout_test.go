@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var hostPath = regexp.MustCompile(`(^|[\s"'=:(-])(/(?:etc|run|var|sys/fs/cgroup|usr/local|usr/share|usr/libexec|proc/mounts)(?:/|\b))`)
+var hostPath = regexp.MustCompile(`(^|[\s"'=:(-])(/(?:etc|run|var|sys/fs/cgroup|sys/fs/selinux|sys/kernel/security|sbin/apparmor_parser|usr/local|usr/share|usr/libexec|proc/mounts)(?:/|\b))`)
 
 // underDir moves the host paths of a script to a directory.
 func underDir(script, dir string) string {
