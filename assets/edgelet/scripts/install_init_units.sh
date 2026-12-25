@@ -228,6 +228,8 @@ error_log="/var/log/edgelet/daemon.log"
 shutdown="/usr/libexec/edgelet/edgelet-shutdown"
 
 depend() {
+    # Alpine does not mount the cgroup filesystem by itself.
+    want cgroups
     after net
     after firewall
 %%EDGELET_ENGINE_NEED%%
@@ -372,6 +374,8 @@ output_log="/var/log/edgelet/containerd.log"
 error_log="/var/log/edgelet/containerd.log"
 
 depend() {
+ # Alpine does not mount the cgroup filesystem by itself.
+ want cgroups
  need net
  need edgelet-cgroup-prep
  before edgelet
@@ -438,6 +442,7 @@ stop() {
 EDGELET_OPENRC_EDGELET_CONTAINERD_INIT_EOF
  chmod 755 "/etc/init.d/edgelet-containerd"
 }
+# For v1.2.0-rc.1 and earlier. Later versions prepare the cgroups themselves.
 write_openrc_edgelet_cgroup_prep_init() {
  cat > "/etc/init.d/edgelet-cgroup-prep" << 'EDGELET_OPENRC_EDGELET_CGROUP_PREP_INIT_EOF'
 #!/sbin/openrc-run
@@ -961,14 +966,18 @@ install_native_init_units() {
 			echo "# systemd unit edgelet.service installed (engine=${_eng})"
 			;;
 		openrc)
-			write_openrc_edgelet_cgroup_prep_init
+			if binary_uses_one_service "$BINARY_PATH"; then
+				retire_cgroup_prep
+			else
+				write_openrc_edgelet_cgroup_prep_init
+				maybe_sudo rc-update add edgelet-cgroup-prep sysinit 2>/dev/null || true
+			fi
 			if [ "$TWO_SERVICES" = true ]; then
 				write_openrc_edgelet_init_two_services
 				write_openrc_edgelet_containerd_init
 			else
 				write_openrc_edgelet_init
 			fi
-			maybe_sudo rc-update add edgelet-cgroup-prep sysinit 2>/dev/null || true
 			apply_openrc_engine_deps "${_eng}" /etc/init.d/edgelet
 			chmod 755 /etc/init.d/edgelet
 			if [ "$TWO_SERVICES" = true ]; then

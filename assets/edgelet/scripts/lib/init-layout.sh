@@ -261,6 +261,13 @@ binary_embed_hash() {
         | head -1
 }
 
+# retire_cgroup_prep removes the boot service of earlier versions. Edgelet
+# prepares the cgroups of such hosts itself at each start.
+retire_cgroup_prep() {
+    rc-update del edgelet-cgroup-prep sysinit >/dev/null 2>&1 || true
+    rm -f /etc/init.d/edgelet-cgroup-prep
+}
+
 previous_service_dir() { echo "${SHARE_DIR}/previous-service"; }
 
 # keep_two_service_files saves the two service files that an older installer left.
@@ -334,6 +341,10 @@ start_edgelet_services() {
             if [ "$2" = edgelet ] && has_containerd_service openrc; then
                 rc-update add edgelet-containerd default 2>/dev/null || true
                 rc-service edgelet-containerd start
+            fi
+            # A rollback puts it back for a version that had it.
+            if [ -f /etc/init.d/edgelet-cgroup-prep ]; then
+                rc-update add edgelet-cgroup-prep sysinit 2>/dev/null || true
             fi
             rc-update add edgelet default 2>/dev/null || true
             rc-service edgelet start

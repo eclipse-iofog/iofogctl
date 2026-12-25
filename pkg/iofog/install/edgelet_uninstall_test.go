@@ -23,6 +23,7 @@ start_edgelet_service() { touch "$ROOT/started"; }
 sleep() { :; }
 [ -f "$ROOT/services" ] || remove_init_service() { :; }
 remove_bridge() { :; }
+kill() { echo "kill $1"; [ ! -f "$ROOT/killable" ] || rm -f "$ROOT/running"; }
 microservice_pids() { [ ! -f "$ROOT/running" ] || echo 1; }
 umount() { echo "umount $2"; [ -f "$ROOT/busy" ] || : >/proc/mounts; }
 `
@@ -161,6 +162,47 @@ func TestUninstallKeepsSocketOfContainerdService(t *testing.T) {
 		require.True(t, n.hasData())
 		require.Equal(t, bootstrap, n.exists("run/edgelet/containerd.sock"))
 		require.Equal(t, !bootstrap, n.exists("started"))
+	}
+}
+
+func TestMicroservicePids(t *testing.T) {
+	n := newUninstallNode(t)
+	const socket = "\x00-address\x00/run/edgelet/containerd.sock\x00-id\x00a\x00"
+	require.NoError(t, os.Mkdir(filepath.Join(n.dir, "proc/1"), 0o700)) // ended during the scan
+	n.write("proc/2/cmdline", "/bin/containerd-shim-runc-v2"+socket)
+	n.write("proc/3/cmdline", "grep\x00containerd-shim-runc-v2"+socket)
+	n.write("proc/4/cmdline", "containerd-shim-runc-v2\x00-address\x00/run/containerd/containerd.sock\x00")
+	n.write("proc/5/cmdline", "app\x00")
+	n.write("proc/5/mountinfo", "1 2 0:1 / / rw - overlay overlay rw,upperdir=/var/lib/edgelet-containerd/root/1/fs\n")
+	detect, _, _ := strings.Cut(embeddedScript(t, "detect_init.sh"), "\ndetect_init_system() {")
+	service := strings.ReplaceAll(detect+"\n"+embeddedScript(t, "lib/init-service.sh"), "/proc/", "./proc/")
+	cmd := exec.Command("sh", "-c", "set -e\n"+service+"\necho $(microservice_pids)") // #nosec G204 -- embedded script
+	cmd.Dir = n.dir
+	out, err := cmd.Output()
+	require.NoError(t, err)
+	require.Equal(t, "2 5\n", string(out))
+}
+
+// Edgelet v1.1.5 has no "reap-orphans --force".
+func TestUninstallStopsMicroservicesOfOldVersion(t *testing.T) {
+	requireProc(t)
+	for name, tt := range map[string]struct {
+		file   string
+		signal bool
+		done   bool
+	}{
+		"microservices end":        {"killable", true, true},
+		"microservices do not end": {"unused", true, false},
+		"containerd still runs":    {"bootstrap", false, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			n := newUninstallNode(t, "running", tt.file)
+			n.write("usr/local/bin/edgelet", "#!/bin/sh\nexit 1\n")
+			out, err := n.run("--remove-data")
+			require.Equal(t, tt.signal, strings.Contains(out, "kill -TERM"), out)
+			require.Equal(t, tt.done, err == nil, out)
+			require.Equal(t, !tt.done, n.hasData(), out)
+		})
 	}
 }
 

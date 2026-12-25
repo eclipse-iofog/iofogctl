@@ -174,9 +174,11 @@ daemon_pids() {
 # engine, and the shims that hold the containers. A container can outlive its shim.
 microservice_pids() {
     for _proc in /proc/[0-9]*; do
-        case "$(command_line "${_proc#/proc/}")" in
-            *containerd-shim*/run/edgelet/containerd.sock*) echo "${_proc#/proc/}" ;;
-        esac
+        # A process can end during the scan.
+        _line=$(command_line "${_proc#/proc/}") || continue
+        # Only the program itself, not a command that names it.
+        case "${_line%% *}" in containerd-shim-* | */containerd-shim-*) ;; *) continue ;; esac
+        case "$_line" in *\ /run/edgelet/containerd.sock\ *) echo "${_proc#/proc/}" ;; esac
     done
     # The root file system of such a container is a snapshot of the engine.
     grep -ls '^[^ ]* [^ ]* [^ ]* [^ ]* / .*dir=/var/lib/edgelet-containerd/root/' /proc/[0-9]*/mountinfo 2>/dev/null \
@@ -462,11 +464,30 @@ drain_microservices() {
         || info "Some microservices did not stop in time."
 }
 
+# kill_microservices gives the processes 10 s after SIGTERM, as Edgelet does.
+kill_microservices() {
+    # shellcheck disable=SC2046 # one argument per process
+    kill -TERM $(microservice_pids) 2>/dev/null || true
+    _waited=0
+    while [ -n "$(microservice_pids)" ] && [ "$_waited" -lt 10 ]; do
+        sleep 1
+        _waited=$((_waited + 1))
+    done
+    # shellcheck disable=SC2046
+    kill -KILL $(microservice_pids) 2>/dev/null || true
+    sleep 1
+}
+
 # stop_left_microservices is for microservices that no drain could stop.
 stop_left_microservices() {
     [ -n "$(microservice_pids)" ] || return 0
     info "Stopping microservices without containerd. Their network stays until a reboot."
-    "$BINARY_PATH" --quiet runtime reap-orphans --force || true
+    # Up to v1.1.5, this command has no --force. While containerd runs, the
+    # microservices are in use and stay.
+    if ! "$BINARY_PATH" --quiet runtime reap-orphans --force \
+        && ! pgrep -f '[e]dgelet runtime-bootstrap|[-]-edgelet-containerd-child' >/dev/null 2>&1; then
+        kill_microservices
+    fi
     if [ -n "$(microservice_pids)" ]; then
         echo "ERROR: microservices are still running, so the data was not deleted. Reboot, then run this script again." >&2
         exit 1
