@@ -4,8 +4,8 @@ go 1.27.5
 
 require (
 	github.com/briandowns/spinner v1.23.1
-	github.com/eclipse-iofog/iofog-go-sdk/v3 v3.9.6
-	github.com/eclipse-iofog/iofog-operator/v3 v3.9.6
+	github.com/eclipse-iofog/iofog-go-sdk/v3 v3.9.7-rc.1
+	github.com/eclipse-iofog/iofog-operator/v3 v3.9.7-rc.1
 	github.com/mitchellh/go-homedir v1.1.0
 	github.com/moby/moby/api v1.56.1
 	github.com/moby/moby/client v0.6.2
@@ -159,8 +159,3 @@ exclude github.com/Sirupsen/logrus v1.2.0
 exclude github.com/Sirupsen/logrus v1.1.1
 
 exclude github.com/Sirupsen/logrus v1.1.0
-
-// Temporary: these versions are not released yet.
-replace github.com/eclipse-iofog/iofog-go-sdk/v3 => github.com/Datasance/iofog-go-sdk/v3 v3.9.7-0.20261224073604-13bb3ae7824f
-
-replace github.com/eclipse-iofog/iofog-operator/v3 => github.com/Datasance/iofog-operator/v3 v3.9.7-0.20261224073944-12ee9635bc9e

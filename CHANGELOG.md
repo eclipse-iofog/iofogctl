@@ -51,7 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump **go.opentelemetry.io/otel**, **otel/metric** and **otel/trace** to **v1.47.0** (GO-2026-6974, GO-2026-6975).
 - Bump **golang.org/x/net** to **v0.64.0** (GO-2026-7051, GO-2026-7052). This also moves x/crypto to v0.60.0, x/sys to v0.50.0, x/term to v0.48.0, x/text to v0.44.0 and x/sync to v0.25.0.
 - Bump **github.com/pkg/sftp** to **v1.13.13** (GO-2026-7077).
-- Bump **iofog-go-sdk** and the **iofog-operator** module to **v3.9.6**, which carry the same Go and dependency fixes. `go.mod` replaces both with development versions until their next releases.
+- Bump **iofog-go-sdk** and the **iofog-operator** module to **v3.9.7-rc.1**, which carry the same Go and dependency fixes.
 
 ### Changed
 
@@ -59,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Host shutdown and service stop**: with an Edgelet later than v1.2.0-rc.1, a stop or restart of the `edgelet` service leaves the microservices of the embedded engine running, unless `shutdownPolicy` is `drain-all`. At a host shutdown, Edgelet stops them first, except on s6.
 - **NATS data after a control plane is deleted**: with an operator of this release, the key for the stored messages stays in the namespace together with the NATS volumes. A control plane deployed again there can read them, if it uses the same Controller database. To remove the messages, delete the PVCs `js-data-nats-<N>` and the Secret `nats-jetstream-key-<name>`, or the namespace.
 - macOS binaries now need macOS 13 or later, the minimum for programs built with Go 1.27.
-- Component image pins: operator, controller, and router **3.9.6**, NATS **2.15.4**. Edgelet binary **v1.1.5** and edgelet image **1.1.5**.
+- Component image pins: operator, controller, and router **3.9.7-rc.1**, NATS **2.15.4-1-rc.1**. Edgelet binary **v1.2.0-rc.2** and edgelet image **1.2.0-rc.2**.
 - **Homebrew**: a pre-release no longer replaces the Homebrew formula. Only a release does.
 - `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` installs golangci-lint v2.16.0 built with the current Go instead of using any golangci-lint on PATH, and `script/bootstrap.sh` installs v2.16.0 (was v2.12.2). gosec was unpinned (`@latest`).
 
