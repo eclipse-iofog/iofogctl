@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **WebAssembly shims on remote Agents**: without airgap, `deploy` of an Agent or a remote control plane with `package.wasm` finds the shims that it copied to the host. Before, it stopped with `WASM shim source missing`, because the install script looked for the files in another directory than the one they were copied to.
+- **Deploying an Agent with `package.wasm` again**: `deploy` succeeds when the Controller already manages a RuntimeClass with the same name on the node, and keeps that RuntimeClass. Before, it stopped with an error before the Agent was provisioned.
 - **Edgelet uninstall**: on OpenRC, deleting an Agent waits until its microservices have stopped, for up to 120 seconds, before it removes the files. The uninstall also stops the microservices of the embedded engine on a one-service install when `shutdownPolicy` is `leave-running`, disables `edgelet.service` when `edgelet-containerd.service` is not installed, and removes the `edgelet-cgroup-prep` service on OpenRC.
 - **Edgelet data-plane restart on OpenRC**: `rc-service edgelet-containerd restart` waits until the old data plane has drained, for up to 120 seconds (was 30). Before, the new one could start while the old one was still stopping microservices.
 - **Edgelet upgrade on procd, SysV, Upstart, s6 and runit**: the start script no longer starts a separate `runtime-bootstrap` process next to the daemon, which runs containerd itself on these systems.

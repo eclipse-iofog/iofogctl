@@ -14,6 +14,8 @@ import (
 	"github.com/eclipse-iofog/iofogctl/pkg/util"
 )
 
+const wasmManifestName = "manifest.json"
+
 type wasmManifestEntry struct {
 	Handler string `json:"handler"`
 	Src     string `json:"src"`
@@ -44,7 +46,9 @@ func wasmHandlerEnvKey(handler string) string {
 
 // PrepareWasm resolves artifacts and sets bootstrap env for install_wasm_runtimes.sh.
 // stageKey isolates operator-local staging per agent so concurrent deploys do not collide.
-func (cfg *EdgeletInstallConfig) PrepareWasm(ctx context.Context, namespace, stageKey string, freshInstall bool) error {
+// remoteDir is the directory on a remote host that the staged files are copied to. It is
+// empty when the install script runs on this machine.
+func (cfg *EdgeletInstallConfig) PrepareWasm(ctx context.Context, namespace, stageKey, remoteDir string, freshInstall bool) error {
 	if cfg.wasmEnv != "" {
 		return nil
 	}
@@ -80,16 +84,20 @@ func (cfg *EdgeletInstallConfig) PrepareWasm(ctx context.Context, namespace, sta
 		if err := copyWasmStageBinary(item.LocalPath, destPath); err != nil {
 			return fmt.Errorf("stage WASM shim %s: %w", item.Handler, err)
 		}
+		src := destPath
+		if remoteDir != "" {
+			src = util.JoinAgentPath(remoteDir, destName)
+		}
 		entries = append(entries, wasmManifestEntry{
 			Handler: item.Handler,
-			Src:     destPath,
+			Src:     src,
 			Name:    destName,
 		})
 	}
 	if err := pruneWasmStageDir(stageDir, keep); err != nil {
 		return err
 	}
-	return cfg.applyWasmManifest(entries, staged, freshInstall, stageDir)
+	return cfg.applyWasmManifest(entries, staged, freshInstall, stageDir, remoteDir)
 }
 
 // SetWasmStaged configures bootstrap env from pre-staged binaries (local or remote airgap paths).
@@ -120,10 +128,10 @@ func (cfg *EdgeletInstallConfig) SetWasmStaged(staged []wasm.StagedBinary, fresh
 			Name:    item.CanonicalName,
 		})
 	}
-	return cfg.applyWasmManifest(entries, staged, freshInstall, "")
+	return cfg.applyWasmManifest(entries, staged, freshInstall, "", "")
 }
 
-func (cfg *EdgeletInstallConfig) applyWasmManifest(entries []wasmManifestEntry, staged []wasm.StagedBinary, freshInstall bool, stageDir string) error {
+func (cfg *EdgeletInstallConfig) applyWasmManifest(entries []wasmManifestEntry, staged []wasm.StagedBinary, freshInstall bool, stageDir, remoteDir string) error {
 	handlers := make([]string, 0, len(entries))
 	anyChanged := false
 	for i, entry := range entries {
@@ -140,13 +148,16 @@ func (cfg *EdgeletInstallConfig) applyWasmManifest(entries []wasmManifestEntry, 
 	}
 	if stageDir != "" {
 		cfg.wasmLocalStageDir = stageDir
-		manifestPath := filepath.Join(stageDir, "manifest.json")
+		manifestPath := filepath.Join(stageDir, wasmManifestName)
 		manifestData, err := json.Marshal(entries)
 		if err != nil {
 			return err
 		}
 		if err := os.WriteFile(manifestPath, manifestData, util.FilePerm); err != nil {
 			return err
+		}
+		if remoteDir != "" {
+			manifestPath = util.JoinAgentPath(remoteDir, wasmManifestName)
 		}
 		parts = append(parts, fmt.Sprintf("EDGELET_WASM_MANIFEST=%s", manifestPath))
 	}
@@ -187,7 +198,7 @@ func pruneWasmStageDir(stageDir string, keep map[string]struct{}) error {
 			continue
 		}
 		name := entry.Name()
-		if name == "manifest.json" {
+		if name == wasmManifestName {
 			continue
 		}
 		if _, ok := keep[name]; ok {

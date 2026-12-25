@@ -2,6 +2,7 @@ package install
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/eclipse-iofog/iofogctl/pkg/iofog/install/wasm"
 	"github.com/eclipse-iofog/iofogctl/pkg/util"
@@ -10,6 +11,14 @@ import (
 type deployManifestWriter func(data []byte, prefix string) (path string, cleanup func(), err error)
 
 type deployManifestApplier func(manifestPath string) error
+
+// managedRuntimeClassMessage is part of the error that Edgelet returns when the
+// Controller has already sent a RuntimeClass with the same name to the node.
+const managedRuntimeClassMessage = "controller-managed runtime class occupies that name"
+
+func isManagedRuntimeClassError(err error) bool {
+	return err != nil && strings.Contains(err.Error(), managedRuntimeClassMessage)
+}
 
 func deployWasmRuntimeClasses(hostName string, cfg EdgeletInstallConfig, write deployManifestWriter, deploy deployManifestApplier) error {
 	if !wasm.ShouldInstallWasm(cfg.wasmScope()) {
@@ -33,11 +42,15 @@ func deployWasmRuntimeClasses(hostName string, cfg EdgeletInstallConfig, write d
 			return fmt.Errorf("write RuntimeClass manifest for %s: %w", handler, err)
 		}
 
-		if err := deploy(path); err != nil {
-			cleanup()
+		err = deploy(path)
+		cleanup()
+		if isManagedRuntimeClassError(err) {
+			util.PrintInfo(fmt.Sprintf("RuntimeClass %s on %s is managed by the Controller; keeping it", handler, hostName))
+			continue
+		}
+		if err != nil {
 			return fmt.Errorf("deploy RuntimeClass %q on %s: %w", handler, hostName, err)
 		}
-		cleanup()
 
 		util.PrintInfo(fmt.Sprintf("RuntimeClass %s deployed on %s", handler, hostName))
 	}

@@ -1,6 +1,7 @@
 package install
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -44,6 +45,50 @@ func TestDeployWasmRuntimeClassesDeploysEachHandler(t *testing.T) {
 	}
 	if deployed[1] != "/tmp/runtimeclass-spin.yaml" {
 		t.Fatalf("second deploy path = %q", deployed[1])
+	}
+}
+
+func TestDeployWasmRuntimeClassesFromController(t *testing.T) {
+	// The errors as they arrive over SSH and from a local command.
+	managed := "\x1b[38;5;1m✘ cannot apply a local RuntimeClass named \"edgelet-wasmtime\" while a controller-managed runtime class occupies that name\x1b[0m\n"
+	tests := []struct {
+		name    string
+		err     error
+		wantErr bool
+		want    int
+	}{
+		{"controller manages the name, SSH", errors.New("Error during SSH Session\n" + managed + "Process exited with status 5"), false, 2},
+		{"controller manages the name, local", errors.New(managed), false, 2},
+		{"another error", errors.New("runtimeclass is supported only when containerEngine=edgelet"), true, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := EdgeletInstallConfig{
+				HostOS:          "linux",
+				ContainerEngine: "edgelet",
+				DeploymentType:  "native",
+				Wasm:            map[string]wasm.Pack{"edgelet-wasmtime": {}, "spin": {}},
+			}
+			deployed, cleaned := 0, 0
+			err := deployWasmRuntimeClasses("edge-1", cfg,
+				func(_ []byte, prefix string) (string, func(), error) {
+					return "/tmp/" + prefix + ".yaml", func() { cleaned++ }, nil
+				},
+				func(path string) error {
+					deployed++
+					if strings.Contains(path, "edgelet-wasmtime") {
+						return tt.err
+					}
+					return nil
+				},
+			)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, tt.wantErr)
+			}
+			if deployed != tt.want || cleaned != tt.want {
+				t.Fatalf("deployed %d and cleaned up %d manifests, want %d", deployed, cleaned, tt.want)
+			}
+		})
 	}
 }
 
