@@ -24,8 +24,6 @@ Required 135, optional 1, excluded 207.
 | --- | --- | --- | --- |
 | dario.cat/mergo | v1.0.2 | BSD-3-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/BurntSushi/toml | v1.6.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/Datasance/iofog-go-sdk/v3 | v3.9.7-0.20261224073604-13bb3ae7824f | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/Datasance/iofog-operator/v3 | v3.9.7-0.20261224073944-12ee9635bc9e | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/Microsoft/go-winio | v0.6.3-0.20260930231756-f19d9717deb0 | MIT | windows-amd64 |
 | github.com/ProtonMail/go-crypto | v1.5.2 | BSD-3-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/VividCortex/ewma | v1.2.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
@@ -48,6 +46,8 @@ Required 135, optional 1, excluded 207.
 | github.com/docker/docker-credential-helpers | v0.9.10 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/docker/go-connections | v0.8.2 | Apache-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/docker/go-units | v0.5.0 | Apache-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/eclipse-iofog/iofog-go-sdk/v3 | v3.9.7-rc.1 | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/eclipse-iofog/iofog-operator/v3 | v3.9.7-rc.1 | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/emicklei/go-restful/v3 | v3.11.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/evanphx/json-patch/v5 | v5.9.11 | BSD-3-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/fatih/color | v1.19.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
