@@ -4,7 +4,7 @@ metadata:
   name: local-edge
 spec:
   package:
-    version: "1.1.0"
+    version: "v1.1.5"
   config:
     description: Local edgelet on dev machine
     arch: amd64

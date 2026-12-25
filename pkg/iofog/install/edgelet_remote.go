@@ -2,6 +2,7 @@ package install
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -20,11 +21,8 @@ var remoteEdgeletRunHook func(agent *RemoteEdgelet, cmds []command) error
 // remoteEdgeletInstallFileHook is set by tests to mock remote config/cert writes.
 var remoteEdgeletInstallFileHook func(agent *RemoteEdgelet, destPath string, content []byte, perm string) error
 
-// remoteEngineActiveHook is set by tests to mock embedded engine detection.
-var remoteEngineActiveHook func(agent *RemoteEdgelet) bool
-
-// readInstalledVersionRemoteHook is set by tests to mock install receipt reads.
-var readInstalledVersionRemoteHook func(agent *RemoteEdgelet) string
+// remoteQueryHook is set by tests to answer the commands that read the state of the host.
+var remoteQueryHook func(cmd string) (string, error)
 
 // RemoteEdgelet installs edgelet on a remote host over SSH using layered scripts.
 type RemoteEdgelet struct {
@@ -106,12 +104,16 @@ func (agent *RemoteEdgelet) CustomizeProcedures(dir string, procs *EdgeletProced
 	if procs.Install.Name == "" {
 		procs.Install = agent.procs.Install
 		for _, script := range []string{
+			pkg.edgeletScriptDetectInit,
 			pkg.edgeletScriptInstall,
 			pkg.edgeletScriptInstallWasmRuntimes,
 			pkg.edgeletScriptInstallContainer,
 			pkg.edgeletScriptInstallInitUnits,
 			pkg.edgeletScriptStartEdgelet,
 			pkg.edgeletScriptConfigureContainerEdgelet,
+			pkg.edgeletScriptProbeContainerdReady,
+			pkg.edgeletScriptProbeEdgeletReady,
+			pkg.edgeletScriptRestartContainerd,
 			pkg.edgeletScriptWaitEdgeletReady,
 			pkg.edgeletScriptBundled,
 		} {
@@ -228,32 +230,26 @@ func (agent *RemoteEdgelet) detectAndSetHostOS() error {
 }
 
 func (agent *RemoteEdgelet) refreshRedeployState() error {
-	active := agent.remoteEngineActive()
-	version := ""
-	if active {
-		version = agent.readInstalledVersionRemote()
+	if err := agent.cfg.detectRedeployState(agent.query, "sudo "); err != nil {
+		return err
 	}
-	agent.cfg.SetRedeployState(active, version)
 	return agent.procs.setInstallArgs(agent.cfg)
 }
 
-func (agent *RemoteEdgelet) readInstalledVersionRemote() string {
-	if readInstalledVersionRemoteHook != nil {
-		return readInstalledVersionRemoteHook(agent)
+// query runs a command that reads the state of the host.
+func (agent *RemoteEdgelet) query(cmd string) (string, error) {
+	if remoteQueryHook != nil {
+		return remoteQueryHook(cmd)
 	}
 	if remoteEdgeletRunHook != nil {
-		return ""
+		return "", errors.New("no host")
 	}
 	if err := agent.ssh.Connect(); err != nil {
-		return ""
+		return "", err
 	}
 	defer util.Log(agent.ssh.Disconnect)
-
-	out, err := agent.ssh.Run(installedEdgeletVersionShell())
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(out.String())
+	out, err := agent.ssh.Run(cmd)
+	return out.String(), err
 }
 
 func (agent *RemoteEdgelet) PrepareWasm(ctx context.Context, namespace string) error {
@@ -282,30 +278,6 @@ func (agent *RemoteEdgelet) SetWasmStaged(staged []wasm.StagedBinary) error {
 	}
 	freshInstall := !agent.cfg.engineActive
 	return agent.cfg.SetWasmStaged(staged, freshInstall, true)
-}
-
-func (agent *RemoteEdgelet) remoteEngineActive() bool {
-	if remoteEngineActiveHook != nil {
-		return remoteEngineActiveHook(agent)
-	}
-	if remoteEdgeletRunHook != nil {
-		return false
-	}
-	engine := agent.cfg.containerEngine()
-	if err := agent.ssh.Connect(); err != nil {
-		return false
-	}
-	defer util.Log(agent.ssh.Disconnect)
-	switch engine {
-	case "edgelet":
-		ready, _ := agent.remoteContainerdReady()
-		return ready
-	case "docker":
-		_, err := agent.ssh.Run("docker ps >/dev/null 2>&1")
-		return err == nil
-	default:
-		return false
-	}
 }
 
 func (agent *RemoteEdgelet) copyWasmStagingToRemote() error {
@@ -346,6 +318,12 @@ func (agent *RemoteEdgelet) copyWasmStagingToRemote() error {
 	return nil
 }
 
+// remoteInstallCommand puts a file in place in one step. Not every host has the
+// install command.
+func remoteInstallCommand(perm, src, dest string) string {
+	return fmt.Sprintf("sudo rm -f %[3]s.new && sudo cp %[2]s %[3]s.new && sudo chmod %[1]s %[3]s.new && sudo mv -f %[3]s.new %[3]s", perm, src, dest)
+}
+
 func (agent *RemoteEdgelet) copyWasmFileToRemote(localPath, remoteDir, remoteName string) error {
 	content, err := util.ReadValidatedFile(localPath)
 	if err != nil {
@@ -357,7 +335,7 @@ func (agent *RemoteEdgelet) copyWasmFileToRemote(localPath, remoteDir, remoteNam
 		return err
 	}
 	destPath := util.JoinAgentPath(remoteDir, remoteName)
-	installCmd := fmt.Sprintf("sudo install -m 755 %s/%s %s", remoteEdgeletManifestDir, tmpName, destPath)
+	installCmd := remoteInstallCommand("755", remoteEdgeletManifestDir+"/"+tmpName, destPath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}
@@ -474,7 +452,7 @@ func (agent *RemoteEdgelet) installRemoteFileIfMissing(destPath string, content 
 	if err := agent.ssh.CopyTo(reader, "/tmp", tmpName, "0644", int64(len(content))); err != nil {
 		return err
 	}
-	installCmd := fmt.Sprintf("sudo install -m %s /tmp/%s %s", perm, tmpName, destPath)
+	installCmd := remoteInstallCommand(perm, "/tmp/"+tmpName, destPath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}
@@ -547,7 +525,7 @@ func (agent *RemoteEdgelet) copyLocalFileToRemote(localPath, remotePath string) 
 	if err := agent.ssh.CopyTo(reader, remoteEdgeletManifestDir, tmpName, "0644", int64(len(content))); err != nil {
 		return err
 	}
-	installCmd := fmt.Sprintf("sudo install -m 644 %s/%s %s", remoteEdgeletManifestDir, tmpName, remotePath)
+	installCmd := remoteInstallCommand("644", remoteEdgeletManifestDir+"/"+tmpName, remotePath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}
@@ -666,7 +644,7 @@ func (agent *RemoteEdgelet) installRemoteScript(stageDir, relPath, content strin
 	if err := agent.ssh.CopyTo(reader, "/tmp", tmpName, "0644", int64(len(content))); err != nil {
 		return err
 	}
-	installCmd := fmt.Sprintf("sudo install -m 755 /tmp/%s %s", tmpName, destPath)
+	installCmd := remoteInstallCommand("755", "/tmp/"+tmpName, destPath)
 	if _, err := agent.ssh.Run(installCmd); err != nil {
 		return err
 	}

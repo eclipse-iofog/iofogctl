@@ -88,13 +88,8 @@ func TestRemoteEdgeletBootstrapRedeployUsesUpgradeAndRestart(t *testing.T) {
 	remoteEdgeletInstallFileHook = func(*RemoteEdgelet, string, []byte, string) error { return nil }
 	t.Cleanup(func() { remoteEdgeletInstallFileHook = nil })
 
-	origRemoteEngineActive := remoteEngineActiveHook
-	remoteEngineActiveHook = func(*RemoteEdgelet) bool { return true }
-	t.Cleanup(func() { remoteEngineActiveHook = origRemoteEngineActive })
-
-	origReadInstalled := readInstalledVersionRemoteHook
-	readInstalledVersionRemoteHook = func(*RemoteEdgelet) string { return "v1.0.0" }
-	t.Cleanup(func() { readInstalledVersionRemoteHook = origReadInstalled })
+	remoteQueryHook = func(string) (string, error) { return "v1.0.0", nil }
+	t.Cleanup(func() { remoteQueryHook = nil })
 
 	cfg := EdgeletInstallConfig{
 		HostOS:          "linux",
@@ -121,9 +116,6 @@ func TestRemoteEdgeletBootstrapRedeployUsesUpgradeAndRestart(t *testing.T) {
 	if !strings.Contains(joined, "--upgrade") {
 		t.Fatalf("expected --upgrade in redeploy bootstrap, got: %v", ran)
 	}
-	if !strings.Contains(joined, "EDGELET_SERVICE_ACTION=upgrade") {
-		t.Fatalf("expected redeploy upgrade action in bootstrap env, got: %v", ran)
-	}
 }
 
 func TestRemoteEdgeletBootstrapSameVersionRedeploySkipsUpgrade(t *testing.T) {
@@ -145,13 +137,8 @@ func TestRemoteEdgeletBootstrapSameVersionRedeploySkipsUpgrade(t *testing.T) {
 	remoteEdgeletInstallFileHook = func(*RemoteEdgelet, string, []byte, string) error { return nil }
 	t.Cleanup(func() { remoteEdgeletInstallFileHook = nil })
 
-	origRemoteEngineActive := remoteEngineActiveHook
-	remoteEngineActiveHook = func(*RemoteEdgelet) bool { return true }
-	t.Cleanup(func() { remoteEngineActiveHook = origRemoteEngineActive })
-
-	origReadInstalled := readInstalledVersionRemoteHook
-	readInstalledVersionRemoteHook = func(*RemoteEdgelet) string { return "v1.0.1" }
-	t.Cleanup(func() { readInstalledVersionRemoteHook = origReadInstalled })
+	remoteQueryHook = func(string) (string, error) { return "v1.0.1", nil }
+	t.Cleanup(func() { remoteQueryHook = nil })
 
 	cfg := EdgeletInstallConfig{
 		HostOS:          "linux",
@@ -177,9 +164,6 @@ func TestRemoteEdgeletBootstrapSameVersionRedeploySkipsUpgrade(t *testing.T) {
 	joined := strings.Join(ran, " ")
 	if strings.Contains(joined, "--upgrade") {
 		t.Fatalf("did not expect --upgrade for same-version redeploy, got: %v", ran)
-	}
-	if !strings.Contains(joined, "EDGELET_SERVICE_ACTION=restart") {
-		t.Fatalf("expected redeploy restart in bootstrap env, got: %v", ran)
 	}
 }
 

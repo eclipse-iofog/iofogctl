@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
 	"github.com/eclipse-iofog/iofogctl/pkg/util"
 )
 
@@ -108,6 +110,17 @@ func TestCustomizeEdgeletProceduresPartial(t *testing.T) {
 	}
 	if len(procs.scriptNames) < len(edgeletScriptNames()) {
 		t.Fatalf("expected embedded defaults to be appended, got %v", procs.scriptNames)
+	}
+}
+
+// The libraries need the other scripts of the same release.
+func TestDefaultInstallStagesEveryScript(t *testing.T) {
+	for _, agent := range []interface {
+		CustomizeProcedures(string, *EdgeletProcedures) error
+	}{&RemoteEdgelet{dir: EdgeletScriptStageDir}, &LocalEdgelet{dir: EdgeletScriptStageDir}} {
+		procs := EdgeletProcedures{}
+		require.NoError(t, agent.CustomizeProcedures(t.TempDir(), &procs))
+		require.ElementsMatch(t, edgeletScriptNames(), procs.scriptNames)
 	}
 }
 

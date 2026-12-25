@@ -49,8 +49,6 @@ spec:
     nats:
       type: LoadBalancer
       externalTrafficPolicy: Local
-    natsServer:
-      type: ClusterIP
   ingresses:
     controller:
       host: controller.example.com

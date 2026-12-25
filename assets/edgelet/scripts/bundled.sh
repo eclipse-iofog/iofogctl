@@ -24,7 +24,7 @@ _publish() {
 	_src="$1"
 	_name="$2"
 	[ -f "$_src" ] || return 0
-	maybe_sudo install -m 755 "$_src" "$_share/$_name"
+	install_file 755 "$_src" "$_share/$_name"
 }
 
 for _script in \
@@ -61,8 +61,9 @@ if [ -n "${EDGELET_GITHUB_REPO:-}" ]; then
 	esac
 	_flavor_tmp=$(mktemp)
 	printf 'EDGELET_GITHUB_REPO=%s\n' "$EDGELET_GITHUB_REPO" > "$_flavor_tmp"
-	maybe_sudo install -m 644 "$_flavor_tmp" "$_share/flavor.env"
+	install_file 644 "$_flavor_tmp" "$_share/flavor.env"
 	rm -f "$_flavor_tmp"
+	pin_install_repo "$_share/install.sh" "$EDGELET_GITHUB_REPO"
 	info "Pinned EDGELET_GITHUB_REPO=${EDGELET_GITHUB_REPO}"
 fi
 

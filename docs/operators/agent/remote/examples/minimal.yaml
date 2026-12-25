@@ -9,7 +9,7 @@ spec:
     keyFile: ~/.ssh/id_rsa
     port: 22
   package:
-    version: "1.1.0"
+    version: "v1.1.5"
   config:
     description: Production edge node
     host: 10.0.0.50

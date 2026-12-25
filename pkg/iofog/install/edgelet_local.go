@@ -83,12 +83,16 @@ func (agent *LocalEdgelet) CustomizeProcedures(dir string, procs *EdgeletProcedu
 	if procs.Install.Name == "" {
 		procs.Install = agent.procs.Install
 		for _, script := range []string{
+			pkg.edgeletScriptDetectInit,
 			pkg.edgeletScriptInstall,
 			pkg.edgeletScriptInstallWasmRuntimes,
 			pkg.edgeletScriptInstallContainer,
 			pkg.edgeletScriptInstallInitUnits,
 			pkg.edgeletScriptStartEdgelet,
 			pkg.edgeletScriptConfigureContainerEdgelet,
+			pkg.edgeletScriptProbeContainerdReady,
+			pkg.edgeletScriptProbeEdgeletReady,
+			pkg.edgeletScriptRestartContainerd,
 			pkg.edgeletScriptWaitEdgeletReady,
 			pkg.edgeletScriptBundled,
 		} {
@@ -211,9 +215,6 @@ func (agent *LocalEdgelet) Bootstrap() error {
 		}
 	}
 	if err := agent.restartDeferredWasmEngine(); err != nil {
-		return err
-	}
-	if err := agent.finalizeDeferredWasmEngine(); err != nil {
 		return err
 	}
 	if ShouldMaterializeEdgeletRuntime(agent.cfg) {

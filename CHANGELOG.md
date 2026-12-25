@@ -9,7 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Release SBOM files**: GoReleaser attaches `<cli>_<version>.cdx.json`, `<cli>_<version>.spdx.json` and `LICENSE-3RD-PARTY.md` from license-gen to each GitHub release.
 - **SBOM**: `make sbom` writes `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) from `sbom.json` with license-gen v1.0.1. CI runs `make sbom-check`, which fails when the files are stale.
+- **Second control plane in a namespace**: `deploy` of a Kubernetes control plane stops at once, before it changes the operator, when the namespace already has another ControlPlane, for example from a Helm install. When the operator refuses the ControlPlane (condition `conflict`), `deploy` shows the operator's reason instead of waiting for 10 minutes.
+- **Edgelet upgrade without stopping microservices**: when the installed and the new Edgelet can both hand microservices over (`workload handover: yes` in `edgelet version --verbose`), the install scripts replace the embedded runtime while microservices keep running. The same applies to a rollback. An upgrade from an earlier Edgelet still drains the node first.
+- **`install.sh --drain`**: stops all microservices of the embedded engine before the Edgelet binary is replaced.
+
+### Fixed
+
+- **Edgelet uninstall**: on OpenRC, deleting an Agent waits until its microservices have stopped, for up to 120 seconds, before it removes the files. The uninstall also stops the microservices of the embedded engine on a one-service install when `shutdownPolicy` is `leave-running`, disables `edgelet.service` when `edgelet-containerd.service` is not installed, and removes the `edgelet-cgroup-prep` service on OpenRC.
+- **Edgelet data-plane restart on OpenRC**: `rc-service edgelet-containerd restart` waits until the old data plane has drained, for up to 120 seconds (was 30). Before, the new one could start while the old one was still stopping microservices.
+- **Edgelet upgrade on procd, SysV, Upstart, s6 and runit**: the start script no longer starts a separate `runtime-bootstrap` process next to the daemon, which runs containerd itself on these systems.
+- **Edgelet download repository**: the CLI writes its release repository into `/usr/share/edgelet/install.sh` on the node. A newer Edgelet replaces that script with its own and keeps only this line. Without it, upgrades started by the Controller would download from the default repository.
+- **Container engine in an Agent upgrade**: an upgrade from the Controller keeps the container engine of the node. Before, the scripts assumed the embedded engine. On a Docker or Podman node the upgrade then stopped with `Data-plane drain did not verify; binary was not replaced`, and the node kept its version. A rollback now also follows an engine that was changed after the install. If an earlier release deployed a Docker or Podman Agent, deploy it again with this release before you upgrade it from the Controller.
+- **Edgelet version on Docker and Podman**: a rollback or a downgrade to Edgelet v1.1.5 or earlier starts the runtime of that version. Before, the daemon kept running the runtime of the other version, although `edgelet version` showed the right one.
+- **Agent deploy on Alpine and other OpenRC systems**: `deploy` sees that Edgelet is ready. Before, it waited until its limit of 600 seconds, although Edgelet was running. This also applies to `deploymentType: container`.
+- **New Edgelet version on Docker and Podman nodes**: `deploy` of an existing Agent restarts Edgelet, so that the new version runs. Before, `deploy` could report success while the old process kept running. This happened with Podman, and with Docker when the SSH user needs `sudo` for `docker`. These deploys now also keep a copy of the earlier version for a rollback. If an earlier release deployed a new version to such a node, deploy the Agent again or restart Edgelet.
+- **New image for `deploymentType: container`**: `deploy` restarts the Edgelet container with the new image and settings. Before, a running container stayed as it was. On macOS and Windows, the container is replaced when its image has changed.
+- **Edgelet as a native process on macOS**: `deploy` restarts a running Edgelet, so that it uses the new version.
+- **Embedded engine after a reboot**: `deploy` of a new version sees that the engine runs, also when the node has emptied `/tmp`. Before, it replaced Edgelet without the upgrade steps, and the old engine kept running.
+- **Edgelet upgrade with `/tmp` mounted `noexec`**: the install script unpacks the new binary under `/var/lib/edgelet`, because it runs the new binary once before it replaces the old one.
+- **Deploy of an Edgelet version that is already installed**: `deploy` no longer replaces the binary when `sudo` on the node does not look in `/usr/local/bin`.
+- **After an Edgelet upgrade that failed halfway**: running the upgrade again keeps the earlier version as the rollback target. Deploying the earlier version puts its binary back. Before, `deploy` reported success and the newer binary stayed.
+- **Edgelet v1.1.5 with Docker or Podman on OpenRC**: `deploy` no longer installs `edgelet-containerd` on these nodes. Edgelet waited for it and did not start.
+- **Init systems other than systemd and OpenRC**: Edgelet now starts on s6, on BusyBox init and on OpenWrt, where `deploy` failed or ended without a running service. On SysV init, Edgelet starts again after a crash. On OpenWrt there is no limit on restarts after crashes any more, and `deploy` of a new node stops when `/var/lib/edgelet` is in memory. The scripts now use the init system that runs, not one that is only installed. `deploy` ends with an error when Edgelet does not run 15 seconds after its start.
+- **Agents with a `scripts` section**: with the default install script, `deploy` also puts its own `detect_init.sh`, probe and restart scripts on the node. Before, they were missing unless `dir` had a copy.
+- **Cgroups on OpenRC**: Edgelet's services now start OpenRC's `cgroups` service first. On Alpine, where nothing else starts it, Edgelet ended with `cgroup mode could not be detected`. With an Edgelet later than v1.2.0-rc.1, `deploy` removes the boot service `edgelet-cgroup-prep`, because Edgelet prepares the cgroups of LXC and OrbStack machines itself at each start. Earlier versions keep it, also after a rollback.
+- **Uninstall of Edgelet v1.1.5 after a containerd crash**: the uninstall also stops microservices that containerd no longer knows. It stops only processes of Edgelet's own containers, and none while containerd still runs.
+- **Network restart on OpenRC**: with an Edgelet later than v1.2.0-rc.1, a restart of the network service no longer restarts Edgelet.
+- **Deleting or detaching an Agent**: the uninstall also removes the network of the microservices, the bridge `edgelet0` and the shell completion file. Before, network interfaces stayed until the next reboot. Microservices that kept running after a stop of the service are stopped too. Before, they went on after the uninstall, and their data was deleted. All services that an earlier release left are removed, not only the first one found. When Edgelet or a microservice cannot be stopped, or something below the data directories stays mounted, the uninstall deletes no data. `delete` then shows the error and still removes the Agent from the namespace; finish on the host with `sudo sh /usr/share/edgelet/uninstall.sh --remove-data`. A disk mounted at `/var/lib/edgelet` or `/var/lib/edgelet-containerd` is emptied and stays mounted.
+- **Download check**: the install script checks a downloaded Edgelet binary against the `SHA256SUMS` of its release. Before, it checked only when a checksum was given, and `--checksum-path` accepted any file whose name was in the list. A rollback that has to download the earlier version checks it against the checksum recorded at its installation. Without a version, the script accepts only a release of Edgelet, not of another product in the same repository.
+
+### Deprecated
+
+- **`spec.services.natsServer`** in the Kubernetes control plane YAML is accepted and has no effect with an operator of this release. The NATS client port 4222 is on the `nats` Service, with TLS.
 
 ### Security
 
@@ -18,12 +51,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump **go.opentelemetry.io/otel**, **otel/metric** and **otel/trace** to **v1.47.0** (GO-2026-6974, GO-2026-6975).
 - Bump **golang.org/x/net** to **v0.64.0** (GO-2026-7051, GO-2026-7052). This also moves x/crypto to v0.60.0, x/sys to v0.50.0, x/term to v0.48.0, x/text to v0.44.0 and x/sync to v0.25.0.
 - Bump **github.com/pkg/sftp** to **v1.13.13** (GO-2026-7077).
-- Bump **iofog-go-sdk** and the **iofog-operator** module to **v3.9.6**, which carry the same Go and dependency fixes.
+- Bump **iofog-go-sdk** and the **iofog-operator** module to **v3.9.7-rc.1**, which carry the same Go and dependency fixes.
 
 ### Changed
 
+- **One Edgelet service on systemd and OpenRC**: with an Edgelet later than **v1.2.0-rc.1**, `deploy` installs only the `edgelet` service, which runs the embedded containerd. `deploy` stops and removes `edgelet-containerd`. From v1.2.0-rc.1, microservices keep running during this change. From v1.1.5 and earlier, they stop and start once. Settings that you added to `edgelet-containerd`, for example a proxy, must be moved to `edgelet`; the install script prints a warning when it finds them. Edgelet v1.2.0-rc.1 and earlier still get two services, also after a rollback.
+- **Host shutdown and service stop**: with an Edgelet later than v1.2.0-rc.1, a stop or restart of the `edgelet` service leaves the microservices of the embedded engine running, unless `shutdownPolicy` is `drain-all`. At a host shutdown, Edgelet stops them first, except on s6.
+- **NATS data after a control plane is deleted**: with an operator of this release, the key for the stored messages stays in the namespace together with the NATS volumes. A control plane deployed again there can read them, if it uses the same Controller database. To remove the messages, delete the PVCs `js-data-nats-<N>` and the Secret `nats-jetstream-key-<name>`, or the namespace.
 - macOS binaries now need macOS 13 or later, the minimum for programs built with Go 1.27.
-- Component image pins: operator, controller, and router **3.9.6**, NATS **2.15.4**. Edgelet binary **v1.1.5** and edgelet image **1.1.5**.
+- Component image pins: operator, controller, and router **3.9.7-rc.1**, NATS **2.15.4-1-rc.1**. Edgelet binary **v1.2.0-rc.2** and edgelet image **1.2.0-rc.2**.
+- **Homebrew**: a pre-release no longer replaces the Homebrew formula. Only a release does.
+- `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` installs golangci-lint v2.16.0 built with the current Go instead of using any golangci-lint on PATH, and `script/bootstrap.sh` installs v2.16.0 (was v2.12.2). gosec was unpinned (`@latest`).
 
 ## [v3.9.5] - 16-12-2026
 

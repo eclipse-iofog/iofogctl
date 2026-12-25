@@ -53,10 +53,10 @@ github.com/docker/go-connections v0.8.2 h1:9d9DEokx5W7qlr0shkFXIxEA7+TTD+llwzcyk
 github.com/docker/go-connections v0.8.2/go.mod h1:no1qkHdjq7kLMGUXYAduOhYPSJxxvgWBh7ogVvptn3Q=
 github.com/docker/go-units v0.5.0 h1:69rxXcBk27SvSaaxTtLh/8llcHD8vYHT7WSdRZ/jvr4=
 github.com/docker/go-units v0.5.0/go.mod h1:fgPhTUdO+D/Jk86RDLlptpiXQzgHJF7gydDDbaIK4Dk=
-github.com/eclipse-iofog/iofog-go-sdk/v3 v3.9.6 h1:PgHthIj24c1LptwKkDw2bdgyIjiM035UpDNGHhdem2o=
-github.com/eclipse-iofog/iofog-go-sdk/v3 v3.9.6/go.mod h1:I919NbKyGacqz21cv4czETujqQq1yTsac3AlduuufP8=
-github.com/eclipse-iofog/iofog-operator/v3 v3.9.6 h1:JGygxBhF9/4xnP+JNuAgfjNwlLqsVEX0lOjT/vzAlWc=
-github.com/eclipse-iofog/iofog-operator/v3 v3.9.6/go.mod h1:AY0nWPmtSlW67TeJlwr8K6x+YzzpEEjsXbGqHzRJsL8=
+github.com/eclipse-iofog/iofog-go-sdk/v3 v3.9.7-rc.1 h1:ZLCXE1+1vVF4PneqHFvE+bCujLkA8EmgdKi9PTufz+I=
+github.com/eclipse-iofog/iofog-go-sdk/v3 v3.9.7-rc.1/go.mod h1:I919NbKyGacqz21cv4czETujqQq1yTsac3AlduuufP8=
+github.com/eclipse-iofog/iofog-operator/v3 v3.9.7-rc.1 h1:5KpgLSkiQcgGaVZ2A3tc2vr06TbVOlK33f6MHA8yEs8=
+github.com/eclipse-iofog/iofog-operator/v3 v3.9.7-rc.1/go.mod h1:0hs0m6tpb4H/YjccaBztBdPXoTFHUmY12g9eQj5qbR0=
 github.com/emicklei/go-restful/v3 v3.11.0 h1:rAQeMHw1c7zTmncogyy8VvRZwtkmkZ4FxERmMY4rD+g=
 github.com/emicklei/go-restful/v3 v3.11.0/go.mod h1:6n3XBCmQQb25CM2LCACGz8ukIrRry+4bhvbpWn3mrbc=
 github.com/evanphx/json-patch/v5 v5.9.11 h1:/8HVnzMq13/3x9TPvjG08wUGqBTmZBsCWzjTM0wiaDU=

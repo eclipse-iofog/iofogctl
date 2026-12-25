@@ -103,7 +103,7 @@ When no custom `scripts` block is present (or entrypoints are omitted—see [Cus
 
 | # | Step | Script or Go | Purpose | Platform / skip notes |
 |---|------|--------------|---------|------------------------|
-| 0 | Stage scripts | Go | Write bundle to `/tmp/edgelet-scripts` | Remote: SCP + `install -m 755`; local: `os.WriteFile` |
+| 0 | Stage scripts | Go | Write bundle to `/tmp/edgelet-scripts` | Remote: SCP, then a move into place with mode 755; local: `os.WriteFile` |
 | 0b | Prepare WASM | Go `PrepareWasm` | Resolve/extract shim binaries, set env | Skipped unless [WASM scope](#wasm-runtime-scope) allows |
 | 1 | Prerequisites | `check_prereqs.sh` | Remote: passwordless sudo probe | **Local:** exits 0 immediately (`LOCAL_INSTALL=1`) |
 | 2 | Detect init | `detect_init.sh` | OS, arch, init system (systemd, openrc, …) | Always runs |
@@ -184,8 +184,8 @@ All scripts live under `assets/edgelet/scripts/` and are embedded at CLI build t
 | `install.sh` | Downloads/installs edgelet binary, directories, receipt; supports airgap, upgrade, rollback flags |
 | `install_container.sh` | Pulls/prepares containerized edgelet; desktop vs linux host branches |
 | `install_wasm_runtimes.sh` | Installs Go-staged WASM shims; gated by `EDGELET_WASM_INSTALL=1` |
-| `install_init_units.sh` | Writes systemd/openrc/procd units for native and container deployments |
-| `start_edgelet.sh` | Starts or restarts edgelet daemon or container unit |
+| `install_init_units.sh` | Writes the service files: systemd, OpenRC, procd, SysV init, BusyBox init, Upstart, runit or s6 for native deployments; systemd or OpenRC for container deployments |
+| `start_edgelet.sh` | Starts or restarts edgelet daemon or container unit. A native deployment on Linux fails when Edgelet does not run 15 seconds after the start |
 | `configure_container_edgelet.sh` | Desktop container: apply bootstrap config via edgelet CLI inside container |
 | `wait_edgelet_ready.sh` | Waits for edgelet API / daemon readiness |
 | `bundled.sh` | Publishes script bundle to OS share directory for OTA/helpers |
@@ -199,12 +199,22 @@ All scripts live under `assets/edgelet/scripts/` and are embedded at CLI build t
 | `lib/paths.sh` | OS-specific share, config, binary, runtime paths |
 | `lib/receipt.sh` | Install receipt read/write for upgrade/rollback |
 | `lib/binary.sh` | Binary download, checksum, airgap copy |
-| `lib/service.sh` | Init-system helpers to start/stop/restart edgelet |
-| `lib/container_engine.sh` | Engine detection and defaults |
+| `lib/service.sh` | Init-system helpers to start/restart edgelet and to check that it runs |
+| `lib/init-service.sh` | Finds, stops and removes the edgelet service |
+| `lib/init-layout.sh` | Moves a node with an earlier Edgelet to one service, and back |
+| `lib/container_engine.sh` | Engine detection and defaults; reads the engine of the active profile in `config.yaml` |
 | `lib/container_cli.sh` | docker/podman CLI wrappers |
 | `lib/container_mounts.sh` | Bind mounts and FHS prep for container deploy |
 
+`detect_init.sh` goes by the init system that runs, not by the installed tools. If none runs, for example in an image build, it goes by the installed tools. On OpenWrt, `/var` is in memory, so `install.sh` stops on a new node until a disk is mounted at `/var/lib/edgelet`. On s6 without `s6-linux-init`, add edgelet to the services that your system starts at boot; the script prints a warning.
+
+`install.sh` checks a downloaded binary against the `SHA256SUMS` file of its release. A rollback that has to download the earlier version checks it against the checksum in the install receipt of that version.
+
 Default `install.sh` is always invoked with `--skip-config` and `--skip-start` because Go writes config and `start_edgelet.sh` owns the start layer.
+
+On an installed node, `install.sh` without `--container-engine` uses the engine of the active profile in `config.yaml`, else the one in the install receipt. An upgrade from the Controller runs it this way. A rollback uses the engine of the configuration it restores.
+
+With Docker or Podman, an install, upgrade or rollback removes the link `/var/lib/edgelet/data/current` if it belongs to another Edgelet version. Edgelet v1.1.5 and earlier would otherwise start that runtime instead of their own.
 
 ---
 
@@ -217,7 +227,7 @@ The CLI prefixes every script command with env from `EdgeletInstallConfig.bootst
 | `EDGELET_INSTALL_MODE` | `native` or `container` |
 | `CONTAINER_ENGINE` | `edgelet`, `docker`, or `podman` |
 | `DEPLOYMENT_TYPE` | Same as spec (`native` default) |
-| `EDGELET_VERSION` | Binary/tag version (from ldflags or `package.version`) |
+| `EDGELET_VERSION` | Edgelet release tag, with the leading `v`, for example `v1.1.5` (from ldflags or `package.version`). Without the `v`, the download fails with 404 |
 | `EDGELET_CONTAINER_IMAGE` | Container image when `deploymentType: container` |
 | `EDGELET_TZ` | Timezone (default `UTC`) |
 | `EDGELET_GITHUB_REPO` | Release repo for binary download. `bundled.sh` writes `<share>/flavor.env` so a later host-side `install.sh --upgrade` keeps the installing flavor |
@@ -290,7 +300,7 @@ spec:
     user: ubuntu
     keyFile: ~/.ssh/id_rsa
   package:
-    version: 1.0.0
+    version: v1.1.5
   config:
     arch: amd64
     deploymentType: native
@@ -300,7 +310,7 @@ spec:
     install:
       entrypoint: install.sh
       args:
-        - "--version=1.0.0"
+        - "--version=v1.1.5"
         - "--skip-config"
         - "--skip-start"
 ```
@@ -386,11 +396,11 @@ WASM RuntimeClass deploy (Go) runs after the four post-install shell layers and 
 | Aspect | Remote (`RemoteEdgelet`) | Local (`LocalEdgelet`) |
 |--------|--------------------------|------------------------|
 | Stage dir | `/tmp/edgelet-scripts` via SSH | Same path on local filesystem |
-| Materialize | `copyInstallScripts()` → SCP to `/tmp`, `install -m 755` | `materializeScripts()` → local write |
+| Materialize | `copyInstallScripts()` → SCP to `/tmp`, then a move into place | `materializeScripts()` → local write |
 | Shell | SSH runs full command string | `sh -c "<command>"` |
 | Sudo | Always on bootstrap commands | Native linux: sudo; desktop container: none |
 | Prereqs | Passwordless sudo required | Skipped (`LOCAL_INSTALL=1`) |
-| Config write | SSH `install` if file missing | Go `MaterializeEdgeletRuntime` |
+| Config write | SSH copy if file missing | Go `MaterializeEdgeletRuntime` |
 | OS detect | `uname -s` over SSH | CLI `runtime.GOOS` |
 
 ---
@@ -422,9 +432,13 @@ These steps are **not** replaceable via `scripts` YAML. Custom install scripts m
 | Trigger | `removeData` / args |
 |---------|---------------------|
 | Delete Agent / CP host teardown | `uninstall.sh` with `--remove-data` |
-| Detach Agent | Uninstall **not** run on host |
+| Detach Agent | `uninstall.sh` without `--remove-data`: configuration and data stay on the host |
 
 Custom uninstall: set `scripts.uninstall.entrypoint` and optional `args` (e.g. `--remove-data`). When entrypoint is set, embedded `uninstall.sh` is not added to the stage bundle—your script from `dir` must implement teardown.
+
+On Linux, `uninstall.sh` stops the microservices of the embedded engine and removes their network. If they run while the service is stopped, it starts Edgelet once more to stop them. With `--remove-data`, it deletes no data and ends with an error when Edgelet or a microservice cannot be stopped, or when something below the data directories stays mounted. A disk mounted at `/var/lib/edgelet` or `/var/lib/edgelet-containerd` is emptied and stays mounted.
+
+`delete` prints such an error as a notice and still removes the Agent from the namespace. Fix the cause, then finish on the host with `sudo sh /usr/share/edgelet/uninstall.sh --remove-data`.
 
 `uninstall.sh` handles **linux**, **darwin**, and **windows** paths (services, binary, share dir, optional data wipe).
 
@@ -465,7 +479,7 @@ scripts:
   install:
     entrypoint: my_install.sh
     args:
-      - "--version=1.0.0"
+      - "--version=v1.1.5"
       - "--airgap"
       - "--bin-path=/opt/airgap/edgelet-linux-amd64"
 ```
@@ -529,7 +543,7 @@ scripts:
     args:
       - "--airgap"
       - "--bin-path=/tmp/edgelet-linux-amd64"
-      - "--version=1.0.0"
+      - "--version=v1.1.5"
       - "--skip-config"
       - "--skip-start"
 ```

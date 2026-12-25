@@ -188,6 +188,12 @@ release:
     name: '{{ if eq (.Env.FLAVOR) "datasance" }}potctl{{ else }}iofogctl{{ end }}'
   draft: false
   prerelease: auto
+  extra_files:
+    - glob: ./sbom.cdx.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}.cdx.json"
+    - glob: ./sbom.spdx.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}.spdx.json"
+    - glob: ./LICENSE-3RD-PARTY.md
 
 brews:
   - name: '{{ if eq (.Env.FLAVOR) "datasance" }}potctl{{ else }}iofogctl{{ end }}'
@@ -207,7 +213,8 @@ brews:
       system "#{bin}/{{ .ProjectName }} version"
     install: |
       bin.install "{{ .ProjectName }}"
-    skip_upload: false
+    # A pre-release does not replace the formula of the last final release.
+    skip_upload: auto
 
 nfpms:
   - ids: ['build_linux_amd64', 'build_linux_arm64', 'build_linux_arm']

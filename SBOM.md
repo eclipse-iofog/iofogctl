@@ -46,8 +46,8 @@ Required 135, optional 1, excluded 207.
 | github.com/docker/docker-credential-helpers | v0.9.10 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/docker/go-connections | v0.8.2 | Apache-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/docker/go-units | v0.5.0 | Apache-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/eclipse-iofog/iofog-go-sdk/v3 | v3.9.6 | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
-| github.com/eclipse-iofog/iofog-operator/v3 | v3.9.6 | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/eclipse-iofog/iofog-go-sdk/v3 | v3.9.7-rc.1 | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
+| github.com/eclipse-iofog/iofog-operator/v3 | v3.9.7-rc.1 | EPL-2.0 | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/emicklei/go-restful/v3 | v3.11.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/evanphx/json-patch/v5 | v5.9.11 | BSD-3-Clause | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |
 | github.com/fatih/color | v1.19.0 | MIT | darwin-amd64, darwin-arm64, linux-amd64, linux-arm, linux-arm64, windows-amd64 |

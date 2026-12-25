@@ -2,23 +2,26 @@ package install
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/eclipse-iofog/iofogctl/pkg/util"
 )
 
 func (agent *RemoteEdgelet) restartDeferredWasmEngine() error {
+	if agent.cfg.needsUpgradeInstall() {
+		// install.sh has stopped containerd. start_edgelet.sh starts it with the new shims.
+		return nil
+	}
 	plan := PlanEngineRestart(agent.cfg, hostStateFromWasm(!agent.cfg.engineActive, agent.cfg.wasmDeferEngineRestart))
 	if !plan.Deferred || !plan.Needed {
 		return nil
 	}
 
-	util.PrintInfo("Restarting edgelet-containerd for WASM shim update (drain may take up to 120s)")
+	util.PrintInfo("Restarting containerd for WASM shim update (may take up to 120s)")
 
 	restartCmd := wrapBootstrapCommand(restartEdgeletContainerdCommand(agent.dir), agent.remoteBootstrapEnv(), true)
 	if err := agent.run([]command{{
 		cmd: restartCmd,
-		msg: "Restarting edgelet-containerd on " + agent.name,
+		msg: "Restarting containerd on " + agent.name,
 	}}); err != nil {
 		if !util.IsSSHSignalTerminated(err) {
 			return err
@@ -28,20 +31,10 @@ func (agent *RemoteEdgelet) restartDeferredWasmEngine() error {
 		} else if !ready {
 			return err
 		}
-		util.PrintInfo("edgelet-containerd restart already in progress after interrupted SSH session")
+		util.PrintInfo("containerd restart already in progress after interrupted SSH session")
 	}
 
-	if err := agent.pollContainerdReady(context.Background()); err != nil {
-		return err
-	}
-
-	if err := agent.run([]command{{
-		cmd: markContainerdRestartedShell(agent.dir),
-		msg: "Marking edgelet-containerd restarted on " + agent.name,
-	}}); err != nil {
-		return fmt.Errorf("mark containerd restarted: %w", err)
-	}
-	return nil
+	return agent.pollContainerdReady(context.Background())
 }
 
 func (agent *RemoteEdgelet) remoteContainerdReady() (bool, error) {

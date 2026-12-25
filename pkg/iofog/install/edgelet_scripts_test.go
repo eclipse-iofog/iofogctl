@@ -82,7 +82,6 @@ func TestInstallScriptOTAParity(t *testing.T) {
 		"stage_pending_install_receipt",
 		"commit_pending_install_receipt",
 		"write_previous_release",
-		"EDGELET_SERVICE_ACTION",
 		"edgelet_cli_version",
 		"--upgrade",
 		"--rollback",
@@ -103,19 +102,9 @@ func TestInstallScriptOTAParity(t *testing.T) {
 		t.Fatalf("load lib/embed.sh: %v", err)
 	}
 	for _, needle := range []string{
-		"embed_bundle_ready",
-		"7f454c46",
-		"containerd-shim-runc-v2",
-		"installed_embed_hash",
-		"binary_embed_hash",
-		"should_restart_data_plane",
-		"quiesce_data_plane_for_replace",
-		"runtime drain --direct",
-		"Data-plane drain did not verify; binary was not replaced",
+		"drop_other_runtime",
+		"stop_for_replace",
 		"replace_staged_edgelet_binary",
-		"start_edgelet_containerd_unit",
-		"write_restart_data_plane_marker",
-		"consume_restart_data_plane_marker",
 	} {
 		if !strings.Contains(embedLib, needle) {
 			t.Fatalf("lib/embed.sh missing %q", needle)
@@ -127,19 +116,13 @@ func TestInstallScriptOTAParity(t *testing.T) {
 		t.Fatalf("load lib/service.sh: %v", err)
 	}
 	for _, needle := range []string{
-		"stop_edgelet_service",
-		"stop_edgelet_containerd_unit",
-		"stop_edgelet_dataplane_processes",
-		"start_edgelet_containerd_after_drain",
+		"check_service_started",
+		"binary_uses_one_service",
 		"restart_edgelet_services",
-		"restart_edgelet_containerd_service",
-		"consume_containerd_restarted_marker",
-		"consume_restart_data_plane_marker",
-		"Thin OTA (embed hash unchanged)",
-		"drain may take up to 120s",
+		"restart_embedded_containerd",
+		"may take up to 120s",
 		"restart --no-block edgelet-containerd",
 		"wait_edgelet_containerd_ready",
-		"waiting for edgelet-containerd",
 	} {
 		if !strings.Contains(service, needle) {
 			t.Fatalf("lib/service.sh missing %q", needle)
@@ -156,23 +139,11 @@ func TestInstallScriptOTAParity(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load start_edgelet.sh: %v", err)
 	}
-	if !strings.Contains(start, "EDGELET_SERVICE_ACTION") || !strings.Contains(start, "restart_native_linux") {
-		t.Fatalf("start_edgelet.sh missing OTA restart handling")
-	}
-	if !strings.Contains(start, "redeploy_native_linux") || !strings.Contains(start, "start_embedded_systemd") {
-		t.Fatalf("start_edgelet.sh missing redeploy stop/start edgelet parity")
-	}
-	if !strings.Contains(start, "consume_restart_data_plane_marker") {
-		t.Fatalf("start_edgelet.sh missing embed-hash redeploy handling")
-	}
-	if !strings.Contains(start, "start_edgelet_containerd_after_drain") {
-		t.Fatalf("start_edgelet.sh must start the data plane after a verified drain")
+	if !strings.Contains(start, "restart_edgelet_services") {
+		t.Fatalf("start_edgelet.sh must restart a running Edgelet")
 	}
 	if !strings.Contains(start, "commit_pending_install_receipt") {
 		t.Fatalf("start_edgelet.sh must commit the install receipt after services start")
-	}
-	if !strings.Contains(start, "wait_edgelet_containerd_socket") {
-		t.Fatalf("start_edgelet.sh missing embedded systemd start parity")
 	}
 	if !strings.Contains(start, "--no-wait") || !strings.Contains(start, "EDGELET_START_NO_WAIT") {
 		t.Fatalf("start_edgelet.sh missing --no-wait remote bootstrap flag")
@@ -197,8 +168,8 @@ func TestInstallScriptOTAParity(t *testing.T) {
 	if !strings.Contains(restartContainerd, "EDGELET_START_NO_WAIT") {
 		t.Fatalf("restart_edgelet_containerd.sh must set EDGELET_START_NO_WAIT")
 	}
-	if !strings.Contains(restartContainerd, "restart_edgelet_containerd_service") {
-		t.Fatalf("restart_edgelet_containerd.sh must call restart_edgelet_containerd_service")
+	if !strings.Contains(restartContainerd, "restart_embedded_containerd") {
+		t.Fatalf("restart_edgelet_containerd.sh must call restart_embedded_containerd")
 	}
 	if strings.Contains(restartContainerd, "sleep ") {
 		t.Fatalf("restart_edgelet_containerd.sh must not contain sleep loops")
@@ -236,8 +207,8 @@ func TestInstallScriptOTAParity(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load install_wasm_runtimes.sh: %v", err)
 	}
-	if !strings.Contains(wasmInstall, "restart_edgelet_containerd_service") {
-		t.Fatalf("install_wasm_runtimes.sh must use restart_edgelet_containerd_service")
+	if !strings.Contains(wasmInstall, "restart_embedded_containerd") {
+		t.Fatalf("install_wasm_runtimes.sh must use restart_embedded_containerd")
 	}
 	if strings.Contains(wasmInstall, "systemctl restart edgelet-containerd") {
 		t.Fatalf("install_wasm_runtimes.sh must not call systemctl restart inline")
@@ -253,7 +224,7 @@ func TestEdgeletRedeployInstallFlags(t *testing.T) {
 		ContainerEngine: "edgelet",
 		Version:         "v1.0.1",
 	}
-	cfg.SetRedeployState(true, "v1.0.0")
+	cfg.SetRedeployState("v1.0.0")
 	flags, err := cfg.nativeInstallFlags()
 	if err != nil {
 		t.Fatalf("nativeInstallFlags: %v", err)
@@ -263,7 +234,7 @@ func TestEdgeletRedeployInstallFlags(t *testing.T) {
 		t.Fatalf("expected --upgrade for version bump redeploy, got %v", flags)
 	}
 
-	cfg.SetRedeployState(true, "v1.0.1")
+	cfg.SetRedeployState("v1.0.1")
 	flags, err = cfg.nativeInstallFlags()
 	if err != nil {
 		t.Fatalf("nativeInstallFlags: %v", err)
@@ -273,7 +244,7 @@ func TestEdgeletRedeployInstallFlags(t *testing.T) {
 		t.Fatalf("did not expect --upgrade for same-version redeploy, got %v", flags)
 	}
 
-	cfg.SetRedeployState(true, "")
+	cfg.SetRedeployState("")
 	flags, err = cfg.nativeInstallFlags()
 	if err != nil {
 		t.Fatalf("nativeInstallFlags: %v", err)
@@ -281,34 +252,6 @@ func TestEdgeletRedeployInstallFlags(t *testing.T) {
 	joined = strings.Join(flags, " ")
 	if strings.Contains(joined, "--upgrade") {
 		t.Fatalf("did not expect --upgrade when installed version is unknown, got %v", flags)
-	}
-}
-
-func TestEdgeletRedeployBootstrapEnv(t *testing.T) {
-	cfg := EdgeletInstallConfig{
-		HostOS:          "linux",
-		ContainerEngine: "edgelet",
-		Version:         "v1.0.1",
-	}
-	cfg.SetRedeployState(true, "v1.0.1")
-	env := cfg.bootstrapEnv(true)
-	if !strings.Contains(env, "EDGELET_SERVICE_ACTION=restart") {
-		t.Fatalf("expected redeploy restart action in bootstrap env, got %q", env)
-	}
-	if strings.Contains(env, "EDGELET_SERVICE_ACTION=upgrade") {
-		t.Fatalf("did not expect upgrade action for same-version redeploy, got %q", env)
-	}
-
-	cfg.SetRedeployState(true, "v1.0.0")
-	env = cfg.bootstrapEnv(true)
-	if !strings.Contains(env, "EDGELET_SERVICE_ACTION=upgrade") {
-		t.Fatalf("expected upgrade action for version bump redeploy, got %q", env)
-	}
-
-	cfg.SetRedeployState(false, "")
-	env = cfg.bootstrapEnv(true)
-	if strings.Contains(env, "EDGELET_SERVICE_ACTION=restart") {
-		t.Fatalf("did not expect restart action on fresh install, got %q", env)
 	}
 }
 

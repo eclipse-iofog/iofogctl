@@ -24,28 +24,63 @@ type EdgeletInstallConfig struct {
 	Runtime                *EdgeletRuntimeSpec
 	wasmEnv                string
 	wasmLocalStageDir      string
-	engineActive           bool
+	engineActive           bool // the container engine runs
 	installedVersion       string
 	wasmDeferEngineRestart bool
 }
 
 const edgeletInstallReceiptPath = "/var/backups/edgelet/install-receipt"
 
-// installedEdgeletVersionShell reads installed_version from receipt (sudo) with edgelet --version fallback.
-func installedEdgeletVersionShell() string {
-	return `v=$(sudo grep '^installed_version=' ` + edgeletInstallReceiptPath + ` 2>/dev/null | head -1 | sed 's/^installed_version=//'); if [ -z "$v" ]; then v=$(edgelet --version 2>/dev/null | awk -F': ' '$1 == "daemon.version" {print $2; exit}' | tr -d '[:space:]'); fi; printf '%s' "$v"`
+// installedEdgeletVersionShell reads installed_version from the receipt (sudo).
+// On Docker and Podman nodes the binary must exist too, because an uninstall can
+// leave the receipt. With the embedded engine, the fallback is edgelet --version:
+// install.sh --upgrade then stops without a receipt, instead of replacing the
+// binary of a running data plane.
+func installedEdgeletVersionShell(engine string) string {
+	receipt := `v=$(sudo grep '^installed_version=' ` + edgeletInstallReceiptPath + ` 2>/dev/null | head -1 | sed 's/^installed_version=//'); `
+	if engine != "edgelet" {
+		return `[ -f /usr/local/bin/edgelet ] || exit 0; ` + receipt + `printf '%s' "$v"`
+	}
+	return receipt + `if [ -z "$v" ]; then v=$(edgelet --version 2>/dev/null | awk -F': ' '$1 == "daemon.version" {print $2; exit}' | tr -d '[:space:]'); fi; printf '%s' "$v"`
 }
 
-// SetRedeployState records whether edgelet is already running on the host and the installed version from receipt.
-func (cfg *EdgeletInstallConfig) SetRedeployState(engineActive bool, installedVersion string) {
-	cfg.engineActive = engineActive
+// SetRedeployState records the installed version from the receipt.
+func (cfg *EdgeletInstallConfig) SetRedeployState(installedVersion string) {
 	cfg.installedVersion = strings.TrimSpace(installedVersion)
 }
 
-func (cfg EdgeletInstallConfig) needsUpgradeInstall() bool {
-	if !cfg.engineActive {
-		return false
+// detectRedeployState asks the host what runs there. query runs a shell command
+// on the host, and sudo is the prefix for commands that need root.
+func (cfg *EdgeletInstallConfig) detectRedeployState(query func(cmd string) (string, error), sudo string) error {
+	probe, err := loadEdgeletScript(pkg.edgeletScriptProbeEdgeletActive)
+	if err != nil {
+		return err
 	}
+	engine := cfg.containerEngine()
+	_, err = query(sudo + "sh -c " + shellQuoteArg(probe) + " sh " + shellQuoteArg(engine))
+	active := err == nil
+
+	switch engine {
+	case "edgelet":
+		cfg.engineActive = active
+	case "docker":
+		_, err := query("docker ps >/dev/null 2>&1")
+		cfg.engineActive = err == nil
+	default:
+		cfg.engineActive = false
+	}
+
+	// The embedded engine must run for an upgrade, which drains it or hands it over.
+	// Without a version, install.sh replaces the binary with no copy for a rollback.
+	version := ""
+	if active || engine != "edgelet" {
+		version, _ = query(installedEdgeletVersionShell(engine))
+	}
+	cfg.SetRedeployState(version)
+	return nil
+}
+
+func (cfg EdgeletInstallConfig) needsUpgradeInstall() bool {
 	target := cfg.version()
 	if cfg.installedVersion == "" {
 		// Receipt unreadable or missing — do not stop edgelet for a spurious upgrade.
@@ -149,13 +184,6 @@ func (cfg EdgeletInstallConfig) bootstrapEnv(localInstall bool) string {
 	}
 	if cfg.wasmEnv != "" {
 		parts = append(parts, cfg.wasmEnv)
-	}
-	if cfg.engineActive {
-		if cfg.needsUpgradeInstall() {
-			parts = append(parts, "EDGELET_SERVICE_ACTION=upgrade")
-		} else {
-			parts = append(parts, "EDGELET_SERVICE_ACTION=restart")
-		}
 	}
 	return strings.Join(parts, " ")
 }

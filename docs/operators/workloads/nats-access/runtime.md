@@ -42,12 +42,14 @@ Enabling **`natsConfig.natsAccess`** on a microservice runs these steps in one t
 | `containerDestination` | `/etc/nats/creds` |
 | `accessMode` | `ro` |
 
-5. Set environment variables:
+5. Mount the CA certificate of the NATS servers (ConfigMap **`nats-client-ca`**, key **`ca.crt`**) read-only at **`/etc/nats/ca`**.
+6. Set environment variables:
 
 | Variable | Value |
 |----------|-------|
 | **`NATS_CREDS_PATH`** | `/etc/nats/creds/{account}/{user}.creds` |
 | **`NATS_SERVER_URL`** | Where this container should connect (see below) |
+| **`NATS_CA_PATH`** | `/etc/nats/ca/ca.crt` |
 
 The agent pulls the microservice spec and linked volume mount. The workload connects using **`NATS_CREDS_PATH`**. It never receives the account seed or operator seed.
 
@@ -61,9 +63,11 @@ Microservice users are **not** bearer tokens and have **no expiry** on the JWT.
 |----------------------|-------------------|-----|
 | Yes | host network | `nats://localhost:{serverPort}` |
 | Yes | bridge network | `nats://nats.default.svc.bridge.local:{serverPort}` |
-| No | either | `nats://{hubHost}:{hubServerPort}` |
+| No | either | `tls://{hubHost}:{hubServerPort}` |
 
 Default port **`4222`**. If the agent has no local NATS and no hub exists, enabling NATS fails validation.
+
+The hub and the server on a system agent accept only TLS on this port. The server on any other agent accepts only plain connections. A `nats://` URL switches to TLS when the server requires it. To run one image on every agent, let the runtime trust the CA (for example `NODE_EXTRA_CA_CERTS` in Node.js) and set no TLS option in the client.
 
 When a microservice **moves to another agent**, Controller recomputes **`NATS_SERVER_URL`** for the new placement.
 

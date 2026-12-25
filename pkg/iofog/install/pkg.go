@@ -12,6 +12,7 @@ var pkg struct {
 	edgeletScriptStartEdgelet              string
 	edgeletScriptProbeContainerdReady      string
 	edgeletScriptProbeEdgeletReady         string
+	edgeletScriptProbeEdgeletActive        string
 	edgeletScriptRestartContainerd         string
 	edgeletScriptConfigureContainerEdgelet string
 	edgeletScriptWaitEdgeletReady          string
@@ -33,6 +34,7 @@ func init() {
 	pkg.edgeletScriptStartEdgelet = "start_edgelet.sh"
 	pkg.edgeletScriptProbeContainerdReady = "probe_containerd_ready.sh"
 	pkg.edgeletScriptProbeEdgeletReady = "probe_edgelet_ready.sh"
+	pkg.edgeletScriptProbeEdgeletActive = "probe_edgelet_active.sh"
 	pkg.edgeletScriptRestartContainerd = "restart_edgelet_containerd.sh"
 	pkg.edgeletScriptConfigureContainerEdgelet = "configure_container_edgelet.sh"
 	pkg.edgeletScriptWaitEdgeletReady = "wait_edgelet_ready.sh"
@@ -45,6 +47,8 @@ func init() {
 		"lib/binary.sh",
 		"lib/embed.sh",
 		"lib/service.sh",
+		"lib/init-service.sh",
+		"lib/init-layout.sh",
 		"lib/container_cli.sh",
 		"lib/container_engine.sh",
 		"lib/container_mounts.sh",

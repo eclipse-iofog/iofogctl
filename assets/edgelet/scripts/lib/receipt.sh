@@ -7,7 +7,12 @@ RECEIPT_FILE="${RECEIPT_FILE:-${BACKUP_DIR}/install-receipt}"
 PREVIOUS_FILE="${PREVIOUS_FILE:-${BACKUP_DIR}/previous-release}"
 
 sha256_file() {
-	sha256sum "$1" | awk '{print $1}'
+	# macOS can lack sha256sum.
+	if command -v sha256sum >/dev/null 2>&1; then
+		sha256sum "$1"
+	else
+		shasum -a 256 "$1"
+	fi | awk '{print $1}'
 }
 
 kv_get() {
