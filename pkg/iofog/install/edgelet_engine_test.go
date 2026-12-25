@@ -77,8 +77,8 @@ func (n engineNode) read(name string) string {
 	return string(data)
 }
 
-// run returns the steps that depend on the engine.
-func (n engineNode) run(args ...string) string {
+// output runs install.sh and returns what it prints.
+func (n engineNode) output(args ...string) string {
 	n.t.Helper()
 	args = append([]string{filepath.Join(n.dir, "scripts/install.sh"), "--version=v2", "--bin-path=" + filepath.Join(n.dir, "new-binary")}, args...)
 	cmd := exec.Command("sh", args...) // #nosec G204 -- test paths
@@ -87,8 +87,14 @@ func (n engineNode) run(args ...string) string {
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	require.NoError(n.t, err, stderr.String())
+	return string(out)
+}
+
+// run returns the steps that depend on the engine.
+func (n engineNode) run(args ...string) string {
+	n.t.Helper()
 	var steps []string
-	for _, line := range strings.Split(string(out), "\n") {
+	for _, line := range strings.Split(n.output(args...), "\n") {
 		if line == "drain" || line == "stop-containerd" || strings.HasPrefix(line, "unit:") || strings.HasPrefix(line, "start:") {
 			steps = append(steps, line)
 		}

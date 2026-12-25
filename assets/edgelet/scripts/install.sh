@@ -248,6 +248,7 @@ if [ "$ACTION" = "upgrade" ]; then
 	[ "$AIRGAP" = true ] && _method="upgrade-airgap"
 	"$SCRIPT_DIR/bundled.sh" || true
 	stage_pending_install_receipt "$EDGELET_VERSION" "$OS" "$ARCH" "$CONTAINER_ENGINE" "$(compute_source_url)" "$_sha" "$_method"
+	check_apparmor
 	if [ "$SKIP_START" = true ]; then
 		info "Skipping daemon start (--skip-start); use start_edgelet.sh"
 		exit 0
@@ -289,6 +290,7 @@ _method="install"
 maybe_sudo rm -f "$PENDING_RECEIPT_FILE"
 write_install_receipt "$EDGELET_VERSION" "$OS" "$ARCH" "$CONTAINER_ENGINE" "$(compute_source_url)" "$_sha" "$_method"
 "$SCRIPT_DIR/bundled.sh" || true
+check_apparmor
 
 if [ "$SKIP_START" = true ]; then
 	info "Skipping daemon start (--skip-start); potctl will start after config materialization."
