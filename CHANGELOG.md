@@ -60,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **NATS data after a control plane is deleted**: with an operator of this release, the key for the stored messages stays in the namespace together with the NATS volumes. A control plane deployed again there can read them, if it uses the same Controller database. To remove the messages, delete the PVCs `js-data-nats-<N>` and the Secret `nats-jetstream-key-<name>`, or the namespace.
 - macOS binaries now need macOS 13 or later, the minimum for programs built with Go 1.27.
 - Component image pins: operator, controller, and router **3.9.6**, NATS **2.15.4**. Edgelet binary **v1.1.5** and edgelet image **1.1.5**.
+- **Homebrew**: a pre-release no longer replaces the Homebrew formula. Only a release does.
 - `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` installs golangci-lint v2.16.0 built with the current Go instead of using any golangci-lint on PATH, and `script/bootstrap.sh` installs v2.16.0 (was v2.12.2). gosec was unpinned (`@latest`).
 
 ## [v3.9.5] - 16-12-2026

@@ -213,7 +213,8 @@ brews:
       system "#{bin}/{{ .ProjectName }} version"
     install: |
       bin.install "{{ .ProjectName }}"
-    skip_upload: false
+    # A pre-release does not replace the formula of the last final release.
+    skip_upload: auto
 
 nfpms:
   - ids: ['build_linux_amd64', 'build_linux_arm64', 'build_linux_arm']
