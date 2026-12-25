@@ -194,6 +194,11 @@ func (n layoutNode) requireServices(count int) {
 	require.Equal(n.t, count == 2, err == nil)
 	if n.initSystem == "openrc" {
 		require.Equal(n.t, count == 2, strings.Contains(n.read("etc/init.d/edgelet"), "need edgelet-containerd"))
+		// Later versions prepare the cgroups themselves
+		_, err = os.Stat(n.path("etc/init.d/edgelet-cgroup-prep"))
+		require.Equal(n.t, count == 2, err == nil)
+		first := map[int]string{1: "edgelet", 2: "edgelet-containerd"}[count]
+		require.Contains(n.t, n.read("etc/init.d/"+first), "want cgroups\n")
 	} else {
 		_, err = os.Stat(n.path("etc/systemd/system/edgelet.service.d/edgelet.conf"))
 		require.Equal(n.t, count == 2, err == nil)
@@ -353,6 +358,8 @@ func TestDockerNodeHasOneService(t *testing.T) {
 				require.NoFileExists(t, n.path(n.containerdFile()))
 				if initSystem == "openrc" {
 					require.NotContains(t, n.read("etc/init.d/edgelet"), "containerd")
+					_, err := os.Stat(n.path("etc/init.d/edgelet-cgroup-prep"))
+					require.Equal(t, step[0] == "v1.1.5", err == nil)
 				}
 			}
 		})

@@ -52,9 +52,11 @@ daemon_pids() {
 # engine, and the shims that hold the containers. A container can outlive its shim.
 microservice_pids() {
     for _proc in /proc/[0-9]*; do
-        case "$(command_line "${_proc#/proc/}")" in
-            *containerd-shim*/run/edgelet/containerd.sock*) echo "${_proc#/proc/}" ;;
-        esac
+        # A process can end during the scan.
+        _line=$(command_line "${_proc#/proc/}") || continue
+        # Only the program itself, not a command that names it.
+        case "${_line%% *}" in containerd-shim-* | */containerd-shim-*) ;; *) continue ;; esac
+        case "$_line" in *\ /run/edgelet/containerd.sock\ *) echo "${_proc#/proc/}" ;; esac
     done
     # The root file system of such a container is a snapshot of the engine.
     grep -ls '^[^ ]* [^ ]* [^ ]* [^ ]* / .*dir=/var/lib/edgelet-containerd/root/' /proc/[0-9]*/mountinfo 2>/dev/null \
