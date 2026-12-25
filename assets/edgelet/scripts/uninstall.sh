@@ -528,6 +528,10 @@ if [ "$OS" = linux ]; then
     fi
 fi
 
+if [ -e /sys/fs/selinux/enforce ] && semodule -l 2>/dev/null | grep -q '^edgelet\([[:space:]]\|$\)'; then
+    semodule -r edgelet || info "Could not remove the SELinux policy module. Do it with: semodule -r edgelet"
+fi
+
 rm -f "$BINARY_PATH"
 info "Binary removed."
 
