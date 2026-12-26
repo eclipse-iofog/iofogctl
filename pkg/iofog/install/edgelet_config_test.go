@@ -93,13 +93,13 @@ func TestEdgeletProvisionCommands(t *testing.T) {
 	if len(withCert) != 3 {
 		t.Fatalf("expected 3 commands, got %d: %+v", len(withCert), withCert)
 	}
-	if withCert[0].cmd != "sudo edgelet config --a 'https://controller.example.com/api/v3'" {
+	if withCert[0].cmd != "sudo /usr/local/bin/edgelet config --a 'https://controller.example.com/api/v3'" {
 		t.Fatalf("unexpected config URL command: %q", withCert[0].cmd)
 	}
-	if withCert[1].cmd != "sudo edgelet config cert 'base64-ca'" {
+	if withCert[1].cmd != "sudo /usr/local/bin/edgelet config cert 'base64-ca'" {
 		t.Fatalf("unexpected cert command: %q", withCert[1].cmd)
 	}
-	if withCert[2].cmd != "sudo edgelet provision 'provision-key'" {
+	if withCert[2].cmd != "sudo /usr/local/bin/edgelet provision 'provision-key'" {
 		t.Fatalf("unexpected provision command: %q", withCert[2].cmd)
 	}
 
@@ -129,10 +129,10 @@ func TestEdgeletProvisionCommandsQuotesShellMetacharacters(t *testing.T) {
 	if len(cmds) != 3 {
 		t.Fatalf("expected 3 commands, got %d: %+v", len(cmds), cmds)
 	}
-	if cmds[1].cmd != "sudo edgelet config cert 'y$(id)'" {
+	if cmds[1].cmd != "sudo /usr/local/bin/edgelet config cert 'y$(id)'" {
 		t.Fatalf("unexpected cert command: %q", cmds[1].cmd)
 	}
-	if cmds[2].cmd != "sudo edgelet provision 'x; touch /tmp/pwned #'" {
+	if cmds[2].cmd != "sudo /usr/local/bin/edgelet provision 'x; touch /tmp/pwned #'" {
 		t.Fatalf("unexpected provision command: %q", cmds[2].cmd)
 	}
 

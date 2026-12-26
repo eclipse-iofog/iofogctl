@@ -575,9 +575,9 @@ func EdgeletProvisionCommands(controllerEndpoint, key, caCert string, useSudo bo
 		return nil, fmt.Errorf("provisioning key is required")
 	}
 
-	prefix := ""
+	edgelet := "edgelet"
 	if useSudo {
-		prefix = "sudo "
+		edgelet = "sudo " + EdgeletBinaryPath
 	}
 
 	controllerBaseURL, err := util.GetBaseURL(controllerEndpoint)
@@ -587,18 +587,18 @@ func EdgeletProvisionCommands(controllerEndpoint, key, caCert string, useSudo bo
 
 	cmds := []command{
 		{
-			cmd: prefix + "edgelet config --a " + shellQuoteArg(controllerBaseURL.String()),
+			cmd: edgelet + " config --a " + shellQuoteArg(controllerBaseURL.String()),
 			msg: "Configuring edgelet with Controller URL " + controllerBaseURL.String(),
 		},
 	}
 	if strings.TrimSpace(caCert) != "" {
 		cmds = append(cmds, command{
-			cmd: prefix + "edgelet config cert " + shellQuoteArg(caCert),
+			cmd: edgelet + " config cert " + shellQuoteArg(caCert),
 			msg: "Configuring edgelet with Controller CA certificate",
 		})
 	}
 	cmds = append(cmds, command{
-		cmd: prefix + "edgelet provision " + shellQuoteArg(key),
+		cmd: edgelet + " provision " + shellQuoteArg(key),
 		msg: "Provisioning edgelet with Controller",
 	})
 	return cmds, nil

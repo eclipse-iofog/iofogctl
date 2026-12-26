@@ -6,6 +6,7 @@ import (
 
 	rsc "github.com/eclipse-iofog/iofogctl/internal/resource"
 	iutil "github.com/eclipse-iofog/iofogctl/internal/util"
+	"github.com/eclipse-iofog/iofogctl/pkg/iofog/install"
 	"github.com/eclipse-iofog/iofogctl/pkg/util"
 )
 
@@ -123,7 +124,7 @@ func PlatformToOSArch(platform string) (osName, archName string, err error) {
 // ImageLoadCommand builds the remote shell command used to import a transferred image archive.
 func ImageLoadCommand(opts AirgapTransferOptions, remoteArchivePath string) string {
 	if IsNativeDeployment(opts.DeploymentType) && opts.Engine == EngineEdgelet {
-		return fmt.Sprintf("sudo edgelet image load -f %q", remoteArchivePath)
+		return fmt.Sprintf("sudo %s image load -f %q", install.EdgeletBinaryPath, remoteArchivePath)
 	}
 	return fmt.Sprintf("sudo -S %s load -i %s", opts.Engine.Command(), remoteArchivePath)
 }

@@ -47,4 +47,7 @@ func shellQuoteArg(arg string) string {
 type command struct {
 	cmd string
 	msg string
+	// quiet keeps the output of a remote command from the terminal. An error still
+	// has the output in its text.
+	quiet bool
 }
