@@ -5,6 +5,8 @@ set -e
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 . "$SCRIPT_DIR/lib/common.sh"
+# sudo does not look in the directory of the edgelet command on every system.
+export PATH="${PATH}:/usr/local/bin"
 . "$SCRIPT_DIR/lib/service.sh"
 . "$SCRIPT_DIR/lib/init-service.sh"
 . "$SCRIPT_DIR/lib/init-layout.sh"
@@ -39,7 +41,7 @@ edgelet_runtime_agent_running() {
 }
 
 probe_edgelet_daemon_running() {
-	_out=$(maybe_sudo edgelet system status 2>&1) || true
+	_out=$(edgelet_as_root system status 2>&1) || true
 	if edgelet_api_starting "$_out"; then
 		return 1
 	fi

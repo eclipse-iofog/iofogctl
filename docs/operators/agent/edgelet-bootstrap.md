@@ -195,7 +195,7 @@ All scripts live under `assets/edgelet/scripts/` and are embedded at CLI build t
 
 | Library | Provides |
 |---------|----------|
-| `lib/common.sh` | `die`, `info`, `maybe_sudo`, `desktop_container_local`, `is_desktop_container_host` |
+| `lib/common.sh` | `die`, `info`, `maybe_sudo`, `edgelet_as_root`, `desktop_container_local`, `is_desktop_container_host` |
 | `lib/paths.sh` | OS-specific share, config, binary, runtime paths |
 | `lib/receipt.sh` | Install receipt read/write for upgrade/rollback |
 | `lib/binary.sh` | Binary download, checksum, airgap copy |

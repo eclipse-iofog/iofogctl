@@ -64,5 +64,12 @@ func (agent *LocalEdgelet) DeployWasmRuntimeClasses() error {
 
 // DeployWasmRuntimeClasses applies edgelet RuntimeClass manifests for configured WASM handlers.
 func (agent *RemoteEdgelet) DeployWasmRuntimeClasses() error {
-	return deployWasmRuntimeClasses(agent.name, agent.cfg, agent.WriteDeployManifest, agent.DeployFromFile)
+	// Edgelet reports an error for a RuntimeClass of the Controller, but the deploy
+	// goes on. Its output must not appear as an error then.
+	deploy := func(manifestPath string) error {
+		cmd := deployFromFileCommand(manifestPath)
+		cmd.quiet = true
+		return agent.run([]command{cmd})
+	}
+	return deployWasmRuntimeClasses(agent.name, agent.cfg, agent.WriteDeployManifest, deploy)
 }

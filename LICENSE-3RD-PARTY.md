@@ -5373,7 +5373,7 @@ permitted.
 
 Components:
 
-- github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.1 (EPL-2.0)
+- github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.2 (EPL-2.0)
 
 ```
 --- LICENSE ---

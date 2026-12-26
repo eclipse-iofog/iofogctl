@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **WebAssembly shims on remote Agents**: without airgap, `deploy` of an Agent or a remote control plane with `package.wasm` finds the shims that it copied to the host. Before, it stopped with `WASM shim source missing`, because the install script looked for the files in another directory than the one they were copied to.
 - **Deploying an Agent with `package.wasm` again**: `deploy` succeeds when the Controller already manages a RuntimeClass with the same name on the node, and keeps that RuntimeClass. Before, it stopped with an error before the Agent was provisioned.
+- **Edgelet v1.1.5 upgrade with `package.wasm`**: `deploy` upgrades a node that runs Edgelet v1.1.5 or earlier with WebAssembly shims. Before, Edgelet ended the install commands when it stopped, because they looked like shims to it. The upgrade stopped halfway with exit code 137 or 143, and the node kept the earlier version with its services and microservices stopped. If this happened to a node, deploy the Agent again with this release.
+- **Agent deploy on RHEL, AlmaLinux and similar systems**: `deploy` sees that Edgelet is ready. Before, it waited until its limit of 600 seconds, because `sudo` on these systems does not look in `/usr/local/bin`, where the `edgelet` command is. For the same reason, provisioning, `prune`, control plane deploy and delete, and loading images for airgap did not find the command. They now find it on these systems too.
+- **RuntimeClass error in a successful deploy**: when the Controller already manages a RuntimeClass on a remote node, `deploy` no longer prints Edgelet's error message in red. It shows only that it keeps the RuntimeClass.
 - **Edgelet uninstall**: on OpenRC, deleting an Agent waits until its microservices have stopped, for up to 120 seconds, before it removes the files. The uninstall also stops the microservices of the embedded engine on a one-service install when `shutdownPolicy` is `leave-running`, disables `edgelet.service` when `edgelet-containerd.service` is not installed, and removes the `edgelet-cgroup-prep` service on OpenRC.
 - **Edgelet data-plane restart on OpenRC**: `rc-service edgelet-containerd restart` waits until the old data plane has drained, for up to 120 seconds (was 30). Before, the new one could start while the old one was still stopping microservices.
 - **Edgelet upgrade on procd, SysV, Upstart, s6 and runit**: the start script no longer starts a separate `runtime-bootstrap` process next to the daemon, which runs containerd itself on these systems.
@@ -55,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump **go.opentelemetry.io/otel**, **otel/metric** and **otel/trace** to **v1.47.0** (GO-2026-6974, GO-2026-6975).
 - Bump **golang.org/x/net** to **v0.64.0** (GO-2026-7051, GO-2026-7052). This also moves x/crypto to v0.60.0, x/sys to v0.50.0, x/term to v0.48.0, x/text to v0.44.0 and x/sync to v0.25.0.
 - Bump **github.com/pkg/sftp** to **v1.13.13** (GO-2026-7077).
-- Bump **iofog-go-sdk** and the **iofog-operator** module to **v3.9.7-rc.1**, which carry the same Go and dependency fixes.
+- Bump **iofog-go-sdk** to **v3.9.7-rc.1** and the **iofog-operator** module to **v3.9.7-rc.2**, which carry the same Go and dependency fixes.
 
 ### Changed
 
@@ -63,7 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Host shutdown and service stop**: with an Edgelet later than v1.2.0-rc.1, a stop or restart of the `edgelet` service leaves the microservices of the embedded engine running, unless `shutdownPolicy` is `drain-all`. At a host shutdown, Edgelet stops them first, except on s6.
 - **NATS data after a control plane is deleted**: with an operator of this release, the key for the stored messages stays in the namespace together with the NATS volumes. A control plane deployed again there can read them, if it uses the same Controller database. To remove the messages, delete the PVCs `js-data-nats-<N>` and the Secret `nats-jetstream-key-<name>`, or the namespace.
 - macOS binaries now need macOS 13 or later, the minimum for programs built with Go 1.27.
-- Component image pins: operator, controller, and router **3.9.7-rc.1**, NATS **2.15.4-1-rc.1**. Edgelet binary **v1.2.0-rc.3** and edgelet image **1.2.0-rc.3**.
+- Component image pins: operator and controller **3.9.7-rc.2**, router **3.9.7-rc.1**, NATS **2.15.4-1-rc.1**. Edgelet binary **v1.2.0-rc.4** and edgelet image **1.2.0-rc.4**.
 - **Homebrew**: a pre-release no longer replaces the Homebrew formula. Only a release does.
 - `make vulncheck` and `make security-code` now install the pinned govulncheck (v1.11.0) and gosec (v2.30.0) on every run, so both are always built with the Go in use. A copy left over from an older Go could not load Go 1.27 packages. `make lint` installs golangci-lint v2.16.0 built with the current Go instead of using any golangci-lint on PATH, and `script/bootstrap.sh` installs v2.16.0 (was v2.12.2). gosec was unpinned (`@latest`).
 

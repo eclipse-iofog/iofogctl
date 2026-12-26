@@ -60,6 +60,12 @@ maybe_sudo() {
 	fi
 }
 
+# edgelet_as_root runs the edgelet command. sudo has its own search path, so it
+# gets the full path.
+edgelet_as_root() {
+	maybe_sudo "$(command -v edgelet || echo edgelet)" "$@"
+}
+
 # install_file MODE SOURCE DEST. Not every host has the install command.
 install_file() {
 	maybe_sudo cp "$2" "$3.new" \
