@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
 	"github.com/eclipse-iofog/iofogctl/pkg/iofog/install/wasm"
 )
 
@@ -147,4 +149,29 @@ func TestPostInstallCommandsSplitBeforeBundled(t *testing.T) {
 	if len(all) != 5 {
 		t.Fatalf("expected 5 post-install commands, got %d", len(all))
 	}
+}
+
+func TestRemoteRuntimeClassOutputIsNotShown(t *testing.T) {
+	agent, _ := remoteAgentWithShim(t, "test-runtimeclass-output")
+	deploys := 0
+	remoteEdgeletRunHook = func(_ *RemoteEdgelet, cmds []command) error {
+		for _, cmd := range cmds {
+			if strings.Contains(cmd.cmd, " deploy -f ") {
+				deploys++
+				require.True(t, cmd.quiet, cmd.cmd)
+				return errors.New("Error: " + managedRuntimeClassMessage)
+			}
+		}
+		return nil
+	}
+	require.NoError(t, agent.DeployWasmRuntimeClasses())
+	require.Equal(t, 1, deploys)
+
+	remoteEdgeletRunHook = func(_ *RemoteEdgelet, cmds []command) error {
+		if strings.Contains(cmds[0].cmd, " deploy -f ") {
+			return errors.New("Error: another problem")
+		}
+		return nil
+	}
+	require.ErrorContains(t, agent.DeployWasmRuntimeClasses(), "another problem")
 }

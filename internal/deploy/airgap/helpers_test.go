@@ -21,7 +21,7 @@ func TestImageLoadCommand(t *testing.T) {
 			name:     "native edgelet loads archive directly",
 			opts:     AirgapTransferOptions{DeploymentType: DeploymentTypeNative, Engine: EngineEdgelet},
 			remote:   "/tmp/iofogctl-airgap/host/router-linux_amd64.tar.gz",
-			contains: []string{"sudo edgelet image load -f \"/tmp/iofogctl-airgap/host/router-linux_amd64.tar.gz\""},
+			contains: []string{"sudo /usr/local/bin/edgelet image load -f \"/tmp/iofogctl-airgap/host/router-linux_amd64.tar.gz\""},
 		},
 		{
 			name:     "native docker uses docker load",

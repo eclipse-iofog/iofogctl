@@ -39,9 +39,9 @@ const edgeletInstallReceiptPath = "/var/backups/edgelet/install-receipt"
 func installedEdgeletVersionShell(engine string) string {
 	receipt := `v=$(sudo grep '^installed_version=' ` + edgeletInstallReceiptPath + ` 2>/dev/null | head -1 | sed 's/^installed_version=//'); `
 	if engine != "edgelet" {
-		return `[ -f /usr/local/bin/edgelet ] || exit 0; ` + receipt + `printf '%s' "$v"`
+		return `[ -f ` + EdgeletBinaryPath + ` ] || exit 0; ` + receipt + `printf '%s' "$v"`
 	}
-	return receipt + `if [ -z "$v" ]; then v=$(edgelet --version 2>/dev/null | awk -F': ' '$1 == "daemon.version" {print $2; exit}' | tr -d '[:space:]'); fi; printf '%s' "$v"`
+	return receipt + `if [ -z "$v" ]; then v=$(` + EdgeletBinaryPath + ` --version 2>/dev/null | awk -F': ' '$1 == "daemon.version" {print $2; exit}' | tr -d '[:space:]'); fi; printf '%s' "$v"`
 }
 
 // SetRedeployState records the installed version from the receipt.
@@ -155,7 +155,20 @@ func (cfg EdgeletInstallConfig) containerEngineURL() string {
 	return resolveContainerEngineURL(engine, nil)
 }
 
+// bootstrapEnv holds the settings of all scripts except install_wasm_runtimes.sh.
 func (cfg EdgeletInstallConfig) bootstrapEnv(localInstall bool) string {
+	return fmt.Sprintf("%s EDGELET_CONTAINER_ENGINE_URL=%s", cfg.commonEnv(localInstall), cfg.containerEngineURL())
+}
+
+// wasmInstallEnv holds the settings of install_wasm_runtimes.sh. The names of the
+// shims and the address of the containerd socket must never be in one command:
+// Edgelet v1.1.5 and earlier take such a process for a shim and kill it when they
+// stop, which ends an upgrade halfway.
+func (cfg EdgeletInstallConfig) wasmInstallEnv(localInstall bool) string {
+	return strings.TrimSpace(cfg.commonEnv(localInstall) + " " + cfg.wasmEnv)
+}
+
+func (cfg EdgeletInstallConfig) commonEnv(localInstall bool) string {
 	parts := []string{
 		fmt.Sprintf("EDGELET_INSTALL_MODE=%s", cfg.installModeEnv()),
 		fmt.Sprintf("CONTAINER_ENGINE=%s", cfg.containerEngine()),
@@ -164,7 +177,6 @@ func (cfg EdgeletInstallConfig) bootstrapEnv(localInstall bool) string {
 		fmt.Sprintf("EDGELET_CONTAINER_IMAGE=%s", cfg.containerImage()),
 		fmt.Sprintf("EDGELET_TZ=%s", cfg.timeZone()),
 		fmt.Sprintf("EDGELET_GITHUB_REPO=%s", util.GetEdgeletGitHubRepo()),
-		fmt.Sprintf("EDGELET_CONTAINER_ENGINE_URL=%s", cfg.containerEngineURL()),
 	}
 	if localInstall {
 		parts = append(parts, "LOCAL_INSTALL=1")
@@ -181,9 +193,6 @@ func (cfg EdgeletInstallConfig) bootstrapEnv(localInstall bool) string {
 		if cmd, err := cfg.bootstrapConfigCommand(); err == nil && cmd != "" {
 			parts = append(parts, fmt.Sprintf("EDGELET_BOOTSTRAP_CONFIG_CMD=%s", shellQuoteArg(cmd)))
 		}
-	}
-	if cfg.wasmEnv != "" {
-		parts = append(parts, cfg.wasmEnv)
 	}
 	return strings.Join(parts, " ")
 }
@@ -436,7 +445,7 @@ func (procs *EdgeletProcedures) preInstallCommands(name string, cfg EdgeletInsta
 	}
 	if wasm.ShouldInstallWasm(cfg.wasmScope()) {
 		cmds = append(cmds, command{
-			cmd: withEnv(prefix + procs.InstallWasmRuntimes.getCommand()),
+			cmd: wrapBootstrapCommand(prefix+procs.InstallWasmRuntimes.getCommand(), cfg.wasmInstallEnv(!useSudo), useSudo),
 			msg: "Installing WASM runtimes on " + name,
 		})
 	}

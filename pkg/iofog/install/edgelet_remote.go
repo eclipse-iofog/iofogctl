@@ -473,11 +473,14 @@ func (agent *RemoteEdgelet) installRemoteFileIfMissing(destPath string, content 
 
 // DeployFromFile applies an edgelet manifest (Registry or ControlPlane) on the remote host.
 func (agent *RemoteEdgelet) DeployFromFile(manifestPath string) error {
-	cmd := fmt.Sprintf("sudo edgelet deploy -f %s", shellQuoteArg(manifestPath))
-	return agent.run([]command{{
-		cmd: cmd,
+	return agent.run([]command{deployFromFileCommand(manifestPath)})
+}
+
+func deployFromFileCommand(manifestPath string) command {
+	return command{
+		cmd: fmt.Sprintf("sudo %s deploy -f %s", EdgeletBinaryPath, shellQuoteArg(manifestPath)),
 		msg: "Deploying edgelet manifest from " + manifestPath,
-	}})
+	}
 }
 
 // RegistryList runs edgelet registry ls on the remote host and returns stdout.
@@ -490,7 +493,7 @@ func (agent *RemoteEdgelet) RegistryList() (string, error) {
 	}
 	defer util.Log(agent.ssh.Disconnect)
 
-	out, err := agent.ssh.Run("sudo edgelet registry ls")
+	out, err := agent.ssh.Run("sudo " + EdgeletBinaryPath + " registry ls")
 	if err != nil {
 		return "", err
 	}
@@ -546,7 +549,7 @@ func (agent *RemoteEdgelet) copyLocalFileToRemote(localPath, remotePath string) 
 
 func (agent *RemoteEdgelet) Deprovision() error {
 	cmds := []command{{
-		cmd: "sudo edgelet deprovision",
+		cmd: "sudo " + EdgeletBinaryPath + " deprovision",
 		msg: "Deprovisioning edgelet on " + agent.name,
 	}}
 	if err := agent.run(cmds); err != nil && !isEdgeletNotProvisionedError(err) {
@@ -557,7 +560,7 @@ func (agent *RemoteEdgelet) Deprovision() error {
 
 func (agent *RemoteEdgelet) DeleteControlPlane() error {
 	cmds := []command{{
-		cmd: "sudo edgelet controlplane delete",
+		cmd: "sudo " + EdgeletBinaryPath + " controlplane delete",
 		msg: "Deleting edgelet control plane on " + agent.name,
 	}}
 	if err := agent.run(cmds); err != nil && !isEdgeletControlPlaneRemovedError(err) {
@@ -568,7 +571,7 @@ func (agent *RemoteEdgelet) DeleteControlPlane() error {
 
 func (agent *RemoteEdgelet) Prune() error {
 	cmds := []command{{
-		cmd: "sudo edgelet system prune",
+		cmd: "sudo " + EdgeletBinaryPath + " system prune",
 		msg: "Pruning edgelet on " + agent.name,
 	}}
 	return agent.run(cmds)
@@ -599,7 +602,7 @@ func (agent *RemoteEdgelet) run(cmds []command) error {
 
 	for _, cmd := range cmds {
 		Verbose(cmd.msg)
-		if _, err := agent.ssh.RunWithOptions(cmd.cmd, util.SSHRunOptions{StreamOutput: true}); err != nil {
+		if _, err := agent.ssh.RunWithOptions(cmd.cmd, util.SSHRunOptions{StreamOutput: !cmd.quiet}); err != nil {
 			return err
 		}
 	}

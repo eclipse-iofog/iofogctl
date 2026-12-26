@@ -20,6 +20,11 @@ func EdgeletShareDir(hostOS string) string {
 // EdgeletScriptStageDir is the transient directory used before publishing to EdgeletShareDir.
 const EdgeletScriptStageDir = "/tmp/edgelet-scripts"
 
+// EdgeletBinaryPath is the Edgelet binary, or the wrapper of a container deployment,
+// on Linux and macOS hosts. Commands with sudo name it in full, because sudo does not
+// look in /usr/local/bin on every system.
+const EdgeletBinaryPath = "/usr/local/bin/edgelet"
+
 const wasmRemoteStageSubdir = "wasm"
 
 // WasmLocalStageDir returns an operator-local WASM staging directory isolated per agent.

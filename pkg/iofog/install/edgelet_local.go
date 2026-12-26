@@ -270,6 +270,9 @@ func (agent *LocalEdgelet) edgeletCommand(cmd, msg string) string {
 	prefix := ""
 	if needsLocalSudo(agent.cfg) {
 		prefix = "sudo env PATH=$PATH:/usr/local/bin:/usr/bin:/sbin "
+	} else if !IsDesktopContainerDeploy(agent.cfg) {
+		// With "sudo potctl", the search path is the one of sudo
+		prefix = `PATH="$PATH:/usr/local/bin" `
 	}
 	Verbose(msg)
 	return agent.cfg.bootstrapEnv(true) + " " + prefix + cmd
