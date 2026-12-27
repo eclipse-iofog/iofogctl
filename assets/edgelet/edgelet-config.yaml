@@ -46,4 +46,4 @@ profiles:
     pruningFrequency: "0"
     availableDiskThreshold: "20"
     upgradeScanFrequency: "24"
-    timeZone: "Europe/Istanbul"
+    timeZone: "Etc/UTC"

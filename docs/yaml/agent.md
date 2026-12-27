@@ -205,7 +205,7 @@ Standalone `kind: AgentConfig` uses the same fields at `spec.*`.
 | `config.logLevel` | string | For example `INFO` or `info` |
 | `config.pruningFrequency` | float | Prune interval. See [Image pruning](https://docs.datasance.com/get-started/edgelet-nodes/image-pruning). |
 | `config.availableDiskThreshold` | float | Disk pressure threshold (%) |
-| `config.timeZone` | string | Host timezone |
+| `config.timeZone` | string | Time zone (`TZ`) of the microservices. A new Agent without it uses `Etc/UTC`. |
 
 ### GPS and EdgeGuard
 

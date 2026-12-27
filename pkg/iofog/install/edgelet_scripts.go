@@ -29,6 +29,10 @@ type EdgeletInstallConfig struct {
 	wasmDeferEngineRestart bool
 }
 
+// defaultEdgeletTimeZone is the time zone of an Agent that sets none. It is the same in
+// edgelet-config.yaml and in the Controller, so that a second deploy changes nothing.
+const defaultEdgeletTimeZone = "Etc/UTC"
+
 const edgeletInstallReceiptPath = "/var/backups/edgelet/install-receipt"
 
 // installedEdgeletVersionShell reads installed_version from the receipt (sudo).
@@ -129,7 +133,7 @@ func (cfg EdgeletInstallConfig) timeZone() string {
 	if cfg.TimeZone != "" {
 		return cfg.TimeZone
 	}
-	return "UTC"
+	return defaultEdgeletTimeZone
 }
 
 func (cfg EdgeletInstallConfig) depsArgs() []string {

@@ -229,7 +229,7 @@ The CLI prefixes every script command with env from `EdgeletInstallConfig.bootst
 | `DEPLOYMENT_TYPE` | Same as spec (`native` default) |
 | `EDGELET_VERSION` | Edgelet release tag, with the leading `v`, for example `v1.1.5` (from ldflags or `package.version`). Without the `v`, the download fails with 404 |
 | `EDGELET_CONTAINER_IMAGE` | Container image when `deploymentType: container` |
-| `EDGELET_TZ` | Timezone (default `UTC`) |
+| `EDGELET_TZ` | Timezone (default `Etc/UTC`) |
 | `EDGELET_GITHUB_REPO` | Release repo for binary download. `bundled.sh` writes `<share>/flavor.env` so a later host-side `install.sh --upgrade` keeps the installing flavor |
 | `EDGELET_CONTAINER_ENGINE_URL` | Socket URL for docker/podman |
 | `LOCAL_INSTALL=1` | Set for local bootstrap (skips remote sudo check) |
