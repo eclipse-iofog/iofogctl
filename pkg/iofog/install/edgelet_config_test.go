@@ -1,12 +1,15 @@
 package install
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/client"
+	"github.com/eclipse-iofog/iofogctl/pkg/util"
 )
 
 func strPtr(v string) *string       { return &v }
@@ -373,5 +376,49 @@ func TestBootstrapEnvDesktopContainer(t *testing.T) {
 	}
 	if !strings.Contains(env, "PATH=/tmp/edgelet-scripts/bin:") {
 		t.Fatalf("expected stage bin on PATH in bootstrap env, got %q", env)
+	}
+}
+
+// The Controller uses Etc/UTC for an Agent without a time zone. The node must start with
+// the same value. Otherwise the next deploy changes it and restarts the microservices.
+func TestDefaultTimeZoneMatchesController(t *testing.T) {
+	const controllerDefault = "Etc/UTC"
+	for _, tt := range []struct{ name, timeZone, want string }{
+		{"not set", "", controllerDefault},
+		{"set", "Europe/Berlin", "Europe/Berlin"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			agentCfg := &client.AgentConfiguration{TimeZone: tt.timeZone}
+			out, err := BuildEdgeletConfigYAML("linux", "amd64", 0, 0, agentCfg)
+			if err != nil {
+				t.Fatalf("BuildEdgeletConfigYAML: %v", err)
+			}
+			if want := "timeZone: " + tt.want + "\n"; !strings.Contains(string(out), want) {
+				t.Errorf("config yaml missing %q:\n%s", want, out)
+			}
+			cfg := EdgeletInstallConfig{DeploymentType: "container", TimeZone: tt.timeZone}
+			if want := "EDGELET_TZ=" + tt.want + " "; !strings.Contains(cfg.bootstrapEnv(false), want) {
+				t.Errorf("env %q has no %q", cfg.bootstrapEnv(false), want)
+			}
+			if flags := cfg.containerInstallFlags(); !slices.Contains(flags, "--tz="+tt.want) {
+				t.Errorf("container install flags = %v", flags)
+			}
+			body, err := json.Marshal(agentCfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if sent := strings.Contains(string(body), "timeZone"); sent != (tt.timeZone != "") {
+				t.Errorf("request to the Controller: %s", body)
+			}
+		})
+	}
+	for _, script := range []string{"start_edgelet.sh", "install_init_units.sh", "install_container.sh"} {
+		text, err := util.GetStaticFile("edgelet/scripts/" + script)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(text, "${EDGELET_TZ:-"+controllerDefault+"}") {
+			t.Errorf("%s has another default time zone", script)
+		}
 	}
 }

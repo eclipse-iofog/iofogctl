@@ -105,7 +105,7 @@ spec:
 | `logLevel` | string | For example `INFO` or `info` |
 | `pruningFrequency` | float | Prune interval. See [Image pruning](https://docs.datasance.com/get-started/edgelet-nodes/image-pruning). |
 | `availableDiskThreshold` | float | Disk pressure threshold (%) |
-| `timeZone` | string | Host timezone |
+| `timeZone` | string | Time zone (`TZ`) of the microservices. A new Agent without it uses `Etc/UTC`. |
 
 ## GPS and EdgeGuard
 

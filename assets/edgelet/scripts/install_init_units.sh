@@ -12,7 +12,7 @@ CONTAINER_ENGINE="${CONTAINER_ENGINE:-edgelet}"
 DEPLOYMENT_TYPE="${DEPLOYMENT_TYPE:-native}"
 EDGELET_INSTALL_MODE="${EDGELET_INSTALL_MODE:-native}"
 EDGELET_CONTAINER_IMAGE="${EDGELET_CONTAINER_IMAGE:-}"
-EDGELET_TZ="${EDGELET_TZ:-UTC}"
+EDGELET_TZ="${EDGELET_TZ:-Etc/UTC}"
 EDGELET_LIBEXEC="/usr/libexec/edgelet"
 EDGELET_CONTAINER_NAME="${EDGELET_CONTAINER_NAME:-edgelet}"
 
@@ -895,7 +895,7 @@ EOF
 install_container_init_units() {
 	_engine="${CONTAINER_ENGINE:-docker}"
 	_image="${EDGELET_CONTAINER_IMAGE:-}"
-	_tz="${EDGELET_TZ:-UTC}"
+	_tz="${EDGELET_TZ:-Etc/UTC}"
 	if [ -z "$_image" ]; then
 		echo "Error: EDGELET_CONTAINER_IMAGE is required for container deployment"
 		exit 1
