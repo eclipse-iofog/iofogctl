@@ -111,8 +111,8 @@ retire_containerd_service() {
     done
 }
 
-# drain_embedded_workloads stops and verifies all microservices while the
-# service is still up. Non-zero leaves everything as it was.
+# drain_embedded_workloads stops and verifies all microservices while
+# containerd is still up. Non-zero when some still run.
 drain_embedded_workloads() {
     embedded_workloads_running || return 0
     info "Stopping microservices before the change"
@@ -157,8 +157,17 @@ stop_for_replace() {
     if [ "$_drain" = true ]; then
         # An older daemon does not know the drain request, so drain from outside first.
         if [ "$_from_keeps" = false ]; then
-            drain_embedded_workloads "$_to_bin" \
-                || die "Microservices did not stop; nothing was changed. Try again, or reboot the host and try again."
+            # The daemon would start drained microservices again. With two
+            # services, containerd runs on without it, so stop the daemon first.
+            _daemon_stopped=false
+            if has_containerd_service "$_init"; then
+                stop_edgelet_service "$_init"
+                _daemon_stopped=true
+            fi
+            if ! drain_embedded_workloads "$_to_bin"; then
+                [ "$_daemon_stopped" = false ] || start_edgelet_services "$_init" "$_from_eng" || true
+                die "Microservices did not stop; nothing was changed. Try again, or reboot the host and try again."
+            fi
         fi
         request_stop_intent drain-on-stop
     else
