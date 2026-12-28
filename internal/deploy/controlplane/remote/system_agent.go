@@ -36,7 +36,7 @@ func buildFirstSystemAgentConfig(cp *rsc.RemoteControlPlane, ctrl *rsc.RemoteCon
 	var deployAgentConfig rsc.AgentConfiguration
 	if systemAgent != nil && systemAgent.AgentConfiguration != nil {
 		deployAgentConfig = *systemAgent.AgentConfiguration
-		if deployAgentConfig.Host == nil {
+		if deployAgentConfig.Host == nil || strings.TrimSpace(*deployAgentConfig.Host) == "" {
 			deployAgentConfig.Host = defaultSystemAgentHost(cp, ctrl)
 		}
 		if deployAgentConfig.DeploymentType == nil {
@@ -87,7 +87,7 @@ func buildNextSystemAgentConfig(cp *rsc.RemoteControlPlane, ctrl *rsc.RemoteCont
 	var deployAgentConfig rsc.AgentConfiguration
 	if systemAgent != nil && systemAgent.AgentConfiguration != nil {
 		deployAgentConfig = *systemAgent.AgentConfiguration
-		if deployAgentConfig.Host == nil {
+		if deployAgentConfig.Host == nil || strings.TrimSpace(*deployAgentConfig.Host) == "" {
 			deployAgentConfig.Host = defaultSystemAgentHost(cp, ctrl)
 		}
 		if deployAgentConfig.DeploymentType == nil {
@@ -145,12 +145,37 @@ func containsString(values []string, target string) bool {
 	return false
 }
 
+// defaultSystemAgentHost returns the address where other agents reach the router and NATS server
+// of a system agent without a configured host. This is the Controller's SSH host, because publicUrl
+// can be the address of a load balancer. publicUrl and then spec.endpoint are used, without their
+// port, only when other machines cannot use the SSH host.
 func defaultSystemAgentHost(cp *rsc.RemoteControlPlane, ctrl *rsc.RemoteController) *string {
-	host := resolveControllerAPIHost(cp, ctrl)
+	host := strings.TrimSpace(ctrl.Host)
+	if isNonRoutableControllerHost(host) && cp != nil {
+		for _, rawURL := range []string{cp.Controller.PublicUrl, cp.Endpoint} {
+			if urlHost := routableURLHostname(rawURL); urlHost != "" {
+				host = urlHost
+				break
+			}
+		}
+	}
 	if host == "" {
 		return nil
 	}
 	return &host
+}
+
+// routableURLHostname returns the host of a URL without its port, or "" when other machines cannot use it.
+func routableURLHostname(rawURL string) string {
+	rawURL = strings.TrimSpace(rawURL)
+	if rawURL == "" {
+		return ""
+	}
+	u, err := util.GetBaseURL(rawURL)
+	if err != nil || isNonRoutableControllerHost(u.Hostname()) {
+		return ""
+	}
+	return u.Hostname()
 }
 
 func deployRemoteSystemAgent(namespace string, cp *rsc.RemoteControlPlane, ctrl *rsc.RemoteController, deployAgentConfig rsc.AgentConfiguration) error {
@@ -189,31 +214,30 @@ func persistRemoteSystemAgent(namespace string, cp *rsc.RemoteControlPlane, ctrl
 		return err
 	}
 
-	host := ctrl.Host
-	if deployAgentConfig.Host != nil && strings.TrimSpace(*deployAgentConfig.Host) != "" {
-		host = *deployAgentConfig.Host
+	if err := ns.UpdateAgent(newStoredSystemAgent(cp, ctrl, deployAgentConfig, endpoint, uuid)); err != nil {
+		return err
 	}
+	return config.Flush()
+}
 
-	configCopy := deployAgentConfig
+// newStoredSystemAgent returns the namespace entry of a system agent. Its Host is the SSH target for
+// later commands. The address registered in the Controller stays in Config.Host.
+func newStoredSystemAgent(cp *rsc.RemoteControlPlane, ctrl *rsc.RemoteController, deployAgentConfig rsc.AgentConfiguration, endpoint, uuid string) *rsc.RemoteAgent {
 	agent := &rsc.RemoteAgent{
 		Name:               ctrl.Name,
 		UUID:               uuid,
 		Created:            util.NowUTC(),
-		Host:               host,
+		Host:               ctrl.Host,
 		SSH:                ctrl.SSH,
 		ControllerEndpoint: endpoint,
 		Airgap:             cp.Airgap,
-		Config:             &configCopy,
+		Config:             &deployAgentConfig,
 	}
 	if ctrl.SystemAgent != nil {
 		agent.Package = ctrl.SystemAgent.Package
 		agent.Scripts = ctrl.SystemAgent.Scripts
 	}
-
-	if err := ns.UpdateAgent(agent); err != nil {
-		return err
-	}
-	return config.Flush()
+	return agent
 }
 
 func deploySystemAgent(namespace string, cp *rsc.RemoteControlPlane, ctrl *rsc.RemoteController) error {

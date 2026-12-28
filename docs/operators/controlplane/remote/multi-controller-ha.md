@@ -121,6 +121,8 @@ Interior agents connect messaging to the resources registered on the first host.
 
 Default when **`systemAgent: {}`**: deployment type native, **`isSystem: true`**, arch may default to **`auto`** on remote when config omitted (airgap excepted — arch then required).
 
+**`systemAgent.config.host`** is the address where other agents reach the router and NATS server of that host. Without it, the CLI registers the SSH host, **`controllers[].host`**. It does not use **`controller.publicUrl`**, which can be the address of a load balancer in front of the Controllers, unless the SSH host is a loopback or bind address such as `127.0.0.1` or `0.0.0.0`. Set **`config.host`** on each controller whose SSH host is a private or VPN address that agents cannot reach.
+
 ## NATS enabled flag
 
 When **`spec.nats.enabled: true`**, system microservice images under **`systemMicroservices.nats`** must be populated (CLI fills defaults from build tags if omitted). First host runs NATS; later hosts reference **`default-nats-hub`**.
