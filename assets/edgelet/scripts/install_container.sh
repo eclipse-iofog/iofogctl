@@ -12,7 +12,7 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 IMAGE=""
 ENGINE=""
-TZ="${EDGELET_TZ:-UTC}"
+TZ="${EDGELET_TZ:-Etc/UTC}"
 
 for arg in "$@"; do
 	case "${arg}" in

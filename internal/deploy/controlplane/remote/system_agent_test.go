@@ -78,3 +78,89 @@ func TestBuildFirstSystemAgentConfig_ForcesSystem(t *testing.T) {
 	cfg := buildFirstSystemAgentConfig(nil, ctrl, sys)
 	require.True(t, *cfg.IsSystem)
 }
+
+func TestSystemAgentConfigHost(t *testing.T) {
+	const loadBalancerURL = "https://lb.example.com:51121"
+	tests := []struct {
+		name           string
+		sshHost        string
+		publicURL      string
+		endpoint       string
+		configuredHost *string
+		want           string
+	}{
+		{name: "SSH host without publicUrl", sshHost: "10.0.0.5", want: "10.0.0.5"},
+		{name: "SSH host before publicUrl and endpoint", sshHost: "10.0.0.5", publicURL: loadBalancerURL, endpoint: loadBalancerURL, want: "10.0.0.5"},
+		{name: "configured host first", sshHost: "10.0.0.5", publicURL: loadBalancerURL, configuredHost: iutil.MakeStrPtr("203.0.113.7"), want: "203.0.113.7"},
+		{name: "blank configured host counts as not set", sshHost: "10.0.0.5", publicURL: loadBalancerURL, configuredHost: iutil.MakeStrPtr(" "), want: "10.0.0.5"},
+		{name: "loopback SSH host uses publicUrl without port", sshHost: "127.0.0.1", publicURL: "https://10.0.0.5:51121", endpoint: "https://10.0.0.6:51121", want: "10.0.0.5"},
+		{name: "loopback SSH host uses IPv6 publicUrl without port", sshHost: "localhost", publicURL: "https://[2001:db8::5]:51121", want: "2001:db8::5"},
+		{name: "loopback SSH host and publicUrl use endpoint without port", sshHost: "127.0.0.1", publicURL: "https://localhost:51121", endpoint: "10.0.0.6:51121", want: "10.0.0.6"},
+		{name: "loopback SSH host without another address", sshHost: "127.0.0.1", want: "127.0.0.1"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cp := &rsc.RemoteControlPlane{
+				Endpoint:   tt.endpoint,
+				Controller: rsc.LocalControllerSpec{ControllerConfig: rsc.ControllerConfig{PublicUrl: tt.publicURL}},
+			}
+			ctrl := &rsc.RemoteController{Name: "remote-1", Host: tt.sshHost}
+			withConfig := &rsc.SystemAgentConfig{
+				AgentConfiguration: &rsc.AgentConfiguration{
+					AgentConfiguration: client.AgentConfiguration{Host: tt.configuredHost},
+				},
+			}
+
+			first := buildFirstSystemAgentConfig(cp, ctrl, withConfig)
+			require.NotNil(t, first.Host)
+			require.Equal(t, tt.want, *first.Host)
+			next := buildNextSystemAgentConfig(cp, ctrl, withConfig)
+			require.NotNil(t, next.Host)
+			require.Equal(t, tt.want, *next.Host)
+
+			if tt.configuredHost != nil {
+				return
+			}
+			first = buildFirstSystemAgentConfig(cp, ctrl, &rsc.SystemAgentConfig{})
+			require.NotNil(t, first.Host)
+			require.Equal(t, tt.want, *first.Host)
+			next = buildNextSystemAgentConfig(cp, ctrl, &rsc.SystemAgentConfig{})
+			require.NotNil(t, next.Host)
+			require.Equal(t, tt.want, *next.Host)
+		})
+	}
+}
+
+func TestStoredSystemAgentKeepsSSHHost(t *testing.T) {
+	tests := []struct {
+		name           string
+		sshHost        string
+		configuredHost *string
+		wantRegistered string
+	}{
+		{name: "configured host", sshHost: "10.0.0.5", configuredHost: iutil.MakeStrPtr("203.0.113.7"), wantRegistered: "203.0.113.7"},
+		{name: "SSH tunnel on loopback", sshHost: "127.0.0.1", wantRegistered: "lb.example.com"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cp := &rsc.RemoteControlPlane{
+				Controller: rsc.LocalControllerSpec{ControllerConfig: rsc.ControllerConfig{PublicUrl: "https://lb.example.com:51121"}},
+			}
+			ctrl := &rsc.RemoteController{
+				Name: "remote-1",
+				Host: tt.sshHost,
+				SystemAgent: &rsc.SystemAgentConfig{
+					AgentConfiguration: &rsc.AgentConfiguration{
+						AgentConfiguration: client.AgentConfiguration{Host: tt.configuredHost},
+					},
+				},
+			}
+			cfg := buildFirstSystemAgentConfig(cp, ctrl, ctrl.SystemAgent)
+
+			agent := newStoredSystemAgent(cp, ctrl, cfg, "https://lb.example.com:51121", "uuid-1")
+			require.Equal(t, tt.sshHost, agent.Host)
+			require.NotNil(t, agent.Config.Host)
+			require.Equal(t, tt.wantRegistered, *agent.Config.Host)
+		})
+	}
+}

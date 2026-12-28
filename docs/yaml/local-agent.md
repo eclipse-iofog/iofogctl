@@ -169,7 +169,7 @@ Desktop container on macOS or Windows skips host config materialization. See [De
 | `config.logLevel` | string | Log level |
 | `config.pruningFrequency` | float | Prune interval |
 | `config.availableDiskThreshold` | float | Disk threshold (%) |
-| `config.timeZone` | string | Timezone |
+| `config.timeZone` | string | Time zone (`TZ`) of the microservices. A new Agent without it uses `Etc/UTC`. |
 
 ### GPS and EdgeGuard
 

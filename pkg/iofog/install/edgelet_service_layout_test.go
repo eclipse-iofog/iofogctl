@@ -219,7 +219,7 @@ func TestServiceLayoutFollowsTheVersion(t *testing.T) {
 			upgrade  string
 			rollback string
 		}{
-			"v1.1.5":      {true, "drain " + stopTwo + " start:edgelet", "stop:edgelet " + startTwo},
+			"v1.1.5":      {true, "stop:edgelet drain stop:edgelet-containerd start:edgelet", "stop:edgelet " + startTwo},
 			"v1.2.0-rc.1": {false, stopTwo + " start:edgelet", "stop:edgelet " + startTwo},
 		} {
 			t.Run(initSystem+" "+version, func(t *testing.T) {
@@ -296,19 +296,25 @@ func TestSameVersionMovesToOneService(t *testing.T) {
 }
 
 func TestFailedDrainReplacesNothing(t *testing.T) {
-	n := newLayoutNode(t, "systemd", "edgelet")
-	n.deploy("v1.1.5")
-	n.startMicroservice()
-	n.write("stuck", "")
-	installed := n.read("usr/local/bin/edgelet")
-	n.binary("v1.2.0")
-	_ = os.Remove(n.path("calls"))
-	out, err := n.script("install.sh", "--upgrade", "--version=v1.2.0", "--bin-path="+n.path("new-binary"), "--skip-config", "--skip-start")
-	require.Error(t, err)
-	require.Contains(t, out, "Microservices did not stop; nothing was changed.")
-	require.Empty(t, n.calls())
-	require.Equal(t, installed, n.read("usr/local/bin/edgelet"))
-	n.requireServices(2)
+	for _, initSystem := range []string{"systemd", "openrc"} {
+		t.Run(initSystem, func(t *testing.T) {
+			n := newLayoutNode(t, initSystem, "edgelet")
+			n.deploy("v1.1.5")
+			n.startMicroservice()
+			n.write("stuck", "")
+			installed := n.read("usr/local/bin/edgelet")
+			n.binary("v1.2.0")
+			_ = os.Remove(n.path("calls"))
+			out, err := n.script("install.sh", "--upgrade", "--version=v1.2.0", "--bin-path="+n.path("new-binary"), "--skip-config", "--skip-start")
+			require.Error(t, err)
+			require.Contains(t, out, "Microservices did not stop; nothing was changed.")
+			// containerd and the microservices run on, and Edgelet runs again
+			require.Equal(t, "stop:edgelet start:edgelet", n.calls())
+			require.Equal(t, installed, n.read("usr/local/bin/edgelet"))
+			n.requireServices(2)
+			n.requireMicroservice(true)
+		})
+	}
 }
 
 // The new WebAssembly shims need a restart of containerd before the service files

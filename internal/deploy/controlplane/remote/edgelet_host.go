@@ -90,14 +90,9 @@ func systemAgentConfigHost(ctrl *rsc.RemoteController) string {
 	return ""
 }
 
+// resolveControllerAPIHost returns the host for the Controller URL when publicUrl is not set.
+// The result can contain a port.
 func resolveControllerAPIHost(cp *rsc.RemoteControlPlane, ctrl *rsc.RemoteController) string {
-	if cp != nil {
-		if publicURL := strings.TrimSpace(cp.Controller.PublicUrl); publicURL != "" {
-			if u, err := util.GetBaseURL(publicURL); err == nil && u.Host != "" {
-				return u.Host
-			}
-		}
-	}
 	if host := systemAgentConfigHost(ctrl); host != "" {
 		return host
 	}

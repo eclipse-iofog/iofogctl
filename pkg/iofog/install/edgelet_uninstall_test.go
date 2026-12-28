@@ -236,3 +236,38 @@ func TestUninstallStopsEveryService(t *testing.T) {
 		})
 	}
 }
+
+// hostEngineStub is docker or podman with one microservice, ms1, while the file named
+// after the engine exists. "rm" has no effect while the file "stuck" exists.
+const hostEngineStub = `#!/bin/sh
+name=${0##*/}
+[ "$1" != --host ] || shift 2
+echo "$name $*" >>"$ROOT/calls"
+[ -f "$ROOT/$name" ] || exit 0
+case "$*" in
+	"ps -aq --filter label=app.kubernetes.io/managed-by=edgelet --filter label=edgelet.iofog.org/microservice-uid") echo ms1 ;;
+	"rm -f ms1") [ -f "$ROOT/stuck" ] || rm -f "$ROOT/$name" ;;
+esac
+`
+
+// Docker and Podman keep running when Edgelet stops, and so do its microservices.
+func TestUninstallRemovesMicroservicesOfHostEngine(t *testing.T) {
+	requireProc(t)
+	for _, engine := range []string{"docker", "podman"} {
+		for _, files := range [][]string{{engine}, {engine, "stuck"}} {
+			t.Run(strings.Join(files, " "), func(t *testing.T) {
+				n := newUninstallNode(t, files...)
+				n.write("bin/docker", hostEngineStub)
+				n.write("bin/podman", hostEngineStub)
+				out, err := n.run("--remove-data")
+				stuck := len(files) > 1
+				require.Equal(t, stuck, err != nil, out)
+				require.Equal(t, stuck, n.hasData(), out)
+				require.Equal(t, stuck, n.exists(engine), out)
+				calls, err := os.ReadFile(filepath.Join(n.dir, "calls"))
+				require.NoError(t, err)
+				require.Contains(t, string(calls), engine+" stop ms1\n")
+			})
+		}
+	}
+}

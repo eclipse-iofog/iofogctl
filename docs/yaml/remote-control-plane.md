@@ -147,7 +147,7 @@ spec:
       systemAgent: # required, object
         config:
           arch: amd64 # required when config is set, string. Required for airgap
-          host: 10.0.0.11 # no, string
+          host: 10.0.0.11 # no, string. Default is the controller host above
           deploymentType: native # no, string. native or container
         package: {} # no, object
         scripts: {} # no, object
@@ -334,7 +334,7 @@ When true, every controller that is air-gapped (global or per host) needs `syste
 | Field | Notes |
 | ----- | ----- |
 | `config.arch` | Required when `config` is set. Required for airgap. |
-| `config.host` | Address registered in the Controller. Defaults from the controller API host. |
+| `config.host` | Address where other Agents reach the router and NATS server of this host. Default is `controllers[].host`, the SSH target. When that is a loopback or bind address (`127.0.0.1`, `localhost`, `0.0.0.0`), the host of `controller.publicUrl` and then of `endpoint` is used, without the port. Set it when Agents cannot reach the SSH target, for example a private or VPN address. |
 | `config.deploymentType` | `native` or `container` |
 | `package`, `scripts` | Edgelet install options |
 
