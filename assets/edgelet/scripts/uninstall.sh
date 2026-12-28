@@ -494,6 +494,59 @@ stop_left_microservices() {
     fi
 }
 
+# host_engine NAME ARGS runs docker or podman against the engine of this host. A
+# Docker context or an environment variable can name another host.
+host_engine() {
+    _name="$1"
+    shift
+    case "$_name" in
+        docker) env -u DOCKER_TLS -u DOCKER_TLS_VERIFY docker --host unix:///var/run/docker.sock "$@" ;;
+        podman) env -u CONTAINER_HOST -u CONTAINER_CONNECTION podman "$@" ;;
+    esac
+}
+
+# engine_microservices prints the containers that Edgelet created in Docker or
+# Podman. It fails when the engine does not answer.
+engine_microservices() {
+    host_engine "$1" ps -aq --filter label=app.kubernetes.io/managed-by=edgelet \
+        --filter label=edgelet.iofog.org/microservice-uid 2>/dev/null
+}
+
+# remove_engine_microservices removes the microservices that run in Docker or
+# Podman. A stop of Edgelet leaves them running, and nothing manages them any more.
+remove_engine_microservices() {
+    for _engine in docker podman; do
+        command -v "$_engine" >/dev/null 2>&1 || continue
+        if ! _ids=$(engine_microservices "$_engine"); then
+            info "${_engine} does not answer. If Edgelet used it, remove its containers by hand."
+            continue
+        fi
+        if [ -n "$_ids" ]; then
+            info "Removing microservices from ${_engine}"
+            # shellcheck disable=SC2086 # one argument per container
+            host_engine "$_engine" stop $_ids >/dev/null 2>&1 || true
+            # shellcheck disable=SC2086
+            host_engine "$_engine" rm -f $_ids >/dev/null 2>&1 || true
+        fi
+        if ! _ids=$(engine_microservices "$_engine") || [ -n "$_ids" ]; then
+            echo "ERROR: ${_engine} could not remove all microservices, so the data was not deleted. Remove them, then run this script again." >&2
+            exit 1
+        fi
+        remove_engine_network "$_engine"
+    done
+}
+
+# remove_engine_network removes the network that Edgelet created, unless another
+# container uses it. Docker would also remove it while that container is stopped.
+remove_engine_network() {
+    _network=$(host_engine "$1" network ls -q --filter name='^edgelet$' --filter label=edgelet=true 2>/dev/null || true)
+    [ -n "$_network" ] || return 0
+    if [ -n "$(host_engine "$1" ps -aq --filter network=edgelet 2>/dev/null || echo unknown)" ] \
+        || ! host_engine "$1" network rm "$_network" >/dev/null 2>&1; then
+        info "The network edgelet stays in $1, another container uses it."
+    fi
+}
+
 # remove_bridge removes the bridge of the embedded engine. The bundle has its own ip command.
 remove_bridge() {
     [ -d /sys/class/net/edgelet0 ] || return 0
@@ -520,6 +573,7 @@ if [ "$OS" = linux ]; then
     rm -f /run/edgelet/drain-on-stop
     check_daemon_stopped
     stop_left_microservices
+    remove_engine_microservices
     remove_bridge
     lazy_umount_edgelet
     _mount=$(edgelet_mounts | head -n 1)
