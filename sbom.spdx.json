@@ -7,7 +7,7 @@
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://github.com/eclipse-iofog/iofogctl/sbom/510afb12b7a9c913afac24a3fdcd406975dc604a32f5fb15ea227d7a30023ec4",
+  "documentNamespace": "https://github.com/eclipse-iofog/iofogctl/sbom/e6545f33200fd825646fb071fd87fd442baa89db11cc321052e370c5f0b4c8b2",
   "hasExtractedLicensingInfos": [],
   "name": "potctl",
   "packages": [
@@ -455,13 +455,13 @@
       "versionInfo": "v3.9.7-rc.1"
     },
     {
-      "SPDXID": "SPDXRef-pkg-golang-github.com-eclipse-iofog-iofog-operator-v3-v3.9.7-rc.5",
+      "SPDXID": "SPDXRef-pkg-golang-github.com-eclipse-iofog-iofog-operator-v3-v3.9.7-rc.6",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "NOASSERTION",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.5",
+          "referenceLocator": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.6",
           "referenceType": "purl"
         }
       ],
@@ -469,7 +469,7 @@
       "licenseConcluded": "EPL-2.0",
       "licenseDeclared": "EPL-2.0",
       "name": "github.com/eclipse-iofog/iofog-operator/v3",
-      "versionInfo": "v3.9.7-rc.5"
+      "versionInfo": "v3.9.7-rc.6"
     },
     {
       "SPDXID": "SPDXRef-pkg-golang-github.com-emicklei-go-restful-v3-v3.11.0",
@@ -2474,7 +2474,7 @@
       "spdxElementId": "SPDXRef-pkg-golang-github.com-eclipse-iofog-iofogctl"
     },
     {
-      "relatedSpdxElement": "SPDXRef-pkg-golang-github.com-eclipse-iofog-iofog-operator-v3-v3.9.7-rc.5",
+      "relatedSpdxElement": "SPDXRef-pkg-golang-github.com-eclipse-iofog-iofog-operator-v3-v3.9.7-rc.6",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-pkg-golang-github.com-eclipse-iofog-iofogctl"
     },
