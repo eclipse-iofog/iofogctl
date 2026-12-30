@@ -477,7 +477,7 @@
       "version": "v3.9.7-rc.2"
     },
     {
-      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.7",
+      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.8",
       "licenses": [
         {
           "expression": "EPL-2.0"
@@ -490,10 +490,10 @@
           "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
         }
       ],
-      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.7",
+      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.8",
       "scope": "required",
       "type": "library",
-      "version": "v3.9.7-rc.7"
+      "version": "v3.9.7-rc.8"
     },
     {
       "bom-ref": "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
@@ -2614,7 +2614,7 @@
         "pkg:golang/github.com/docker/go-connections@v0.8.2",
         "pkg:golang/github.com/docker/go-units@v0.5.0",
         "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.7-rc.2",
-        "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.7",
+        "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.8",
         "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
         "pkg:golang/github.com/evanphx/json-patch/v5@v5.9.11",
         "pkg:golang/github.com/fatih/color@v1.19.0",
@@ -2754,7 +2754,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:359aa873-ec2e-5678-ae37-d9b59fc77b0e",
+  "serialNumber": "urn:uuid:43aa64ef-3123-50b2-ab11-49667c708de6",
   "specVersion": "1.6",
   "version": 1
 }
