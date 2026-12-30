@@ -458,7 +458,7 @@
       "version": "v0.5.0"
     },
     {
-      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.7-rc.1",
+      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.7-rc.2",
       "licenses": [
         {
           "expression": "EPL-2.0"
@@ -471,13 +471,13 @@
           "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
         }
       ],
-      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.7-rc.1",
+      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.7-rc.2",
       "scope": "required",
       "type": "library",
-      "version": "v3.9.7-rc.1"
+      "version": "v3.9.7-rc.2"
     },
     {
-      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.6",
+      "bom-ref": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.7",
       "licenses": [
         {
           "expression": "EPL-2.0"
@@ -490,10 +490,10 @@
           "value": "darwin-amd64,darwin-arm64,linux-amd64,linux-arm,linux-arm64,windows-amd64"
         }
       ],
-      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.6",
+      "purl": "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.7",
       "scope": "required",
       "type": "library",
-      "version": "v3.9.7-rc.6"
+      "version": "v3.9.7-rc.7"
     },
     {
       "bom-ref": "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
@@ -2613,8 +2613,8 @@
         "pkg:golang/github.com/docker/docker-credential-helpers@v0.9.10",
         "pkg:golang/github.com/docker/go-connections@v0.8.2",
         "pkg:golang/github.com/docker/go-units@v0.5.0",
-        "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.7-rc.1",
-        "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.6",
+        "pkg:golang/github.com/eclipse-iofog/iofog-go-sdk/v3@v3.9.7-rc.2",
+        "pkg:golang/github.com/eclipse-iofog/iofog-operator/v3@v3.9.7-rc.7",
         "pkg:golang/github.com/emicklei/go-restful/v3@v3.11.0",
         "pkg:golang/github.com/evanphx/json-patch/v5@v5.9.11",
         "pkg:golang/github.com/fatih/color@v1.19.0",
@@ -2754,7 +2754,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:5b7b34f9-4b63-55ce-87c5-b1de4488591c",
+  "serialNumber": "urn:uuid:359aa873-ec2e-5678-ae37-d9b59fc77b0e",
   "specVersion": "1.6",
   "version": 1
 }
